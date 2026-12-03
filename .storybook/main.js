@@ -30,10 +30,9 @@ const config = {
         },
       },
       plugins: [
-        ...(await import("@atomico/vite")).default({
-          // files that use Atomico JSX/TSX
-          storybook: { include: ["packages/**/src/**/*.tsx"] },
-        }),
+        // Stories import the built packages (lib/*.js), so no JSX/TSX include is
+        // needed (the `storybook` option is broken in @atomico/vite 3.1).
+        ...(await import("@atomico/vite")).default(),
       ],
     });
   },
