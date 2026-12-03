@@ -9,23 +9,23 @@ export const checkboxStyle = css`
 		--ds-checkbox--box-border-radius: var(--ds-globals-border-radius-50, 4px);
 		--ds-checkbox--box-size: 20px;
 		/* box - checked */
-		--ds-checkbox--box-background-checked: var(--ds-primary-color-40);
-		--ds-checkbox--box-border-color-checked: var(--ds-primary-color-40);
+		--ds-checkbox--box-background-checked: var(--ds-primary-color-400);
+		--ds-checkbox--box-border-color-checked: var(--ds-primary-color-400);
 		/* box - indeterminate */
-		--ds-checkbox--box-background-indeterminate: var(--ds-primary-color-40);
-		--ds-checkbox--box-border-color-indeterminate: var(--ds-primary-color-40);
+		--ds-checkbox--box-background-indeterminate: var(--ds-primary-color-400);
+		--ds-checkbox--box-border-color-indeterminate: var(--ds-primary-color-400);
 		/* box - hover */
-		--ds-checkbox--box-border-color-hover: var(--ds-primary-color-50);
+		--ds-checkbox--box-border-color-hover: var(--ds-primary-color-500);
 		--ds-checkbox--box-background-hover: var(--ds-globals-color-neutrals-0);
 		/* box - active/pressed */
-		--ds-checkbox--box-background-active: var(--ds-primary-color-10);
-		--ds-checkbox--box-border-color-active: var(--ds-primary-color-60);
+		--ds-checkbox--box-background-active: var(--ds-primary-color-50);
+		--ds-checkbox--box-border-color-active: var(--ds-primary-color-600);
 		/* box - checked + hover */
-		--ds-checkbox--box-background-checked-hover: var(--ds-primary-color-50);
-		--ds-checkbox--box-border-color-checked-hover: var(--ds-primary-color-50);
+		--ds-checkbox--box-background-checked-hover: var(--ds-primary-color-500);
+		--ds-checkbox--box-border-color-checked-hover: var(--ds-primary-color-500);
 		/* box - checked + active */
-		--ds-checkbox--box-background-checked-active: var(--ds-primary-color-60);
-		--ds-checkbox--box-border-color-checked-active: var(--ds-primary-color-60);
+		--ds-checkbox--box-background-checked-active: var(--ds-primary-color-600);
+		--ds-checkbox--box-border-color-checked-active: var(--ds-primary-color-600);
 		/* box - disabled */
 		--ds-checkbox--box-background-disabled: var(--ds-globals-color-neutrals-20);
 		--ds-checkbox--box-border-color-disabled: var(--ds-globals-color-neutrals-40);
@@ -48,7 +48,7 @@ export const checkboxStyle = css`
 		--ds-checkbox--helper-font-size: var(--ds-globals-font-size-12);
 		--ds-checkbox--helper-line-height: var(--ds-globals-font-line-height-16);
 		/* focus ring */
-		--ds-checkbox--focus-ring-color: var(--ds-primary-color-70);
+		--ds-checkbox--focus-ring-color: var(--ds-primary-color-700);
 		--ds-checkbox--focus-ring-width: var(--ds-globals-stroke-4, 4px);
 		/* gap */
 		--ds-checkbox--gap: 8px;

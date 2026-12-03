@@ -4,25 +4,25 @@ export const chipStyle = css`
 	:host {
 		/*  */
 		/*  */
-		--ds-chips-background: var(--ds-primary-color-30);
-		--ds-chips-icon-color: var(--ds-primary-color-60);
-		--ds-chips-label-color: var(--ds-primary-color-60);
-		--ds-chips-skip-color: var(--ds-primary-color-60);
+		--ds-chips-background: var(--ds-primary-color-200);
+		--ds-chips-icon-color: var(--ds-primary-color-600);
+		--ds-chips-label-color: var(--ds-primary-color-600);
+		--ds-chips-skip-color: var(--ds-primary-color-600);
 		/*  selected */
-		--ds-chips-background-selected: var(--ds-primary-color-20);
-		--ds-chips-icon-color-selected: var(--ds-primary-color-60);
-		--ds-chips-label-color-selected: var(--ds-primary-color-60);
-		--ds-chips-skip-color-selected: var(--ds-primary-color-60);
+		--ds-chips-background-selected: var(--ds-primary-color-100);
+		--ds-chips-icon-color-selected: var(--ds-primary-color-600);
+		--ds-chips-label-color-selected: var(--ds-primary-color-600);
+		--ds-chips-skip-color-selected: var(--ds-primary-color-600);
 		/* hover */
-		--ds-chips-background-hover: var(--ds-primary-color-40);
-		--ds-chips-icon-color-hover: var(--ds-primary-color-20);
-		--ds-chips-label-color-hover: var(--ds-primary-color-20);
-		--ds-chips-skip-color-hover: var(--ds-primary-color-20);
+		--ds-chips-background-hover: var(--ds-primary-color-400);
+		--ds-chips-icon-color-hover: var(--ds-primary-color-100);
+		--ds-chips-label-color-hover: var(--ds-primary-color-100);
+		--ds-chips-skip-color-hover: var(--ds-primary-color-100);
 		/* pressed */
-		--ds-chips-background-pressed: var(--ds-primary-color-50);
-		--ds-chips-icon-color-pressed: var(--ds-primary-color-20);
-		--ds-chips-label-color-pressed: var(--ds-primary-color-20);
-		--ds-chips-skip-color-pressed: var(--ds-primary-color-20);
+		--ds-chips-background-pressed: var(--ds-primary-color-500);
+		--ds-chips-icon-color-pressed: var(--ds-primary-color-100);
+		--ds-chips-label-color-pressed: var(--ds-primary-color-100);
+		--ds-chips-skip-color-pressed: var(--ds-primary-color-100);
 		/* disabled */
 		--ds-chips-background-disabled: var(--ds-globals-color-neutrals-40);
 		--ds-chips-icon-color-disabled: var(--ds-globals-color-neutrals-70);

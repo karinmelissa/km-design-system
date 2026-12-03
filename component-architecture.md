@@ -1,0 +1,109 @@
+# Component Architecture — @karinmelissa/uikit
+
+## Estrategia general
+
+El sistema de diseño sigue la metodología de **Atomic Design**, organizando los componentes desde las unidades más primitivas hasta las más complejas:
+
+```
+ds-tokens → atoms → molecules → organisms → templates
+```
+
+Cada componente es un **paquete npm independiente** dentro de un monorepo de workspaces. Esto significa que cada uno puede ser publicado, versionado y consumido por separado, siguiendo el estándar de librerías como MUI, Radix o Shoelace.
+
+---
+
+## Estructura de capas
+
+### Tokens (`packages/ds-tokens/`)
+Fuente de verdad de todos los valores visuales del sistema: colores, tipografía, espaciado. Generados desde JSON mediante **Style Dictionary** hacia salidas CSS, SCSS y JS. Los componentes los consumen como propiedades CSS custom (`var(--ds-*)`) en tiempo de ejecución.
+
+### Atoms (`packages/atoms/`)
+Componentes primitivos que no dependen de ningún otro paquete del sistema. Representan elementos de UI de una sola responsabilidad.
+
+**Ejemplos:**
+- `ds-button` — botón base con variantes de estilo, tamaño y estado
+- `ds-chip` — etiqueta compacta, generalmente usada para filtros o tags
+- `ds-input` — campo de texto con soporte de label, error y estados
+- `ds-select` — selector con dropdown posicionado dinámicamente
+
+### Molecules (`packages/molecules/`)
+Componentes que componen uno o más átomos para cubrir un patrón de UI más complejo.
+
+**Ejemplos:**
+- `ds-alert` — notificación contextual (éxito, error, warning, info) que acepta un `ds-button` mediante slot
+- `ds-modal` — diálogo con overlay que importa `ds-button` directamente como dependencia
+
+### Organisms (`packages/organisms/`)
+Capa declarada pero aún sin paquetes. Está destinada a secciones de página que componen moléculas y átomos. Requiere definir su estructura canónica antes de agregar el primer organism.
+
+---
+
+## Estructura interna de un paquete
+
+Todo componente —átomo, molécula u organismo— debe seguir esta estructura:
+
+```
+packages/{layer}/ds-{name}/
+├── src/
+│   ├── components/
+│   │   ├── {Name}.tsx          ← Componente (PascalCase)
+│   │   ├── {Name}.type.ts      ← Tipos de props
+│   │   └── {Name}.spec.tsx     ← Tests (Vitest + @open-wc/testing)
+│   ├── css/
+│   │   └── {name}.style.ts     ← Estilos en CSS-in-TS (Atomico css``)
+│   └── index.tsx               ← Barrel: export { Name } from './components/{Name}'
+├── lib/                        ← Output de build
+├── types/                      ← Declaraciones de tipos generadas
+├── wrapper/                    ← Wrappers de framework (React, Vue, Preact)
+├── package.json
+├── tsconfig.json
+├── tsconfig.build.json
+└── vite.config.mts
+```
+
+---
+
+## Stack tecnológico
+
+| Concern | Herramienta |
+|---------|-------------|
+| Framework | **Atomico** — Web Components via JSX |
+| Lenguaje | TypeScript (fuentes) + JS (configs) |
+| Bundler | **Vite** por paquete, builds independientes |
+| Estilos | **CSS-in-TS** con tagged templates de Atomico |
+| Tokens | **Style Dictionary** — JSON → CSS / SCSS / JS |
+| Tests | Vitest + `@open-wc/testing` |
+| Storybook | `@storybook/web-components-vite` (a nivel raíz) |
+| Package manager | npm workspaces |
+| Wrappers | React, Preact, Vue — generados por `@atomico/exports` |
+
+> Los estilos usan `css` tagged templates de Atomico, **no SCSS Modules**. Esto es correcto porque los Web Components requieren que los estilos sean objetos `CSSResult` inyectados en el shadow DOM.
+
+---
+
+## Dependencias entre paquetes
+
+```
+ds-tokens ──(CSS custom props)──► ds-button
+ds-tokens ──(CSS custom props)──► ds-chip
+ds-tokens ──(CSS custom props)──► ds-input
+ds-tokens ──(CSS custom props)──► ds-select
+ds-tokens ──(CSS custom props)──► ds-alert
+ds-tokens ──(CSS custom props)──► ds-modal
+ds-button ──(import directo)────► ds-modal
+```
+
+Solo existe **una dependencia de import entre paquetes**: `ds-modal → ds-button`. El resto consume los tokens únicamente a través de herencia de propiedades CSS en tiempo de ejecución, sin imports de build.
+
+---
+
+## Convenciones de nomenclatura
+
+| Elemento | Convención | Ejemplo |
+|----------|-----------|---------|
+| Paquetes npm | `@karinmelissa/ds-{name}` | `@karinmelissa/ds-button` |
+| Archivos de componente | PascalCase | `Button.tsx` |
+| Archivos de tipos | `{Name}.type.ts` | `Button.type.ts` |
+| Archivos de estilos | `{name}.style.ts` en `src/css/` | `button.style.ts` |
+| Archivos de tests | `{Name}.spec.tsx` | `Alert.spec.tsx` |
+| Hooks | prefijo `use*` | `useSelectDropdown` |

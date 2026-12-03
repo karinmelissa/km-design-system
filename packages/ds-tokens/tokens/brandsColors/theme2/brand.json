@@ -1,35 +1,18 @@
 {
   "ds": {
-    "primary":{
+    "primary": {
       "color": {
-          "30": {
-            "value": "{ds.theme2.primary.30}",
-            "group": "brands"
-          },
-          "20": {
-            "value": "{ds.theme2.primary.20}",
-            "group": "brands"
-          },
-          "10": {
-            "value": "{ds.theme2.primary.10}",
-            "group": "brands"
-          },
-          "60": {
-            "value": "{ds.theme2.primary.60}",
-            "group": "brands"
-          },
-          "50": {
-            "value": "{ds.theme2.primary.50}",
-            "group": "brands"
-          },
-          "40": {
-            "value": "{ds.theme2.primary.40}",
-            "group": "brands"
-          },
-          "70": {
-            "value": "{ds.theme2.primary.70}",
-            "group": "brands"
-          }
+        "50":  { "value": "{ds.theme2.primary.50}",  "group": "brands" },
+        "100": { "value": "{ds.theme2.primary.100}", "group": "brands" },
+        "200": { "value": "{ds.theme2.primary.200}", "group": "brands" },
+        "300": { "value": "{ds.theme2.primary.300}", "group": "brands" },
+        "400": { "value": "{ds.theme2.primary.400}", "group": "brands" },
+        "500": { "value": "{ds.theme2.primary.500}", "group": "brands" },
+        "600": { "value": "{ds.theme2.primary.600}", "group": "brands" },
+        "700": { "value": "{ds.theme2.primary.700}", "group": "brands" },
+        "800": { "value": "{ds.theme2.primary.800}", "group": "brands" },
+        "900": { "value": "{ds.theme2.primary.900}", "group": "brands" },
+        "950": { "value": "{ds.theme2.primary.950}", "group": "brands" }
       }
     }
   }
