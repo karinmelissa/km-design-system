@@ -1,5 +1,11 @@
 # @karinmelissa/ds-chip
 
+## 1.1.1
+
+### Patch Changes
+
+- 9465512: The README of every package has an API section (properties, attributes, events, slots and CSS custom properties) generated from `custom-elements.json`, and the package description says what the component does and which events it emits.
+
 ## 1.1.0
 
 ### Minor Changes
