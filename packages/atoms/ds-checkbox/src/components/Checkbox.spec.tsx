@@ -85,4 +85,59 @@ describe('Checkbox', () => {
 
 		expect(el).to.have.property('checked').to.equal(false);
 	});
+
+	describe("teclado y accesibilidad", () => {
+		const wrapper = (el: any) => el.shadowRoot.querySelector(".ds-checkbox-wrapper");
+		const key = (el: any, k: string) =>
+			wrapper(el).dispatchEvent(new KeyboardEvent("keydown", { key: k, bubbles: true, cancelable: true }));
+
+		test("Espacio y Enter alternan checked; otras teclas no", async () => {
+			const el: any = await fixture(html`<${Checkbox} />`);
+			await el.mounted;
+			key(el, " ");
+			await el.updated;
+			expect(el.checked).toBe(true);
+			key(el, "Enter");
+			await el.updated;
+			expect(el.checked).toBe(false);
+			key(el, "a");
+			await el.updated;
+			expect(el.checked).toBe(false);
+		});
+
+		test("expone aria-checked true/false/mixed y aria-disabled", async () => {
+			const el: any = await fixture(html`<${Checkbox} />`);
+			await el.mounted;
+			expect(wrapper(el).getAttribute("role")).toBe("checkbox");
+			expect(wrapper(el).getAttribute("aria-checked")).toBe("false");
+			el.checked = true;
+			await el.updated;
+			expect(wrapper(el).getAttribute("aria-checked")).toBe("true");
+			el.indeterminate = true;
+			await el.updated;
+			expect(wrapper(el).getAttribute("aria-checked")).toBe("mixed");
+			el.disabled = true;
+			await el.updated;
+			expect(wrapper(el).getAttribute("aria-disabled")).toBe("true");
+			expect(wrapper(el).getAttribute("tabindex")).toBe("-1");
+		});
+
+		test("renderiza etiqueta, texto de ayuda y posición izquierda", async () => {
+			const el: any = await fixture(html`<${Checkbox} label="Acepto" helper-text="Obligatorio" label-position="left" />`);
+			await el.mounted;
+			expect(el.shadowRoot.querySelector(".ds-checkbox-label").textContent).toBe("Acepto");
+			expect(el.shadowRoot.querySelector(".ds-checkbox-helper").textContent).toBe("Obligatorio");
+			expect(wrapper(el).classList.contains("label-left")).toBe(true);
+		});
+
+		test("emite ChangeCheckbox con checked, value y name", async () => {
+			const el: any = await fixture(html`<${Checkbox} name="terms" value="yes" />`);
+			await el.mounted;
+			let detail: any = null;
+			el.addEventListener("ChangeCheckbox", (e: CustomEvent) => (detail = e.detail));
+			wrapper(el).click();
+			await el.updated;
+			expect(detail).toEqual({ checked: true, value: "yes", name: "terms" });
+		});
+	});
 });

@@ -26,12 +26,12 @@
     "@atomico/tsconfig": "^1.1.2",
     "@atomico/vite": "^3.1.0",
     "@open-wc/testing": "^3.1.6",
-    "@vitest/coverage-v8": "^3.1.4",
+    "@vitest/coverage-v8": "^5.1.2",
     "jsdom": "^21.1.1",
     "typescript": "^5.9.3",
     "vite": "^7.3.8",
     "vite-plugin-istanbul": "^3.0.1",
-    "vitest": "^3.2.7"
+    "vitest": "^5.1.2"
   },
   "peerDependencies": {
     "@atomico/react": "*",
