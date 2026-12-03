@@ -20,7 +20,12 @@ From the **project root**, run:
 
 ````
 npm install --workspaces
+npm run build-all
 ````
+
+> `lib/`, `types/`, `wrapper/` (in each package) and `public/themes/css/` are **build output**: they are
+> not versioned and must never be edited by hand. Change the files in `src/` (or `packages/ds-tokens/tokens`)
+> and run `npm run build-all` again.
 
 ## 🛠️ Development
 
@@ -64,9 +69,10 @@ Storybook provides documentation for each web component, including:
 - Events
 - Available CSS properties
 
-Run Storybook locally:
+Run Storybook locally (stories import the built packages, so build first):
 
 `````
+npm run build-all
 npm run storybook
 `````
 

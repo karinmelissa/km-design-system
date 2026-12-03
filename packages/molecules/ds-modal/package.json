@@ -5,6 +5,7 @@
   },
   "description": "Modal component",
   "version": "1.0.0",
+  "type": "module",
   "scripts": {
     "start": "vite",
     "build:types": "tsc -p tsconfig.build.json",
@@ -25,9 +26,6 @@
     "@atomico/exports": "^1.13.2",
     "@atomico/tsconfig": "^1.1.2",
     "@atomico/vite": "^2.7.0",
-    "@uppercod/vite-meta-url": "latest",
-    "@uppercod/vite-meta-url-load-css": "latest",
-    "csso": "latest",
     "jsdom": "^26.1.0",
     "typescript": "^4.8.4",
     "vite": "^6.4.3",
@@ -46,17 +44,11 @@
       "optional": true
     }
   },
-  "module": "./dist/index.js",
   "exports": {
     ".": {
       "types": "./types/index.d.ts",
       "default": "./lib/index.js"
     },
-    "./index.react": "./dist/index.react.js",
-    "./index.visibility": "./dist/index.visibility.css",
-    "./index": "./dist/index.js",
-    "./modal": "./dist/components/modal.js",
-    "./index.preact": "./dist/index.preact.js",
     "./react": {
       "types": "./wrapper/react.d.ts",
       "default": "./wrapper/react.js"
@@ -66,37 +58,25 @@
       "default": "./wrapper/preact.js"
     },
     "./ds-modal": {
-      "default": "./lib/ds-modal.mjs"
+      "default": "./lib/ds-modal.js"
     },
     "./modal.styles": {
       "types": "./types/modal.styles.d.ts",
       "default": "./lib/modal.styles.js"
-    },
-    "./components/modal": {
-      "types": "./types/components/modal.d.ts",
-      "default": "./lib/components/modal.js"
     },
     "./vue": {
       "types": "./wrapper/vue.d.ts",
       "default": "./wrapper/vue.js"
     },
     "./components/Modal": {
+      "types": "./types/components/Modal.d.ts",
       "default": "./lib/components/Modal.js"
     }
   },
   "typesVersions": {
     "*": {
-      "index.react": [
-        "types/index.react.d.ts"
-      ],
       "index": [
         "./types/index.d.ts"
-      ],
-      "modal": [
-        "types/modal.d.ts"
-      ],
-      "index.preact": [
-        "types/index.preact.d.ts"
       ],
       "react": [
         "wrapper/react.d.ts"
@@ -107,13 +87,18 @@
       "modal.styles": [
         "types/modal.styles.d.ts"
       ],
-      "components/modal": [
-        "types/components/modal.d.ts"
-      ],
       "vue": [
         "wrapper/vue.d.ts"
+      ],
+      "components/Modal": [
+        "types/components/Modal.d.ts"
       ]
     }
   },
-  "types": "types/index.d.ts"
+  "types": "types/index.d.ts",
+  "files": [
+    "lib",
+    "types",
+    "wrapper"
+  ]
 }

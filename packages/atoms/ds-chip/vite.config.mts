@@ -1,4 +1,3 @@
-import { resolve } from "path";
 import atomico from "@atomico/vite";
 import { defineConfig } from "vite";
 import istanbul from "vite-plugin-istanbul";
@@ -8,11 +7,6 @@ export default defineConfig({
     target: "esnext",
     sourcemap: true,
     minify: true,
-    lib: {
-      entry: resolve(__dirname, "src/index.tsx"),
-      name: "ds-chip",
-      fileName: "index",
-    },
   },
   optimizeDeps: {
     exclude: ["/__web-dev-server__web-socket.js"],

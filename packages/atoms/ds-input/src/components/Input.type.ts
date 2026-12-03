@@ -37,9 +37,10 @@ export const InputT = {
     reflect: true,
     value: (): string => 'Placeholder',
   },
+  // `value` is intentionally NOT reflected: reflecting it would expose the
+  // typed text (including passwords) as a host attribute in the light DOM.
   value: {
     type: String,
-    reflect: true,
     value: (): string => "",
   },
   name: {

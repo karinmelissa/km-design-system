@@ -1,17 +1,12 @@
 {
   "name": "@karinmelissa/uikit",
   "version": "0.0.1",
-  "private": false,
+  "private": true,
   "repository": "github:karinmelissa/km-design-system.git",
-  "publishConfig": {
-    "registry": "https://npm.pkg.github.com"
-  },
   "workspaces": [
     "packages/ds-tokens",
     "packages/atoms/*",
-    "packages/molecules/*",
-    "packages/organisms/*",
-    "packages/**"
+    "packages/molecules/*"
   ],
   "scripts": {
     "storybook": "storybook dev -p 6006",
@@ -31,7 +26,6 @@
     "@atomico/storybook": "^2.5.0",
     "@atomico/tsconfig": "^1.1.2",
     "@atomico/vite": "^2.3.2",
-    "@babel/core": "^7.15.5",
     "@changesets/cli": "^2.31.0",
     "@etchteam/storybook-addon-css-variables-theme": "^3.0.0",
     "@open-wc/testing": "^4.0.0",
@@ -40,16 +34,12 @@
     "@storybook/addon-essentials": "^8.6.14",
     "@storybook/addon-interactions": "^8.6.14",
     "@storybook/addon-links": "^8.6.14",
-    "@storybook/addon-onboarding": "^8.6.14",
     "@storybook/addon-themes": "^8.6.14",
+    "@storybook/addon-viewport": "^8.6.14",
     "@storybook/blocks": "^8.6.14",
     "@storybook/docs-tools": "^8.6.14",
-    "@storybook/react": "^8.6.14",
-    "@storybook/react-vite": "^8.6.14",
     "@storybook/web-components": "^8.6.14",
     "@storybook/web-components-vite": "^8.6.14",
-    "@web/test-runner": "^0.20.2",
-    "babel-loader": "^8.2.2",
     "husky": "^8.0.3",
     "storybook": "^8.6.14",
     "typescript": "5.0.4",

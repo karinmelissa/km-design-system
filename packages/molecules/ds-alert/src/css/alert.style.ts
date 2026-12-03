@@ -11,7 +11,7 @@ export const customProperties = (type: string) => {
 
         /* Font family */
         --ds-alert--font-family: var(--ds-globals-font-family-primary);
-        --ds-alert--font-color:var(--ds-globals-color-neutral-20);
+        --ds-alert--font-color:var(--ds-globals-color-neutrals-20);
 
        /*Border default*/
         --ds-alert--border-width: 0px;
@@ -19,7 +19,7 @@ export const customProperties = (type: string) => {
       /*Body styles*/
         --ds-alert--background-color:var(--ds-globals-color-${type}-20);
         --ds-icon--start-color: var(--ds-globals-color-${type}-30);
-        --ds-icon--close-color: var(--ds-globals-color-neutral-20);
+        --ds-icon--close-color: var(--ds-globals-color-neutrals-20);
 
         /*title font styles*/
         --ds-alert--title-font-size: var(--ds-globals-font-size-16,16px);

@@ -8,11 +8,6 @@ export default defineConfig({
     target: "esnext",
     sourcemap: true,
     minify: true,
-    lib: {
-      entry: resolve(__dirname, "src/index.tsx"),
-      name: "ds-input",
-      fileName: "index",
-    },
   },
   optimizeDeps: {
     exclude: ["/__web-dev-server__web-socket.js"],
