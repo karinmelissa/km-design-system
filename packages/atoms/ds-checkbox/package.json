@@ -25,6 +25,7 @@
     "@atomico/exports": "^1.13.2",
     "@atomico/tsconfig": "^1.1.2",
     "@atomico/vite": "^3.1.0",
+    "@karinmelissa/config": "*",
     "@vitest/coverage-v8": "^5.1.2",
     "jsdom": "^26.1.0",
     "typescript": "^5.9.3",

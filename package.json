@@ -5,6 +5,7 @@
   "type": "module",
   "repository": "github:karinmelissa/km-design-system.git",
   "workspaces": [
+    "packages/config",
     "packages/ds-tokens",
     "packages/atoms/*",
     "packages/molecules/*"
@@ -12,11 +13,11 @@
   "scripts": {
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build",
-    "build-all": "npm run build --workspaces && node scripts/prune-exports.cjs",
-    "exports-all": "npm run exports --workspaces",
-    "build-exports-all": "npm run build-wc --workspaces",
-    "prepublishOnly-all": "npm run prepublishOnly --workspaces",
-    "test-all": "npm run test:coverage --workspaces",
+    "build-all": "npm run build --workspaces --if-present && node scripts/prune-exports.cjs",
+    "exports-all": "npm run exports --workspaces --if-present",
+    "build-exports-all": "npm run build-wc --workspaces --if-present",
+    "prepublishOnly-all": "npm run prepublishOnly --workspaces --if-present",
+    "test-all": "npm run test:coverage --workspaces --if-present",
     "s-wc": "npm run start -w",
     "b-wc": "npm run build -w",
     "ex-wc": "npm run exports -w",
