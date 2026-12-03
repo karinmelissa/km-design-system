@@ -1,0 +1,277 @@
+// Scaffold a new component package that follows component-creation-guide.md.
+//
+//   npm run new:component -- <name> [--level atoms|molecules] [--description "..."]
+//   npm run new:component -- badge --level atoms --description "Small status label"
+//
+// Creates packages/<level>/ds-<name>/ (package.json, shared configs, component,
+// prop types, styles, spec, README), its story and a changeset. Dependency
+// versions are copied from ds-checkbox, the reference package, so they never drift.
+// Afterwards: npm install && npm run build -w packages/<level>/ds-<name>
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { parseArgs } from "node:util";
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const { values, positionals } = parseArgs({
+  allowPositionals: true,
+  options: {
+    level: { type: "string", default: "atoms" },
+    description: { type: "string", default: "" },
+    "dry-run": { type: "boolean", default: false },
+  },
+});
+
+const fail = (msg) => {
+  console.error(`create-component: ${msg}`);
+  process.exit(1);
+};
+
+const raw = (positionals[0] ?? "").replace(/^ds-/, "");
+if (!/^[a-z][a-z0-9]*(-[a-z0-9]+)*$/.test(raw)) fail(`name must be kebab-case (e.g. "badge", "date-picker"), got "${positionals[0] ?? ""}"`);
+if (!["atoms", "molecules"].includes(values.level)) fail(`--level must be "atoms" or "molecules"`);
+
+const name = raw; // kebab: date-picker
+const Name = name.replace(/(^|-)([a-z0-9])/g, (_, __, c) => c.toUpperCase()); // DatePicker
+const tag = `ds-${name}`;
+const pkgDir = path.join(root, "packages", values.level, tag);
+const storyDir = path.join(root, "stories", values.level, name);
+const title = `${values.level[0].toUpperCase()}${values.level.slice(1)}/${Name.replace(/([a-z])([A-Z])/g, "$1 $2")}`;
+const description = values.description || `${Name} component`;
+
+if (fs.existsSync(pkgDir)) fail(`${path.relative(root, pkgDir)} already exists`);
+
+const reference = JSON.parse(fs.readFileSync(path.join(root, "packages/atoms/ds-checkbox/package.json"), "utf8"));
+const scope = reference.name.split("/")[0];
+
+const pkg = {
+  name: `${scope}/${tag}`,
+  publishConfig: reference.publishConfig,
+  description,
+  version: "0.0.0",
+  type: "module",
+  scripts: reference.scripts,
+  dependencies: reference.dependencies,
+  devDependencies: reference.devDependencies,
+  peerDependencies: reference.peerDependencies,
+  peerDependenciesMeta: reference.peerDependenciesMeta,
+  // filled in by the build (exports) and by scripts/prune-exports.cjs
+  exports: {},
+  types: "types/index.d.ts",
+  customElements: "custom-elements.json",
+  files: ["lib", "types", "wrapper", "custom-elements.json"],
+};
+
+const files = {
+  [path.join(pkgDir, "package.json")]: JSON.stringify(pkg, null, 2) + "\n",
+  [path.join(pkgDir, "tsconfig.json")]: `{\n  "extends": "@karinmelissa/config/tsconfig.base.json"\n}\n`,
+  [path.join(pkgDir, "tsconfig.build.json")]: `{\n  "extends": "@karinmelissa/config/tsconfig.build.json"\n}\n`,
+  [path.join(pkgDir, "vite.config.mts")]: `export { default } from "@karinmelissa/config/vite.config.js";\n`,
+  [path.join(pkgDir, "vitest.config.ts")]: `export { default } from "@karinmelissa/config/vitest.config.js";\n`,
+  [path.join(pkgDir, ".gitignore")]: "node_modules\nlib\ntypes\nwrapper\ncoverage\ncustom-elements.json\n",
+
+  [path.join(pkgDir, "src/index.tsx")]: `import { ${Name} } from './components/${Name}';
+export { ${Name} } from './components/${Name}';
+
+if (!customElements.get('${tag}')) customElements.define('${tag}', ${Name});
+`,
+
+  [path.join(pkgDir, `src/components/${Name}.type.ts`)]: `export const ${Name}T = {
+	variant: {
+		type: String,
+		reflect: true,
+		value: (): 'default' | 'subtle' => 'default',
+	},
+	disabled: {
+		type: Boolean,
+		reflect: true,
+		value: false,
+	},
+};
+`,
+
+  [path.join(pkgDir, `src/css/${name}.style.ts`)]: `import { css } from 'atomico';
+
+// Component tokens: --ds-${name}--{property}. They point at the v2 semantic roles
+// (--ds-color-*), so themes and dark mode work without touching the component.
+export const ${Name.charAt(0).toLowerCase() + Name.slice(1)}Style = css\`
+	:host {
+		--ds-${name}--background: var(--ds-color-surface, #fff);
+		--ds-${name}--color: var(--ds-color-text-primary, #292826);
+		--ds-${name}--border-color: var(--ds-color-border, #d9d6d0);
+		--ds-${name}--border-radius: var(--ds-globals-border-radius-100, 0.5rem);
+		display: inline-block;
+	}
+
+	:host([variant='subtle']) {
+		--ds-${name}--background: var(--ds-color-surface-sunken, #e4e2dd);
+	}
+
+	:host([disabled]) {
+		--ds-${name}--color: var(--ds-color-text-disabled, #afaaa3);
+	}
+
+	.${tag} {
+		background: var(--ds-${name}--background);
+		color: var(--ds-${name}--color);
+		border: 1px solid var(--ds-${name}--border-color);
+		border-radius: var(--ds-${name}--border-radius);
+		font-family: var(--ds-globals-font-family-primary, inherit);
+		padding: var(--ds-globals-spacing-100, 0.5rem) var(--ds-globals-spacing-200, 1rem);
+	}
+\`;
+`,
+
+  [path.join(pkgDir, `src/components/${Name}.tsx`)]: `import { c, Props } from 'atomico';
+import { ${Name}T } from './${Name}.type';
+import { ${Name.charAt(0).toLowerCase() + Name.slice(1)}Style } from '../css/${name}.style';
+
+/**
+ * ${description}
+ *
+ * @slot - Content of the ${tag}
+ */
+function ${Name}Component({ disabled }: Props<typeof ${Name}Component.props>) {
+	return (
+		<host shadowDom>
+			<div className="${tag}" part="base" aria-disabled={disabled ? 'true' : undefined}>
+				<slot></slot>
+			</div>
+		</host>
+	);
+}
+
+${Name}Component.props = ${Name}T;
+${Name}Component.styles = [${Name.charAt(0).toLowerCase() + Name.slice(1)}Style];
+
+export const ${Name} = c(${Name}Component);
+`,
+
+  [path.join(pkgDir, `src/components/${Name}.spec.tsx`)]: `import { html } from 'atomico';
+import { fixture } from 'atomico/test-dom';
+import { describe, test, expect, vi } from 'vitest';
+import { ${Name} } from '../index';
+
+describe('${tag}', () => {
+	test('props por defecto', async () => {
+		const el: any = fixture(html\`<\${${Name}}></\${${Name}}>\`);
+		await el.mounted;
+		expect(el.variant).toBe('default');
+		expect(el.disabled).toBe(false);
+	});
+
+	test('refleja variant y disabled como atributos', async () => {
+		const el: any = fixture(html\`<\${${Name}} variant="subtle" disabled></\${${Name}}>\`);
+		await el.mounted;
+		await el.updated; // attributes are reflected in the update cycle
+		expect(el.getAttribute('variant')).toBe('subtle');
+		expect(el.hasAttribute('disabled')).toBe(true);
+	});
+
+	test('se actualiza al cambiar una prop', async () => {
+		const el: any = fixture(html\`<\${${Name}}></\${${Name}}>\`);
+		await el.mounted;
+		el.disabled = true;
+		await el.updated;
+		expect(el.shadowRoot.querySelector('.${tag}').getAttribute('aria-disabled')).toBe('true');
+	});
+
+	test('renderiza el contenido en el slot por defecto', async () => {
+		const el: any = fixture(html\`<\${${Name}}><span>Contenido</span></\${${Name}}>\`);
+		await el.mounted;
+		expect(el.shadowRoot.querySelector('slot:not([name])')).not.toBeNull();
+		expect(el.querySelector('span').textContent).toBe('Contenido');
+	});
+
+	test('cargar el módulo dos veces no lanza error', async () => {
+		vi.resetModules();
+		await expect(import('../index')).resolves.toBeDefined();
+	});
+});
+`,
+
+  [path.join(pkgDir, "README.md")]: `# ${scope}/${tag}
+
+${description}
+
+## Install
+
+\`\`\`bash
+npm install ${scope}/${tag}
+\`\`\`
+
+## Usage
+
+\`\`\`js
+import '${scope}/${tag}';
+\`\`\`
+
+\`\`\`html
+<${tag} variant="subtle">Content</${tag}>
+\`\`\`
+
+The full API (attributes, properties, events, slots and CSS custom properties) is in
+\`custom-elements.json\`, generated by the build.
+`,
+
+  [path.join(storyDir, `${name}.stories.ts`)]: `import { define } from '@atomico/storybook';
+import { ${Name} } from '${scope}/${tag}';
+import { html } from 'atomico';
+
+const { args, argTypes } = define(${Name}, {
+	argTypes: {
+		variant: { control: 'select', options: ['default', 'subtle'] },
+		disabled: { control: 'boolean' },
+	},
+});
+
+export default {
+	title: '${title}',
+	component: '${tag}',
+	args,
+	argTypes,
+	parameters: {
+		docs: { canvas: { sourceState: 'shown' } },
+		layout: 'centered',
+	},
+	tags: ['autodocs'],
+};
+
+const Template = ({ variant, disabled, text }: typeof ${Name}.props & { text: string }) =>
+	html\`<${tag} variant=\${variant} disabled=\${disabled}>\${text}</${tag}>\`;
+
+export const Playground = Template.bind({});
+Playground.args = { variant: 'default', disabled: false, text: '${Name}' };
+
+export const Subtle = Template.bind({});
+Subtle.args = { variant: 'subtle', disabled: false, text: 'Subtle ${name}' };
+
+export const Disabled = Template.bind({});
+Disabled.args = { variant: 'default', disabled: true, text: 'Disabled ${name}' };
+`,
+
+  [path.join(root, ".changeset", `new-${tag}.md`)]: `---
+"${scope}/${tag}": minor
+---
+
+New component \`<${tag}>\`: ${description}.
+`,
+};
+
+for (const [file, content] of Object.entries(files)) {
+  if (values["dry-run"]) {
+    console.log(`would create ${path.relative(root, file)}`);
+    continue;
+  }
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  fs.writeFileSync(file, content);
+  console.log(`created ${path.relative(root, file).replaceAll("\\", "/")}`);
+}
+
+console.log(`
+Next steps:
+  npm install --legacy-peer-deps                     # link the new workspace package
+  npm run build -w packages/${values.level}/${tag}
+  npm run test:coverage -w packages/${values.level}/${tag}
+  npm run cem && npm run test:stories               # manifest + story tests in Chrome
+Then replace the placeholder props, markup and tokens with the real design.`);

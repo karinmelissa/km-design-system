@@ -27,7 +27,8 @@
     "typecheck": "npm run typecheck --workspaces --if-present",
     "prepare": "husky",
     "test:stories": "vitest run --project storybook",
-    "cem": "node scripts/generate-cem.mjs"
+    "cem": "node scripts/generate-cem.mjs",
+    "new:component": "node scripts/create-component.mjs"
   },
   "devDependencies": {
     "@atomico/exports": "^1.13.2",

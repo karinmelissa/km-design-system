@@ -2,7 +2,24 @@
 
 Step-by-step reference for adding a new component to the monorepo. Each section covers what to create, what to put in it, and why.
 
-> **Reference components:** `ds-button` (atom) and `ds-alert` (molecule). Use them as your model when in doubt.
+> **Reference components:** `ds-checkbox` (atom) and `ds-alert` (molecule). Use them as your model when in doubt.
+
+## Quick start: use the generator
+
+```bash
+npm run new:component -- badge --level atoms --description "Small status label"
+npm install --legacy-peer-deps            # links the new workspace package
+npm run build -w packages/atoms/ds-badge
+npm run test:coverage -w packages/atoms/ds-badge
+npm run cem && npm run test:stories       # manifest + story tests in Chrome with axe
+```
+
+`scripts/create-component.mjs` creates everything described below: the package
+(`package.json` with the dependency versions of `ds-checkbox`, shared configs), the
+component, its prop types, styles that use the v2 semantic tokens, a spec, a README,
+the story and a changeset. The generated component passes every CI gate as is;
+replace its placeholder props, markup and tokens with the real design. The rest of
+this guide explains each file.
 
 ---
 
@@ -113,42 +130,26 @@ Copy from `ds-button` and replace the name:
 
 ---
 
-### `tsconfig.json`
+### `tsconfig.json`, `tsconfig.build.json`, `vite.config.mts`, `vitest.config.ts`
+
+They only extend or re-export the shared configuration in `packages/config`
+(see its README), so a setting changes in one place for every package:
 
 ```json
-{
-  "extends": "@atomico/tsconfig/base.json",
-  "include": ["src/**/*"],
-  "exclude": ["node_modules", "test/**/*"],
-  "compilerOptions": {
-    "outDir": "types",
-    "baseUrl": ".",
-    "types": ["vitest/globals"],
-    "allowSyntheticDefaultImports": true,
-    "esModuleInterop": true
-  }
-}
+// tsconfig.json
+{ "extends": "@karinmelissa/config/tsconfig.base.json" }
+// tsconfig.build.json
+{ "extends": "@karinmelissa/config/tsconfig.build.json" }
 ```
 
----
-
-### `tsconfig.build.json`
-
-```json
-{
-  "extends": "./tsconfig.json",
-  "exclude": [
-    "**/*.test.ts",
-    "**/*.spec.ts",
-    "vitest.config.ts",
-    "node_modules"
-  ],
-  "compilerOptions": {
-    "types": [],
-    "skipLibCheck": true
-  }
-}
+```ts
+// vite.config.mts
+export { default } from "@karinmelissa/config/vite.config.js";
+// vitest.config.ts (jsdom, coverage thresholds of 70%)
+export { default } from "@karinmelissa/config/vitest.config.js";
 ```
+
+Add `"@karinmelissa/config": "*"` to `devDependencies`.
 
 ---
 
@@ -205,15 +206,15 @@ export const getToken = (variant: string) => {
     success: `
       ${baseTokens}
       :host {
-        --ds-badge--background: var(--ds-semantic-color-success-10);
-        --ds-badge--color: var(--ds-semantic-color-success-70);
+        --ds-badge--background: var(--ds-globals-color-success-10);
+        --ds-badge--color: var(--ds-globals-color-success-50);
       }
     `,
     error: `
       ${baseTokens}
       :host {
-        --ds-badge--background: var(--ds-semantic-color-error-10);
-        --ds-badge--color: var(--ds-semantic-color-error-70);
+        --ds-badge--background: var(--ds-globals-color-error-10);
+        --ds-badge--color: var(--ds-globals-color-error-50);
       }
     `,
   };

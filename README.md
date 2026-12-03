@@ -88,6 +88,20 @@ Storybook 11 with `@storybook/web-components-vite`. In the toolbar:
 to their Storybook core equivalents.
 
 
+## ✨ Create a component
+
+`````
+npm run new:component -- badge --level atoms --description "Small status label"
+`````
+
+Scaffolds the package, component, prop types, styles, spec, README, story and changeset following
+[component-creation-guide.md](component-creation-guide.md). Shared TypeScript, Vite and Vitest settings
+live in [`packages/config`](packages/config/README.md).
+
+Every build also writes `custom-elements.json` (Custom Elements Manifest) in each package: the
+attributes, properties, events, slots and CSS custom properties of each element, for IDEs,
+Storybook and AI agents.
+
 ## 📦 Add Dependencies to a Package
 When using npm workspaces, dependencies must be installed from the root, targeting the correct package.
 
