@@ -1,7 +1,7 @@
 import { define } from "@atomico/storybook";
 import { Select } from "@karinmelissa/ds-select";
 import { html } from "atomico";
-import { withActions } from "@storybook/addon-actions/decorator";
+import { withActions } from "storybook/actions/decorator";
 
 const { argTypes } = define(Select, {
   argTypes: {

@@ -1,7 +1,7 @@
 import { define } from "@atomico/storybook";
 import { Chip } from "@karinmelissa/ds-chip";
 import { html } from "atomico";
-import { withActions } from "@storybook/addon-actions/decorator";
+import { withActions } from "storybook/actions/decorator";
 
 const { args, argTypes } = define(Chip, {
   argTypes: {
