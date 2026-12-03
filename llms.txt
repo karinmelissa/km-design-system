@@ -1,0 +1,27 @@
+# @karinmelissa/uikit
+
+> Design system of framework-agnostic Web Components built with Atomico (functional components + JSX, Shadow DOM, CSS-in-TS). Every component is its own npm package `@karinmelissa/ds-<name>` that registers the custom element `<ds-<name>>`; React, Preact and Vue wrappers are generated with @atomico/exports. Styling comes from design tokens (CSS custom properties `--ds-*`) with 4 brand themes (`data-brand`) and light/dark mode (`data-mode`).
+
+Usage: `import '@karinmelissa/ds-button';` then `<ds-button variant="primary">Save</ds-button>`. Custom events are dispatched with the names listed below (`addEventListener('ChangeCheckbox', ...)`).
+
+## Components
+
+- [<ds-button>](packages/atoms/ds-button/README.md): Button for actions and links: primary, secondary and tertiary variants, three sizes, feedback states, loading and icon-only modes. Package `@karinmelissa/ds-button` (atoms). Attributes: aria-label: string; name: string; variant: "primary" | "secondary" | "tertiary"; size: "lg" | "md" | "sm"; state: "default" | "error" | "warning" | "success" | "info"; disabled: boolean; href: string; loading: boolean; icon: boolean. Slots: start, end, default.
+- [<ds-checkbox>](packages/atoms/ds-checkbox/README.md): Checkbox with label, helper text and indeterminate state; emits ChangeCheckbox with checked, value and name. Package `@karinmelissa/ds-checkbox` (atoms). Attributes: checked: boolean; disabled: boolean; indeterminate: boolean; label: string; helper-text: string; label-position: 'left' | 'right'; name: string; value: string. Events: ChangeCheckbox.
+- [<ds-chip>](packages/atoms/ds-chip/README.md): Toggleable chip for filters and selections, with an optional icon; emits ClickChip. Package `@karinmelissa/ds-chip` (atoms). Attributes: aria-label: string; selected: boolean; disabled: boolean. Events: ClickChip. Slots: icon, default.
+- [<ds-input>](packages/atoms/ds-input/README.md): Text field with label, helper message, validation states and a password visibility toggle; emits OnInput and OnChange. Package `@karinmelissa/ds-input` (atoms). Attributes: label: string; helper-message: string; input-id: string; type: "text" | "password"; state: "default" | "error" | "success"; disabled: boolean; placeholder: string; value: string; name: string; dirname: string; pattern: string; required: boolean; read-only: boolean; autocomplete: string; autofocus: boolean; form: htmlformelement; max-length: number; min-length: number; size: number; autocapitalize: "none"| "sentence" | "words"| "characters" | "on" | "off"; input-mode: string; spellcheck: boolean. Events: OnInput, OnChange. Slots: start, end.
+- [<ds-select>](packages/atoms/ds-select/README.md): Select (combobox) with an options list, optional filtering and a numeric variant; emits ChangeSelect and SearchSelect. Package `@karinmelissa/ds-select` (atoms). Attributes: required: boolean; variant: 'string' | 'number'; aria-label: string; label: string | null; helper-text: string | null; is-open: boolean; error: boolean; disabled: boolean; options: Array<{ value: string; label: string; selected?: boolean; }>; is-filterable: boolean; placeholder: string; value: string. Events: ChangeSelect, SearchSelect.
+- [<ds-select-option>](packages/atoms/ds-select/README.md): Select (combobox) with an options list, optional filtering and a numeric variant; emits ChangeSelect and SearchSelect. Package `@karinmelissa/ds-select` (atoms). Attributes: key: string; value: string; label: string | null; selected: boolean. Events: OptionClick. Slots: default.
+- [<ds-alert>](packages/molecules/ds-alert/README.md): Inline alert for success, error, info and warning messages, with optional close button and action buttons. Package `@karinmelissa/ds-alert` (molecules). Attributes: title: string; show: boolean; type: "error" | "info" | "success" | "warning"; close-button: boolean. Events: CloseAlert. Slots: content, content-button.
+- [<ds-modal>](packages/molecules/ds-modal/README.md): Modal dialog built on the native <dialog>: title, subtitle, content and footer slots; emits CloseModal. Package `@karinmelissa/ds-modal` (molecules). Attributes: title: string; subtitle: string; open: boolean. Events: CloseModal. Slots: default, footer.
+
+## Docs
+
+- [Component architecture](component-architecture.md): how a component is built (props, styles, tokens, events).
+- [Component creation guide](component-creation-guide.md): generator, file structure, tests and stories for a new component.
+- [Design tokens](DESIGN-SYSTEM-TOKENS.en.md): primitive, semantic (v2) and component tokens, themes and dark mode.
+- [Agent instructions](AGENTS.md): conventions and workflow for AI agents working in this repository.
+
+## Optional
+
+- Each package also ships `custom-elements.json` (Custom Elements Manifest 2.1) with the full API.

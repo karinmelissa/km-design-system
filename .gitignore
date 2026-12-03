@@ -36,3 +36,6 @@ yarn-error.log*
 /packages/*/*/wrapper
 /public/themes/css
 /packages/*/*/custom-elements.json
+
+# personal Claude Code settings
+/.claude/settings.local.json

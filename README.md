@@ -102,7 +102,25 @@ live in [`packages/config`](packages/config/README.md).
 
 Every build also writes `custom-elements.json` (Custom Elements Manifest) in each package: the
 attributes, properties, events, slots and CSS custom properties of each element, for IDEs,
-Storybook and AI agents.
+Storybook and AI agents. `pnpm run docs` turns the manifests into the `## API` section of each
+package README and into [`llms.txt`](llms.txt), the index of the design system for LLM tools.
+
+## 🤖 Working with AI agents
+
+The repository carries the context and tools an agent needs to build components end to end:
+
+| Piece | What it gives the agent |
+|---|---|
+| [AGENTS.md](AGENTS.md) (+ `CLAUDE.md`) | Stack, conventions, commands, definition of done, known debt |
+| `.claude/skills/uikit-create-component` | The end-to-end flow: spec → generator → implementation → tests → stories → docs → PR |
+| `.claude/skills/*` + `.agents/skills/*` | Storybook 11 skills (`/component-docs`, `/write-stories`, `/test-stories`, `/ui-review`), pinned in `skills-lock.json` |
+| `.mcp.json` | Storybook MCP server (`pnpm run storybook`, then `http://localhost:6006/mcp`): components, props and stories live |
+| `custom-elements.json`, README API, `llms.txt` | The real API of every element, generated, never hand-written |
+| `openspec/` | Specs and change proposals for larger changes (`/opsx:propose`) |
+| `pnpm run check:components` | The component contract CI enforces on any component, written by a person or an agent |
+
+Example prompt: *"Create a ds-badge atom with variants success, warning and error, and a dismiss
+button that emits DismissBadge."*
 
 ## 📦 Add Dependencies to a Package
 Install dependencies from the root, targeting the package. If the dependency is shared by several
@@ -129,8 +147,9 @@ pnpm run typecheck   # tsc on every package (no emit)
 A Husky **pre-commit** hook runs ESLint on the staged files (`lint-staged`). It is installed
 automatically by `pnpm install` (the `prepare` script).
 
-CI (`.github/workflows/ci.yml`) runs on every pull request: lint → build → typecheck → tests with
-coverage → `pnpm audit` of runtime dependencies → Storybook build. On `main`, Storybook is deployed
+CI (`.github/workflows/ci.yml`) runs on every pull request: lint → build → component contract →
+docs up to date → typecheck → tests with coverage → story tests in Chrome → `pnpm audit` of
+runtime dependencies → Storybook build. On `main`, Storybook is deployed
 and the release job runs only after all of those pass.
 
 ## ✅ Testing

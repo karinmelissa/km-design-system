@@ -3,7 +3,7 @@
   "publishConfig": {
     "registry": "https://npm.pkg.github.com"
   },
-  "description": "Modal component",
+  "description": "Modal dialog built on the native <dialog>: title, subtitle, content and footer slots; emits CloseModal.",
   "version": "1.0.0",
   "type": "module",
   "scripts": {

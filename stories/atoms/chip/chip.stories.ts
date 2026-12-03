@@ -1,99 +1,80 @@
-import { define } from "@atomico/storybook";
-import { Chip } from "@karinmelissa/ds-chip";
-import { html } from "atomico";
-import { withActions } from "storybook/actions/decorator";
+import { define } from '@atomico/storybook';
+import { Chip } from '@karinmelissa/ds-chip';
+import { html } from 'atomico';
+import { expect, fn, waitFor } from 'storybook/test';
+import { part, shadowOf } from '../../shadow';
 
 const { args, argTypes } = define(Chip, {
-  argTypes: {
-    selected: {
-      control: "boolean",
-    },
-    disabled: {
-      control: "boolean",
-    },
-    ariaLabel: {
-      control: "text",
-      description: "Accessible label for the chip",
-    },
-    slotIcon: {
-      control: "text",
-      description: "HTML for icon slot (e.g. <span class='mdi mdi-account'></span>)",
-    },
-    slotLabel: {
-      control: "text",
-      description: "Label text for the chip",
-    },
-  },
+	argTypes: {
+		selected: { control: 'boolean' },
+		disabled: { control: 'boolean' },
+		ariaLabel: { control: 'text', description: 'Accessible label for the chip' },
+		label: { control: 'text', description: 'Default slot content' },
+		withIcon: { control: 'boolean', description: 'Fills the `icon` slot' },
+	},
 });
 
+type ChipArgs = typeof Chip.props & { label: string; withIcon: boolean; onClickChip: () => void };
+
 export default {
-  title: "Atoms/Chip",
-  component: "Chip",
-  args,
-  argTypes,
-  parameters: {
-    docs: {
-      canvas: { sourceState: "shown" },
-    },
-    layout: "centered",
-    actions: {
-      handles: ["ClickChip"],
-    },
-  },
-  decorators: [withActions],
-  tags: ["autodocs"],
+	title: 'Atoms/Chip',
+	component: 'ds-chip',
+	args: { ...args, label: 'Design', withIcon: true, onClickChip: fn() },
+	argTypes,
+	render: (props: ChipArgs) =>
+		html`<ds-chip
+			selected=${props.selected}
+			disabled=${props.disabled}
+			ariaLabel=${props.ariaLabel}
+			onClickChip=${props.onClickChip}
+			>${props.withIcon
+				? html`<svg slot="icon" aria-hidden="true" viewBox="0 0 16 16" width="16" height="16">
+						<circle cx="8" cy="5" r="3" fill="currentColor" />
+						<path d="M2 15c0-3.3 2.7-5 6-5s6 1.7 6 5z" fill="currentColor" />
+					</svg>`
+				: ''}<span>${props.label}</span></ds-chip
+		>`,
+	parameters: {
+		docs: { canvas: { sourceState: 'shown' } },
+		layout: 'centered',
+	},
+	tags: ['autodocs'],
 };
 
-const Template = ({
-  selected,
-  disabled,
-  ariaLabel,
-  slotIcon,
-  slotLabel,
-  ...props
-}: typeof Chip.props & {
-  slotIcon?: string;
-  slotLabel?: string;
-}) => html`<ds-chip
-  selected=${selected}
-  disabled=${disabled}
-  aria-label=${ariaLabel}
-  innerHTML="${slotIcon || ""} <span>${slotLabel || "Chip"}</span>"
-  ${{ ...props }}
-></ds-chip>`;
-
-export const Playground = Template.bind({});
-Playground.args = {
-  selected: false,
-  disabled: false,
-  ariaLabel: "Example chip",
-  slotIcon: "<span slot='icon' class='mdi mdi-account-circle-outline'></span>",
-  slotLabel: "Chip example",
+export const Playground = {
+	play: async ({ args, canvasElement, userEvent }) => {
+		const { root } = await shadowOf(canvasElement, 'ds-chip');
+		const chip = part(root, '[role="button"]');
+		await expect(chip).toHaveAttribute('aria-pressed', 'false');
+		await userEvent.click(chip);
+		await waitFor(() => expect(chip).toHaveAttribute('aria-pressed', 'true'));
+		await expect(args.onClickChip).toHaveBeenCalledTimes(1);
+	},
 };
 
-export const Selected = Template.bind({});
-Selected.args = {
-  selected: true,
-  disabled: false,
-  ariaLabel: "Selected chip",
-  slotIcon: "<span slot='icon' class='mdi mdi-account-circle-outline'></span>",
-  slotLabel: "Selected Chip",
+export const Selected = {
+	args: { selected: true, label: 'Selected' },
+	play: async ({ args, canvasElement, userEvent }) => {
+		const { root } = await shadowOf(canvasElement, 'ds-chip');
+		const chip = part(root, '[role="button"]');
+		await expect(chip).toHaveAttribute('aria-pressed', 'true');
+		chip.focus();
+		await userEvent.keyboard('{Enter}');
+		await waitFor(() => expect(chip).toHaveAttribute('aria-pressed', 'false'));
+		await expect(args.onClickChip).toHaveBeenCalledTimes(1);
+	},
 };
 
-export const Disabled = Template.bind({});
-Disabled.args = {
-  selected: false,
-  disabled: true,
-  ariaLabel: "Disabled chip",
-  slotIcon: "<span slot='icon' class='mdi mdi-account-circle-outline'></span>",
-  slotLabel: "Disabled Chip",
+export const WithoutIcon = { args: { withIcon: false, label: 'Text only' } };
+
+export const Disabled = {
+	args: { disabled: true, label: 'Disabled' },
+	play: async ({ canvasElement }) => {
+		const { root } = await shadowOf(canvasElement, 'ds-chip');
+		const chip = part(root, '[role="button"]');
+		await expect(chip).toHaveAttribute('aria-disabled', 'true');
+		await expect(chip).toHaveAttribute('tabindex', '-1');
+	},
 };
 
-export const SelectedDisabled = Template.bind({});
-SelectedDisabled.args = {
-  selected: true,
-  disabled: true,
-  ariaLabel: "Selected and disabled chip",
-  slotIcon: "<span slot='icon' class='mdi mdi-account-circle-outline'></span>",
-  slotLabel: "Selected & Disabled Chip",
-};
+export const SelectedDisabled = { args: { selected: true, disabled: true, label: 'Selected & disabled' } };

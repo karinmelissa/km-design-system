@@ -3,7 +3,7 @@
   "publishConfig": {
     "registry": "https://npm.pkg.github.com"
   },
-  "description": "Alert component",
+  "description": "Inline alert for success, error, info and warning messages, with optional close button and action buttons.",
   "version": "1.0.0",
   "type": "module",
   "scripts": {

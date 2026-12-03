@@ -1,161 +1,112 @@
-import { define } from "@atomico/storybook";
+import { define } from '@atomico/storybook';
 import { Button } from '@karinmelissa/ds-button';
-import { html } from "atomico";
-import { withActions } from 'storybook/actions/decorator';
+import { html } from 'atomico';
+import { expect, fn, waitFor } from 'storybook/test';
+import { part, shadowOf } from '../../shadow';
 
 const { args, argTypes } = define(Button, {
-  argTypes: {
-    variant: {
-      control: "select",
-      options: ["primary", "secondary", "tertiary"],
-    },
-    size: {
-      control: "select",
-      options: ["sm", "md", "lg"],
-    },
-    state: {
-      control: "select",
-      options: ["default","success", "warning","info","error"],
-    },
-    disabled:{
-      control: "boolean",
-    },
-     loading:{
-      control: "boolean",
-    },
-    href:{
-      control: "text",
-      description: "If provided, the button will render as an anchor tag.",
-    }
-  },
-})
+	argTypes: {
+		variant: { control: 'select', options: ['primary', 'secondary', 'tertiary'] },
+		size: { control: 'select', options: ['sm', 'md', 'lg'] },
+		state: { control: 'select', options: ['default', 'success', 'warning', 'info', 'error'] },
+		disabled: { control: 'boolean' },
+		loading: { control: 'boolean' },
+		icon: { control: 'boolean', description: 'Icon-only button: renders only the start/end slots.' },
+		href: { control: 'text', description: 'If provided, the button renders as an anchor.' },
+		label: { control: 'text', description: 'Default slot content.' },
+	},
+});
+
+type ButtonArgs = typeof Button.props & { label: string; withIcons?: boolean; onClick: () => void };
+
+const icon = (slot: 'start' | 'end') =>
+	html`<svg slot=${slot} aria-hidden="true" viewBox="0 0 16 16" width="16" height="16">
+		<path fill="currentColor" d="M8 1.5 9.9 6h4.6l-3.7 2.8 1.4 4.6L8 10.6l-4.2 2.8 1.4-4.6L1.5 6h4.6z" />
+	</svg>`;
 
 export default {
-  title: "Atoms/Button",
-  component: "Button",
-  args,
-  argTypes,
-  parameters:{
-    docs: {
-      canvas: { sourceState: "shown"},
-    },
-    layout: "centered",
-     actions: {
-      handles: ['click'],
-    },
-  },
-  decorators: [withActions],
-  tags: ['autodocs'],
+	title: 'Atoms/Button',
+	component: 'ds-button',
+	args: { ...args, label: 'Button', onClick: fn() },
+	argTypes,
+	render: (props: ButtonArgs) =>
+		html`<ds-button
+			variant=${props.variant}
+			size=${props.size}
+			state=${props.state}
+			disabled=${props.disabled}
+			loading=${props.loading}
+			icon=${props.icon}
+			href=${props.href}
+			ariaLabel=${props.ariaLabel}
+			onclick=${props.onClick}
+			>${props.withIcons ? icon('start') : ''}${props.icon ? '' : props.label}${props.withIcons ? icon('end') : ''}</ds-button
+		>`,
+	parameters: {
+		docs: { canvas: { sourceState: 'shown' } },
+		layout: 'centered',
+	},
+	tags: ['autodocs'],
 };
 
-const Template  = ({
-  slotIconStart,
-  slotIconEnd,
-  textLabel,
-  state,
-  variant,
-  size,
-  disabled,
-  loading,
-  href,
-  ...props
-}: typeof Button.props & {
-  slotIconStart:string;
-  slotIconEnd:string;
-  textLabel:string;
-  variant:string;
-  size:string;
-  state?:string;
-  diabled?:boolean;
-  loading?:boolean;
-  href?:string;
-}) => html`<ds-button 
-  state=${state}
-  variant=${variant}
-  size=${size}
-  disabled=${disabled}
-  loading=${loading}
-  href=${href}
-  innerHTML="${slotIconStart + " " + textLabel +"" + slotIconEnd}"
-  ${{ ...props }}></ds-button>`;
-;
+export const Playground = {};
 
-export const Playground = Template.bind({});
-Playground.args ={
-  disabled: false,
-  slotIconStart:'',
-  slotIconEnd:'',
-  textLabel:'Button',
+export const Primary = {
+	args: { label: 'Primary button' },
+	play: async ({ args, canvasElement, userEvent }) => {
+		const { root } = await shadowOf(canvasElement, 'ds-button');
+		await userEvent.click(part(root, 'button'));
+		await expect(args.onClick).toHaveBeenCalledTimes(1);
+	},
 };
 
-export const Primary = Template.bind({});
+export const Secondary = { args: { variant: 'secondary', label: 'Secondary button' } };
 
-Primary.args = {
-  disabled: false,
-  slotIconStart:'',
-  slotIconEnd:'',
-  textLabel:'Primary Button',
+export const Tertiary = { args: { variant: 'tertiary', label: 'Tertiary button' } };
+
+export const Sizes = {
+	render: () => html`<div style="display:flex;gap:1rem;align-items:center">
+		<ds-button size="sm">Small</ds-button>
+		<ds-button size="md">Medium</ds-button>
+		<ds-button size="lg">Large</ds-button>
+	</div>`,
 };
 
-export const Secondary = Template.bind({});
+export const WithIcons = { args: { withIcons: true, label: 'Favourite' } };
 
-Secondary.args = {
-  disabled: false,
-  variant: "secondary",
-  slotIconStart:'',
-  slotIconEnd:'',
-  textLabel:'Secondary Button'
+export const IconOnly = { args: { icon: true, withIcons: true, ariaLabel: 'Add to favourites' } };
+
+export const Disabled = {
+	args: { disabled: true, label: 'Disabled button' },
+	play: async ({ canvasElement }) => {
+		const { root } = await shadowOf(canvasElement, 'ds-button');
+		await expect(part(root, 'button')).toBeDisabled();
+	},
 };
 
-export const Tertiary = Template.bind({});
-
-Tertiary.args = {
-  disabled: false,
-  variant: "tertiary",
-  slotIconStart:'',
-  slotIconEnd:'',
-  textLabel:'Tertiary Button'
+export const Loading = {
+	// while loading the label is replaced by a spinner: give the button an aria-label
+	args: { loading: true, label: 'Saving', ariaLabel: 'Saving' },
+	play: async ({ canvasElement }) => {
+		const { root } = await shadowOf(canvasElement, 'ds-button');
+		const button = part(root, 'button');
+		await waitFor(() => expect(button).toHaveAttribute('aria-busy', 'true'));
+		await expect(button).toBeDisabled();
+	},
 };
 
-
-export const Success = Template.bind({});
-
-Success.args = {
-  disabled: false,
-  state: "success",
-  slotIconStart:'',
-  slotIconEnd:'',
-  textLabel:'State Button'
+export const Link = {
+	args: { href: '#docs', label: 'Go to docs' },
+	play: async ({ canvasElement }) => {
+		const { root } = await shadowOf(canvasElement, 'ds-button');
+		await expect(part(root, 'a')).toHaveAttribute('href', '#docs');
+	},
 };
 
-export const  Error = Template.bind({});
+export const Success = { args: { state: 'success', label: 'Success' } };
 
-Error.args = {
-  disabled: false,
-  state: "error",
-  slotIconStart:'',
-  slotIconEnd:'',
-  textLabel:'State Button'
-};
+export const ErrorState = { name: 'Error', args: { state: 'error', label: 'Error' } };
 
-export const  Info = Template.bind({});
+export const Info = { args: { state: 'info', label: 'Info' } };
 
-Info.args = {
-  disabled: false,
-  state: "info",
-  slotIconStart:'',
-  slotIconEnd:'',
-  textLabel:'State Button'
-};
-
-export const  Warning = Template.bind({});
-
-Warning.args = {
-  disabled: false,
-  state: "warning",
-  slotIconStart:'',
-  slotIconEnd:'',
-  textLabel:'State Button'
-};
-
-
+export const Warning = { args: { state: 'warning', label: 'Warning' } };

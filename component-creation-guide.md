@@ -11,8 +11,13 @@ pnpm run new:component badge --level atoms --description "Small status label"
 pnpm install                               # links the new workspace package
 pnpm --filter @karinmelissa/ds-badge build
 pnpm --filter @karinmelissa/ds-badge test:coverage
-pnpm run cem && pnpm run test:stories     # manifest + story tests in Chrome with axe
+pnpm run cem && pnpm run docs             # manifest + README API section + llms.txt
+pnpm run test:stories                      # story tests in Chrome with axe
+pnpm run check:components                  # the component contract CI enforces
 ```
+
+With an AI agent, ask for the component instead: the `uikit-create-component` skill
+(`.claude/skills/`) runs this whole flow, from an optional OpenSpec proposal to the PR.
 
 `scripts/create-component.mjs` creates everything described below: the package
 (`package.json` with the dependency versions of `ds-checkbox`, shared configs), the
@@ -406,242 +411,108 @@ pnpm run storybook
 
 ## 6. Storybook documentation
 
-Stories live at the **root `stories/` folder**, not inside the package. The structure mirrors the atomic layer:
+Stories live at the **root `stories/` folder**, not inside the package, at
+`stories/{layer}/{name}/{name}.stories.ts`. They are **CSF3** (object stories with a
+shared `render`), run as tests in Chrome with axe (`pnpm run test:stories`), and are
+what agents read through `npx storybook tools docs` and the Storybook MCP server.
+The generator writes a working story file; this section explains how to extend it.
 
-```
-stories/
-├── atoms/
-│   └── {name}/
-│       └── {name}.stories.ts
-└── molecules/
-    └── {name}/
-        └── {name}.stories.ts
-```
+> For AI agents: invoke `/component-docs` and `/write-stories` before writing stories
+> (see [AGENTS.md](AGENTS.md)). The project-specific rules below take precedence where
+> they differ (Shadow DOM queries, explicit `title`).
 
----
-
-### 6.1 Imports and `define`
-
-`@atomico/storybook`'s `define` reads the component's `.props` object and auto-generates Storybook `args` and `argTypes`. You only need to override controls that require a specific UI (dropdowns, booleans, etc.).
+### 6.1 Meta: `define`, `component` and `render`
 
 ```ts
 // stories/atoms/badge/badge.stories.ts
-import { define } from "@atomico/storybook";
-import { Badge } from "@karinmelissa/ds-badge";
-import { html } from "atomico";
-import { withActions } from "@storybook/addon-actions/decorator";
+import { define } from '@atomico/storybook';
+import { Badge } from '@karinmelissa/ds-badge';
+import { html } from 'atomico';
+import { expect, fn, waitFor } from 'storybook/test';
+import { part, shadowOf } from '../../shadow';
 
+// define() turns the component's props into args/argTypes; override only the controls
 const { args, argTypes } = define(Badge, {
-  argTypes: {
-    variant: {
-      control: "select",
-      options: ["default", "success", "error", "warning"],
-    },
-    size: {
-      control: "select",
-      options: ["sm", "md"],
-    },
-    label: {
-      control: "text",
-    },
-  },
+	argTypes: {
+		variant: { control: 'select', options: ['default', 'success', 'error'] },
+		label: { control: 'text', description: 'Default slot content' }, // not a prop: slot
+	},
 });
-```
 
-**Control type reference:**
+type BadgeArgs = typeof Badge.props & { label: string; onDismissBadge: () => void };
 
-| Prop type | Storybook control |
-|-----------|-------------------|
-| String union (`"a" \| "b"`) | `"select"` + `options: [...]` |
-| Plain string | `"text"` |
-| Boolean | `"boolean"` |
-| Number | `"number"` |
-| Object / Array | `"object"` |
-| String used as HTML | `"text"` + add to slot args (see 6.3) |
-
----
-
-### 6.2 Default export (story metadata)
-
-```ts
 export default {
-  title: "Atoms/Badge",       // "Atoms/" or "Molecules/" — matches the layer
-  component: "Badge",
-  args,
-  argTypes,
-  parameters: {
-    docs: {
-      canvas: { sourceState: "shown" }, // shows the HTML source by default
-    },
-    layout: "centered",
-    actions: {
-      handles: ["BadgeClick"],          // list custom events emitted by the component
-    },
-  },
-  decorators: [withActions],
-  tags: ["autodocs"],                   // generates the automatic Docs page
+	title: 'Atoms/Badge',      // explicit, so the sidebar groups stay "Atoms"/"Molecules"
+	component: 'ds-badge',     // the TAG NAME: links the stories to custom-elements.json
+	args: { ...args, label: 'New', onDismissBadge: fn() },
+	argTypes,
+	render: (props: BadgeArgs) =>
+		html`<ds-badge variant=${props.variant} onDismissBadge=${props.onDismissBadge}>${props.label}</ds-badge>`,
+	parameters: { docs: { canvas: { sourceState: 'shown' } }, layout: 'centered' },
+	tags: ['autodocs'],
 };
 ```
 
-> `tags: ["autodocs"]` is required to get the auto-generated documentation page with the props table.
+- **`component` is the tag name** (`'ds-badge'`), not the class: Storybook reads the
+  props, events, slots and CSS custom properties from the manifest with it.
+- **Props by property name** in `render` (`helperText=${...}`): Atomico's `html` sets
+  the property, so no kebab-case conversion is needed.
+- **Slots are real markup** in `render` (`<svg slot="icon">`), never `innerHTML` strings.
+  Model them with a text or boolean arg (`label`, `withIcon`).
+- **Events are `fn()` args** bound as `on<EventName>=${props.onX}`. Atomico keeps the
+  case, so `onDismissBadge` listens to `DismissBadge`. The calls show in the Actions
+  panel and play functions can assert them. No `withActions` decorator.
+- Write `render` with `props.x`, not destructuring with `...rest`: the docs snippet
+  shown to people and agents is generated from it.
 
----
-
-### 6.3 Template function
-
-The Template renders the component as an HTML string using Atomico's `html` tag. Slot content is passed as extra string args (not actual component props) and injected via `innerHTML`.
+### 6.2 One story per state
 
 ```ts
-const Template = ({
-  variant,
-  size,
-  label,
-  slotContent,    // extra slot arg — not a component prop
-  ...props
-}: typeof Badge.props & {
-  slotContent?: string;
-}) => html`<ds-badge
-  variant=${variant}
-  size=${size}
-  innerHTML="${label || ""}${slotContent || ""}"
-  ${{ ...props }}
-></ds-badge>`;
+export const Playground = {};                                   // first, default args
+
+export const Success = { args: { variant: 'success', label: 'Paid' } };
+
+export const ErrorState = { name: 'Error', args: { variant: 'error', label: 'Failed' } };
 ```
 
-**Attribute naming:** Atomico reflects camelCase props as kebab-case HTML attributes.
-Use the kebab-case form in the template:
-- `closeButton` → `close-button=${closeButton}`
-- `helperText` → `helper-text=${helperText}`
-- `isOpen` → `is-open=${isOpen}`
+One story per reachable state: each `variant`/`state` value, sizes, `disabled`,
+`loading`, empty and slot combinations. Never export a story named after a global
+(`Error`): export `ErrorState` with `name: 'Error'`.
 
----
+### 6.3 Play functions (Shadow DOM)
 
-### 6.4 Playground story
-
-Always the first story. Exposes all controls so the user can interact with every prop:
+Interactive states get a `play` function that drives the component and asserts the
+visible result. The `canvas` queries of Testing Library **do not cross shadow
+boundaries**, so use the helpers of [`stories/shadow.ts`](stories/shadow.ts):
 
 ```ts
-export const Playground = Template.bind({});
-Playground.args = {
-  variant: "default",
-  size: "md",
-  label: "Badge label",
-  slotContent: "",
+export const Dismissible = {
+	args: { dismissible: true },
+	play: async ({ args, canvasElement, userEvent }) => {
+		const { host, root } = await shadowOf(canvasElement, 'ds-badge'); // waits for render
+		await userEvent.click(part(root, 'button.dismiss'));
+		await waitFor(() => expect(host).not.toBeVisible());
+		await expect(args.onDismissBadge).toHaveBeenCalledTimes(1);
+	},
 };
 ```
 
----
+- Re-renders are async: wrap assertions that follow an interaction in `waitFor`.
+- Disabled: assert `toBeDisabled()` (native elements) or `aria-disabled` (custom roles)
+  instead of clicking.
+- `userEvent` events are synthetic: they do not trigger browser defaults such as the
+  `cancel` of a `<dialog>` on Escape. Cover those in the unit spec.
+- Accessibility violations fail the story (`a11y.test: 'error'`): fix the component,
+  or give the story the props a real consumer must pass (e.g. `ariaLabel`).
 
-### 6.5 Variation stories
+### 6.4 Story checklist
 
-One named export per meaningful variant or state. Each story pins specific args and leaves the rest at their defaults:
-
-```ts
-export const Success = Template.bind({});
-Success.args = {
-  variant: "success",
-  label: "Completed",
-};
-
-export const Error = Template.bind({});
-Error.args = {
-  variant: "error",
-  label: "Failed",
-};
-
-export const Warning = Template.bind({});
-Warning.args = {
-  variant: "warning",
-  label: "Pending",
-};
-
-export const Small = Template.bind({});
-Small.args = {
-  size: "sm",
-  label: "Small badge",
-};
-```
-
-**What deserves its own story:**
-- Each value of a visual `variant` or `state` prop
-- Each meaningful `size`
-- Interactive states: `disabled`, `loading`, `error`
-- Slot combinations: with icon, without icon, with action buttons
-
----
-
-### 6.6 Slot content in stories
-
-Slots can't be passed as real DOM nodes through Storybook controls, so they are modeled as plain-text args containing HTML strings and injected via `innerHTML`.
-
-**Simple slot (default slot):**
-```ts
-// In the Template, inject via innerHTML
-innerHTML="${textLabel}"
-
-// In the story args
-Playground.args = { textLabel: "Click me" };
-```
-
-**Named slots:**
-```ts
-// In the Template
-innerHTML="${slotStart || ""}${textLabel || ""}${slotEnd || ""}"
-
-// In the story args
-WithIcon.args = {
-  textLabel: "With icon",
-  slotStart: `<svg slot="start" width="16" height="16">...</svg>`,
-};
-```
-
-**Complex slot content (molecules):**
-```ts
-// In the Template
-innerHTML="${slotContent || ""}${slotActions || ""}"
-
-// In the story args
-WithButtons.args = {
-  slotContent: `<div slot="content">Description text here.</div>`,
-  slotActions: `<div slot="content-button">
-    <ds-button variant="secondary" size="sm">Cancel</ds-button>
-    <ds-button variant="primary" size="sm">Confirm</ds-button>
-  </div>`,
-};
-```
-
----
-
-### 6.7 Documenting custom events
-
-If the component emits custom events, list them in `parameters.actions.handles`. This makes them visible in the Storybook Actions panel.
-
-```ts
-parameters: {
-  actions: {
-    handles: ["BadgeClick", "BadgeDismiss"],
-  },
-},
-```
-
-The event names must match exactly what the component dispatches via `useEvent` or `dispatchEvent`.
-
----
-
-### 6.8 Story checklist
-
-Before considering the story done:
-
-- [ ] File at `stories/{layer}/{name}/{name}.stories.ts`
-- [ ] `title` uses the correct layer prefix: `"Atoms/..."` or `"Molecules/..."`
-- [ ] `tags: ["autodocs"]` present on the default export
-- [ ] All props have a matching `argTypes` entry with the right control type
-- [ ] `Playground` story is the first export and exposes all controls
-- [ ] One story per visual variant (`Primary`, `Secondary`, `Success`, `Error`, etc.)
-- [ ] One story per interactive state if applicable (`Disabled`, `Loading`)
-- [ ] Slot args are typed in the Template signature as `& { slotX?: string }`
-- [ ] Custom events listed in `parameters.actions.handles`
-- [ ] `pnpm run storybook` shows the component with no console errors
+- [ ] File at `stories/{layer}/{name}/{name}.stories.ts`, CSF3
+- [ ] `title` with the layer prefix, `component: 'ds-{name}'`, `tags: ['autodocs']`
+- [ ] Every custom event is an `fn()` arg bound in `render`
+- [ ] One story per state; `Playground` first
+- [ ] At least one `play` function (checked by `pnpm run check:components`)
+- [ ] `pnpm run test:stories` passes (render + play + axe)
 
 ---
 
@@ -654,8 +525,8 @@ If the component is a molecule that needs to use `ds-button` (or any other atom)
 1. Add the dependency in `package.json`:
    ```json
    "dependencies": {
-     "@karinmelissa/ds-button": "*",
-     "atomico": "latest"
+     "@karinmelissa/ds-button": "workspace:*",
+     "atomico": "catalog:"
    }
    ```
 

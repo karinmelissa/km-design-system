@@ -70,3 +70,56 @@ Puedes modificar variantes, tamaños y estados usando las props del componente:
 - Mantén la estructura modular para facilitar la escalabilidad y reutilización.
 - Usa tokens para todos los estilos críticos, permitiendo la personalización por tema.
 - Documenta los cambios en la sección de changelog para futuras referencias.
+
+<!-- api:start -->
+## API
+
+_Generated from `custom-elements.json` by `pnpm run docs`. Do not edit this section by hand._
+
+### `<ds-button>`
+
+#### Properties
+
+| Property | Attribute | Type | Default | Reflects |
+|---|---|---|---|---|
+| `ariaLabel` | `aria-label` | `string` |  |  |
+| `name` | `name` | `string` |  |  |
+| `variant` | `variant` | `"primary" \| "secondary" \| "tertiary"` | `"primary"` | yes |
+| `size` | `size` | `"lg" \| "md" \| "sm"` | `"md"` | yes |
+| `state` | `state` | `"default" \| "error" \| "warning" \| "success" \| "info"` | `"default"` | yes |
+| `disabled` | `disabled` | `boolean` | `false` | yes |
+| `href` | `href` | `string` | `""` | yes |
+| `loading` | `loading` | `boolean` | `false` | yes |
+| `icon` | `icon` | `boolean` | `false` | yes |
+
+#### Slots
+
+| Slot | Description |
+|---|---|
+| `start` | Slot "start" |
+| `end` | Slot "end" |
+| (default) | Default slot |
+
+#### CSS custom properties
+
+| Property | Description |
+|---|---|
+| `--ds-button--background` |  |
+| `--ds-button--background-active` |  |
+| `--ds-button--background-disabled` |  |
+| `--ds-button--background-focus` |  |
+| `--ds-button--background-hover` |  |
+| `--ds-button--border-color` |  |
+| `--ds-button--border-color-active` |  |
+| `--ds-button--border-color-disabled` |  |
+| `--ds-button--border-color-focus` |  |
+| `--ds-button--border-color-hover` |  |
+| `--ds-button--border-width` |  |
+| `--ds-button--border-width-focus` |  |
+| `--ds-button--color` |  |
+| `--ds-button--color-active` |  |
+| `--ds-button--color-disabled` |  |
+| `--ds-button--color-focus` |  |
+| `--ds-button--color-hover` |  |
+| `--ds-button--text-decoration` |  |
+<!-- api:end -->
