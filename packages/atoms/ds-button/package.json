@@ -24,13 +24,13 @@
   "devDependencies": {
     "@atomico/exports": "^1.13.2",
     "@atomico/tsconfig": "^1.1.2",
-    "@atomico/vite": "^2.7.0",
-    "@vitest/coverage-v8": "^3.1.4",
+    "@atomico/vite": "^3.1.0",
+    "@vitest/coverage-v8": "^5.1.2",
     "jsdom": "^26.1.0",
     "typescript": "^5.9.3",
-    "vite": "^6.4.3",
+    "vite": "^7.3.8",
     "vite-plugin-istanbul": "^3.0.1",
-    "vitest": "^3.1.4"
+    "vitest": "^5.1.2"
   },
   "peerDependencies": {
     "@atomico/react": "*",
@@ -60,9 +60,6 @@
     "./button.style": {
       "types": "./types/button.style.d.ts",
       "default": "./lib/button.style.js"
-    },
-    "./ds-button": {
-      "default": "./lib/ds-button.js"
     },
     "./components/Button": {
       "types": "./types/components/Button.d.ts",

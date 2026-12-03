@@ -4,7 +4,7 @@ A **UI Kit pattern library** based on **Web Components**.
 
 ## 🔧 Tech Stack 
 - Atomico with Shadow DOM.
-- Vite for development and building.
+- Vite 7 for development and building (`@atomico/vite`).
 - Vitest + jsdom (`atomico/test-dom`, `@open-wc/testing`) for testing.
 - ESLint (with `jsx-a11y`) and TypeScript checks, enforced by a Husky pre-commit hook and CI.
 - Storybook as the documentation tool.
@@ -121,6 +121,16 @@ Tests run with [Vitest](https://vitest.dev/) in jsdom, using `fixture` from `ato
 or [@open-wc/testing](https://open-wc.org/docs/testing/helpers/). Each package keeps its specs next
 to the component (`src/components/*.spec.tsx`) and must reach **70% coverage** (lines, statements,
 functions and branches); below that, `test-all` and CI fail.
+
+Story tests: every Storybook story is rendered in Chrome (the system Google Chrome, no
+browser download) and checked with axe through `@storybook/addon-a11y`. Any accessibility
+violation fails the run, except `color-contrast`, which is known token debt and is shown in the
+Storybook a11y panel only. Build the packages first:
+
+`````
+npm run build-all
+npm run test:stories
+`````
 
 Run all tests with coverage:
 

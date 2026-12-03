@@ -44,6 +44,10 @@ jobs:
       - name: Test (with coverage thresholds)
         run: npm run test-all
 
+      # Every story rendered in Chrome (preinstalled on ubuntu-latest) with axe checks
+      - name: Story tests (Chrome + accessibility)
+        run: npm run test:stories
+
       # Gate on what consumers install. Dev-tooling advisories are tracked by Dependabot.
       - name: Audit runtime dependencies
         run: npm audit --omit=dev --audit-level=high
