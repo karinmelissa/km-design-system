@@ -75,6 +75,7 @@
     }
   },
   "types": "types/index.d.ts",
+  "customElements": "custom-elements.json",
   "typesVersions": {
     "*": {
       "components/Checkbox": [
@@ -100,6 +101,7 @@
   "files": [
     "lib",
     "types",
-    "wrapper"
+    "wrapper",
+    "custom-elements.json"
   ]
 }

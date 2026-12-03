@@ -95,9 +95,11 @@
     }
   },
   "types": "types/index.d.ts",
+  "customElements": "custom-elements.json",
   "files": [
     "lib",
     "types",
-    "wrapper"
+    "wrapper",
+    "custom-elements.json"
   ]
 }

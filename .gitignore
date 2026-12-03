@@ -35,3 +35,4 @@ yarn-error.log*
 /packages/*/*/types
 /packages/*/*/wrapper
 /public/themes/css
+/packages/*/*/custom-elements.json

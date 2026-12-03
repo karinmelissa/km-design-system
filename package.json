@@ -13,7 +13,7 @@
   "scripts": {
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build",
-    "build-all": "npm run build --workspaces --if-present && node scripts/prune-exports.cjs",
+    "build-all": "npm run build --workspaces --if-present && node scripts/prune-exports.cjs && node scripts/generate-cem.mjs",
     "exports-all": "npm run exports --workspaces --if-present",
     "build-exports-all": "npm run build-wc --workspaces --if-present",
     "prepublishOnly-all": "npm run prepublishOnly --workspaces --if-present",
@@ -26,7 +26,8 @@
     "lint:fix": "eslint . --fix",
     "typecheck": "npm run typecheck --workspaces --if-present",
     "prepare": "husky",
-    "test:stories": "vitest run --project storybook"
+    "test:stories": "vitest run --project storybook",
+    "cem": "node scripts/generate-cem.mjs"
   },
   "devDependencies": {
     "@atomico/exports": "^1.13.2",
@@ -50,6 +51,7 @@
     "eslint-plugin-storybook": "11.0.2",
     "globals": "^17.15.0",
     "husky": "^9.1.7",
+    "jsdom": "^26.1.0",
     "lint-staged": "^17.6.3",
     "playwright": "^1.56.1",
     "storybook": "11.0.2",
