@@ -12,7 +12,8 @@ const config = {
     getAbsolutePath("@storybook/addon-links"),
     getAbsolutePath("@storybook/addon-themes"),
     getAbsolutePath("@storybook/addon-docs"),
-    getAbsolutePath("@storybook/addon-mcp")
+    getAbsolutePath("@storybook/addon-mcp"),
+    getAbsolutePath("@storybook/addon-a11y"),
   ],
   framework: {
     name: getAbsolutePath("@storybook/web-components-vite"),
@@ -38,6 +39,7 @@ const config = {
   },
   docs: {},
   staticDirs: ["../public/assets"],
+  storySorts: [{ method: "alphabetical", order: ["Introduction", "Tokens", "Atoms", "Molecules", "Organisms"] }],
 };
 
 export default config;

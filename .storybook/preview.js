@@ -26,12 +26,6 @@ const preview = {
 				selected: /(selected)$/i,
 			},
 		},
-		options: {
-			storySort: {
-				method: 'alphabetical',
-				order: ['Introduction', 'Tokens', 'Atoms', 'Molecules', 'Organisms'],
-			},
-		},
 		docs: {
 			theme: theme,
 		},
