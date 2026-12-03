@@ -1,68 +1,72 @@
-import { define } from "@atomico/storybook";
+import { define } from '@atomico/storybook';
 import { Modal } from '@karinmelissa/ds-modal';
-import { html } from "atomico";
-import { withActions } from 'storybook/actions/decorator';
+import { html } from 'atomico';
+import { expect, fn, waitFor } from 'storybook/test';
+import { part, shadowOf } from '../../shadow';
 
 const { args, argTypes } = define(Modal, {
-  argTypes: {
-    state: {
-      control: "select",
-      options: ["default","success", "warning","info","error"],
-    },
-    title: {
-      control: "text",}
-    ,
-    Subtitle: {
-      control: "text",}
+	argTypes: {
+		title: { control: 'text' },
+		subtitle: { control: 'text' },
+		open: { control: 'boolean' },
+		content: { control: 'text', description: 'Default slot content' },
+		withFooter: { control: 'boolean', description: 'Fills the `footer` slot with two ds-button' },
+	},
+});
 
-  },
-})
+type ModalArgs = typeof Modal.props & { content: string; withFooter: boolean; onCloseModal: () => void };
 
 export default {
-  title: "Molecules/Modal",
-  component: "Modal",
-  args,
-  argTypes,
-  parameters:{
-    docs: {
-      canvas: { sourceState: "shown"},
-    },
-    layout: "centered",
-     actions: {
-      handles: ['click'],
-    },
-  },
-  decorators: [withActions],
+	title: 'Molecules/Modal',
+	component: 'ds-modal',
+	args: {
+		...args,
+		title: 'Delete project',
+		subtitle: 'This action cannot be undone',
+		open: true,
+		content: 'The project and its 12 files will be deleted for everyone on your team.',
+		withFooter: true,
+		onCloseModal: fn(),
+	},
+	argTypes,
+	render: (props: ModalArgs) =>
+		html`<ds-modal title=${props.title} subtitle=${props.subtitle} open=${props.open} onCloseModal=${props.onCloseModal}>
+			${props.content}
+			${props.withFooter
+				? html`<div slot="footer">
+						<ds-button variant="secondary">Cancel</ds-button>
+						<ds-button variant="primary" state="error">Delete</ds-button>
+					</div>`
+				: ''}
+		</ds-modal>`,
+	parameters: {
+		docs: { canvas: { sourceState: 'shown' }, story: { inline: false, height: '360px' } },
+		layout: 'centered',
+	},
+	tags: ['autodocs'],
 };
 
-const Template  = ({
-  textContent,
-  state,
-  title,
-  subtitle,
-  slotFooter,
-  ...props
-}: typeof Modal.props & {
-  textContent:string;
-  state?:string;
-  title?:string;
-  subtitle?:string;
-  slotFooter?:string;
-}) => html`<ds-Modal 
-title=${title}
-subtitle=${subtitle}
-  state=${state}
-  innerHTML="${textContent + slotFooter}"
-  ${{ ...props }}></ds-Modal>`;
-;
+export const Playground = {};
 
-export const Playground = Template.bind({});
-Playground.args ={
-  textContent:'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna.',
-  title:'Modal Title',
-  subtitle:'Modal Subtitle',
-  slotFooter:`<div slot="footer">
-            <ds-button variant="secondary">Cancel</ds-button>
-            <ds-button variant="primary">Save</ds-button>
-        </div>`,
+export const CloseWithButton = {
+	play: async ({ args, canvasElement, userEvent }) => {
+		const { host, root } = await shadowOf(canvasElement, 'ds-modal');
+		const dialog = part<HTMLDialogElement>(root, 'dialog');
+		await waitFor(() => expect(dialog.open).toBe(true));
+		const close = part(root, '.modal__close');
+		await userEvent.click(part(close.shadowRoot as ShadowRoot, 'button'));
+		await waitFor(() => expect(dialog.open).toBe(false));
+		await expect(host).not.toHaveAttribute('open');
+		await expect(args.onCloseModal).toHaveBeenCalledTimes(1);
+	},
+};
+
+export const WithoutSubtitle = { args: { subtitle: '', title: 'Session expired', withFooter: false } };
+
+export const Closed = {
+	args: { open: false },
+	play: async ({ canvasElement }) => {
+		const { root } = await shadowOf(canvasElement, 'ds-modal');
+		await expect(part<HTMLDialogElement>(root, 'dialog').open).toBe(false);
+	},
 };

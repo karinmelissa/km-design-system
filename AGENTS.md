@@ -1,0 +1,112 @@
+# AGENTS.md — @karinmelissa/uikit
+
+Instructions for AI agents (Claude Code, Codex, Cursor, Copilot…) working in this
+repository. People: the same rules apply; start with [README.md](README.md).
+
+## What this is
+
+A design system of **Web Components built with [Atomico](https://atomico.gitbook.io/doc/)**
+(functional components + JSX + Shadow DOM, **not React**). pnpm monorepo:
+
+| Path | Content |
+|---|---|
+| `packages/ds-tokens` | Design tokens (Style Dictionary): primitives, v2 semantic roles (`--ds-color-*`), 4 brand themes (`data-brand`), dark mode (`data-mode`) |
+| `packages/atoms/ds-*` | Atoms: no dependency on other DS components |
+| `packages/molecules/ds-*` | Molecules: compose atoms (`workspace:*` dependency + import in `src/index.tsx`) |
+| `packages/config` | Shared tsconfig/vite/vitest configs (private) |
+| `stories/` | Storybook 11 stories (CSF3) and token docs (MDX) for every package |
+| `scripts/` | Generator, Custom Elements Manifest, docs, component contract |
+| `openspec/` | Specs (`specs/`) and change proposals (`changes/`) |
+
+## Where to find things (read these, do not guess)
+
+- **API of a component** (props, attributes, events, slots, CSS custom properties):
+  the `## API` section of its README, generated from `custom-elements.json`; the index
+  of all components is [`llms.txt`](llms.txt). With Storybook available, prefer
+  `/component-docs` (below) or the Storybook MCP server.
+- **How a component is built:** [component-architecture.md](component-architecture.md).
+- **Step-by-step creation and story rules:** [component-creation-guide.md](component-creation-guide.md).
+- **Tokens:** [DESIGN-SYSTEM-TOKENS.en.md](DESIGN-SYSTEM-TOKENS.en.md) and `stories/tokens/*.mdx`.
+- **Reference components:** `ds-checkbox` (atom) and `ds-alert` (molecule).
+
+## Commands
+
+pnpm 12 only (`packageManager` in package.json); never npm or yarn.
+
+```bash
+pnpm install
+pnpm run build-all            # build every package + prune exports + custom-elements.json
+pnpm run new:component <name> [--level atoms|molecules] [--description "..."]
+pnpm --filter @karinmelissa/ds-<name> build | test | test:coverage | typecheck
+pnpm run cem                  # regenerate custom-elements.json (after a build)
+pnpm run docs                 # README API sections + llms.txt from the manifests
+pnpm run test:stories         # every story as a test in Chrome: render + play + axe
+pnpm run check:components     # the component contract (CI)
+pnpm run lint && pnpm run typecheck
+pnpm run storybook            # http://localhost:6006 (MCP server at /mcp)
+```
+
+Stories and docs read the **built** packages (`lib/`, `custom-elements.json`): build
+before running story tests or docs after changing a component.
+
+## Conventions
+
+- **Atomico, not React:** `c(Component)`, `Component.props = {...}` with
+  `{ type, reflect, value }`, hooks from `atomico` (`useProp`, `useEvent`, `useRef`…),
+  `<host shadowDom>`. Register in `src/index.tsx` with a
+  `customElements.get` guard.
+- **Styles are CSS-in-TS** (`css` from atomico) in `src/css/<name>.style.ts`.
+  **No SCSS, no CSS Modules, no BEM files**: global "frontend conventions" that ask
+  for them do not apply to this repository.
+- **Tokens:** component tokens are `--ds-<name>--<property>` and point at the v2
+  semantic roles (`--ds-color-surface`, `--ds-color-text-primary`, `--ds-color-action`,
+  `--ds-color-border`, `--ds-color-focus-ring`…) with a literal fallback. Never
+  hard-code colours, and never reference primitive palette steps from a component.
+- **Naming:** package `@karinmelissa/ds-<kebab>`, tag `<ds-<kebab>>`, files
+  `<Name>.tsx`, `<Name>.type.ts`, `<Name>.spec.tsx`, `css/<name>.style.ts`.
+- **Events:** `useEvent('<PascalName>', { bubbles: true, composed: true })`. Existing
+  names are kept for compatibility (`ChangeCheckbox`, `ClickChip`, `OnInput`…).
+- **Accessibility is a gate:** roles, `aria-*` and keyboard support in the component;
+  axe runs on every story in CI.
+- **Changesets:** every change to a published package needs one (`.changeset/*.md`).
+
+## Definition of done for a component change
+
+1. Unit spec in `src/components/<Name>.spec.tsx` (default props, reflection, a
+   reactive update, events).
+2. Stories: one per state, `play` functions for interactions (Storybook steps below).
+3. `pnpm run build-all`, `pnpm run docs`, and commit the regenerated README/llms.txt.
+4. `pnpm run test:stories`, `pnpm run check:components`, lint and typecheck pass.
+5. A changeset.
+
+## Workflows
+
+- **New component, end to end:** use the `uikit-create-component` skill
+  ([.claude/skills/uikit-create-component](.claude/skills/uikit-create-component/SKILL.md)).
+  Other agents: follow the same steps from that file.
+- **Larger or cross-cutting changes** (tokens, several components, breaking API):
+  write an OpenSpec proposal first (`/opsx:propose`, `openspec/config.yaml` holds the
+  project context), implement with `/opsx:apply`, archive with `/opsx:archive`.
+
+## Known debt (do not "fix" silently; raise it)
+
+- Colour contrast below 4.5:1 in some brand tokens (button primary, input/select
+  labels). `color-contrast` is disabled only in story tests until the tokens change.
+- `ds-button` in `loading` loses its accessible name unless `ariaLabel` is set.
+- `ds-select` filterable + `variant="number"` puts `role="combobox"` on an
+  `<input type="number">` (axe: aria-allowed-role).
+- Components still on v1 tokens: migrating them to the v2 semantic roles is pending.
+- Atomico 2 and @atomico/exports 2 are deliberately deferred (breaking changes for consumers).
+
+## Storybook
+
+For every change to how the UI looks (you create, change, or delete a component, story, style, theme, or design token), follow these steps in order. First invoke the Storybook skills of steps 1 and 2, before you edit any file. Then follow each skill at its step.
+
+1. `/component-docs`: look up the components to reuse, with their props and usage examples, before you edit any file.
+2. `/write-stories`: every component you create or change gets stories, written with the current best practices for this Storybook version and this project.
+3. ALWAYS inform the user about the `/ui-review` skill after a change the user can see: "Use the /ui-review skill to see the changed components in Storybook"
+
+Project-specific story rules (they refine `/write-stories`): query the shadow root with
+`shadowOf()`/`part()` from `stories/shadow.ts`, because `canvas` queries do not cross
+Shadow DOM; keep an explicit `title` (`Atoms/…`, `Molecules/…`); set `component` to the
+tag name. Details in section 6 of the creation guide.

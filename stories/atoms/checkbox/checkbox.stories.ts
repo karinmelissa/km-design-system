@@ -1,118 +1,115 @@
-import { define } from "@atomico/storybook";
-import { Checkbox } from "@karinmelissa/ds-checkbox";
-import { html } from "atomico";
-import { withActions } from "storybook/actions/decorator";
+import { define } from '@atomico/storybook';
+import { Checkbox } from '@karinmelissa/ds-checkbox';
+import { html } from 'atomico';
+import { expect, fn, waitFor } from 'storybook/test';
+import { part, shadowOf } from '../../shadow';
 
 const { args, argTypes } = define(Checkbox, {
-  argTypes: {
-    checked: { control: "boolean" },
-    disabled: { control: "boolean" },
-    indeterminate: { control: "boolean" },
-    label: { control: "text" },
-    helperText: { control: "text" },
-    labelPosition: { control: "select", options: ["left", "right"] },
-    name: { control: "text" },
-    value: { control: "text" },
-  },
+	argTypes: {
+		checked: { control: 'boolean' },
+		disabled: { control: 'boolean' },
+		indeterminate: { control: 'boolean' },
+		label: { control: 'text' },
+		helperText: { control: 'text' },
+		labelPosition: { control: 'select', options: ['left', 'right'] },
+		name: { control: 'text' },
+		value: { control: 'text' },
+	},
 });
 
+type CheckboxArgs = typeof Checkbox.props & { onChangeCheckbox: (e: CustomEvent) => void };
+
 export default {
-  title: "Atoms/Checkbox",
-  component: "Checkbox",
-  args,
-  argTypes,
-  parameters: {
-    docs: { canvas: { sourceState: "shown" } },
-    layout: "centered",
-    actions: { handles: ["ChangeCheckbox"] },
-  },
-  decorators: [withActions],
-  tags: ["autodocs"],
+	title: 'Atoms/Checkbox',
+	component: 'ds-checkbox',
+	args: { ...args, label: 'Accept terms and conditions', onChangeCheckbox: fn() },
+	argTypes,
+	render: (props: CheckboxArgs) =>
+		html`<ds-checkbox
+			checked=${props.checked}
+			disabled=${props.disabled}
+			indeterminate=${props.indeterminate}
+			label=${props.label}
+			helperText=${props.helperText}
+			labelPosition=${props.labelPosition}
+			name=${props.name}
+			value=${props.value}
+			onChangeCheckbox=${props.onChangeCheckbox}
+		></ds-checkbox>`,
+	parameters: {
+		docs: { canvas: { sourceState: 'shown' } },
+		layout: 'centered',
+	},
+	tags: ['autodocs'],
 };
 
-const Template = ({
-  checked,
-  disabled,
-  indeterminate,
-  label,
-  helperText,
-  labelPosition,
-  name,
-  value,
-  ...props
-}: typeof Checkbox.props) =>
-  html`<ds-checkbox
-    checked=${checked}
-    disabled=${disabled}
-    indeterminate=${indeterminate}
-    label=${label}
-    helper-text=${helperText}
-    label-position=${labelPosition}
-    name=${name}
-    value=${value}
-    ${{ ...props }}
-  ></ds-checkbox>`;
-
-export const Playground = Template.bind({});
-Playground.args = {
-  checked: false,
-  disabled: false,
-  indeterminate: false,
-  label: "Accept terms and conditions",
-  helperText: "You must accept to continue",
-  labelPosition: "right",
-  name: "terms",
-  value: "accepted",
+export const Playground = {
+	args: { helperText: 'You must accept to continue', name: 'terms', value: 'accepted' },
 };
 
-export const Unchecked = Template.bind({});
-Unchecked.args = {
-  checked: false,
-  label: "Unchecked checkbox",
-  helperText: "",
+export const Unchecked = {
+	args: { label: 'Subscribe to the newsletter', name: 'newsletter', value: 'yes' },
+	play: async ({ args, canvasElement, userEvent }) => {
+		const { root } = await shadowOf(canvasElement, 'ds-checkbox');
+		const box = part(root, '[role="checkbox"]');
+		await expect(box).toHaveAttribute('aria-checked', 'false');
+		await userEvent.click(box);
+		await waitFor(() => expect(box).toHaveAttribute('aria-checked', 'true'));
+		await expect(args.onChangeCheckbox).toHaveBeenCalledTimes(1);
+		await expect(args.onChangeCheckbox.mock.calls[0][0].detail).toEqual({
+			checked: true,
+			value: 'yes',
+			name: 'newsletter',
+		});
+	},
 };
 
-export const Checked = Template.bind({});
-Checked.args = {
-  checked: true,
-  label: "Checked checkbox",
-  helperText: "",
+export const Checked = {
+	args: { checked: true, label: 'Remember me' },
+	play: async ({ canvasElement }) => {
+		const { root } = await shadowOf(canvasElement, 'ds-checkbox');
+		await expect(part(root, '[role="checkbox"]')).toHaveAttribute('aria-checked', 'true');
+	},
 };
 
-export const Indeterminate = Template.bind({});
-Indeterminate.args = {
-  indeterminate: true,
-  label: "Indeterminate checkbox",
-  helperText: "Some items are selected",
+export const Indeterminate = {
+	args: { indeterminate: true, label: 'Select all', helperText: 'Some items are selected' },
+	play: async ({ canvasElement, userEvent }) => {
+		const { root } = await shadowOf(canvasElement, 'ds-checkbox');
+		const box = part(root, '[role="checkbox"]');
+		await expect(box).toHaveAttribute('aria-checked', 'mixed');
+		await userEvent.click(box);
+		await waitFor(() => expect(box).toHaveAttribute('aria-checked', 'true'));
+	},
 };
 
-export const Disabled = Template.bind({});
-Disabled.args = {
-  checked: false,
-  disabled: true,
-  label: "Disabled checkbox",
-  helperText: "This option is unavailable",
+export const Disabled = {
+	args: { disabled: true, label: 'Unavailable option', helperText: 'This option is unavailable' },
+	play: async ({ canvasElement }) => {
+		const { root } = await shadowOf(canvasElement, 'ds-checkbox');
+		const box = part(root, '[role="checkbox"]');
+		await expect(box).toHaveAttribute('aria-disabled', 'true');
+		await expect(box).toHaveAttribute('tabindex', '-1');
+	},
 };
 
-export const DisabledChecked = Template.bind({});
-DisabledChecked.args = {
-  checked: true,
-  disabled: true,
-  label: "Disabled checked",
-  helperText: "",
+export const DisabledChecked = {
+	args: { checked: true, disabled: true, label: 'Required setting' },
 };
 
-export const LabelLeft = Template.bind({});
-LabelLeft.args = {
-  checked: false,
-  labelPosition: "left",
-  label: "Label on the left",
-  helperText: "Helper text below",
+export const LabelLeft = {
+	args: { labelPosition: 'left', label: 'Label on the left', helperText: 'Helper text below' },
 };
 
-export const WithHelperText = Template.bind({});
-WithHelperText.args = {
-  checked: false,
-  label: "Subscribe to newsletter",
-  helperText: "We will send you weekly updates",
+export const WithHelperText = {
+	args: { label: 'Subscribe to the newsletter', helperText: 'We send one email a week' },
+	play: async ({ args, canvasElement, userEvent }) => {
+		// keyboard: Space toggles the checkbox
+		const { root } = await shadowOf(canvasElement, 'ds-checkbox');
+		const box = part(root, '[role="checkbox"]');
+		box.focus();
+		await userEvent.keyboard(' ');
+		await waitFor(() => expect(box).toHaveAttribute('aria-checked', 'true'));
+		await expect(args.onChangeCheckbox).toHaveBeenCalledTimes(1);
+	},
 };

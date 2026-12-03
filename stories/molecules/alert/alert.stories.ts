@@ -1,128 +1,104 @@
-import { define } from "@atomico/storybook";
-import { Alert } from "@karinmelissa/ds-alert";
-import { html } from "atomico";
-import { withActions } from "storybook/actions/decorator";
+import { define } from '@atomico/storybook';
+import { Alert } from '@karinmelissa/ds-alert';
+import '@karinmelissa/ds-button';
+import { html } from 'atomico';
+import { expect, fn, waitFor } from 'storybook/test';
+import { part, shadowOf } from '../../shadow';
 
 const { args, argTypes } = define(Alert, {
-  argTypes: {
-    type: {
-      control: "select",
-      options: ["success", "error", "info", "warning"],
-    },
-    title: {
-      control: "text",
-    },
-    show: {
-      control: "boolean",
-    },
-    closeButton: {
-      control: "boolean",
-    },
-    slotContent: {
-      control: "text",
-      description: "HTML for slot='content'",
-    },
-    slotContentButton: {
-      control: "text",
-      description: "HTML for slot='content-button'",
-    },
-  },
+	argTypes: {
+		type: { control: 'select', options: ['success', 'error', 'info', 'warning'] },
+		title: { control: 'text' },
+		show: { control: 'boolean' },
+		closeButton: { control: 'boolean' },
+		content: { control: 'text', description: 'Text for the `content` slot' },
+		withActions: { control: 'boolean', description: 'Fills the `content-button` slot with two ds-button' },
+	},
 });
 
+type AlertArgs = typeof Alert.props & { content: string; withActions: boolean; onCloseAlert: () => void };
+
 export default {
-  title: "Molecules/Alert",
-  component: "Alert",
-  args,
-  argTypes,
-  parameters: {
-    docs: {
-      canvas: { sourceState: "shown" },
-    },
-    layout: "centered",
-    actions: {
-      handles: ["CloseAlert"],
-    },
-  },
-  decorators: [withActions],
+	title: 'Molecules/Alert',
+	component: 'ds-alert',
+	args: {
+		...args,
+		type: 'success',
+		title: 'Changes saved',
+		show: true,
+		content: 'Your profile was updated. The changes are visible to your team.',
+		withActions: false,
+		onCloseAlert: fn(),
+	},
+	argTypes,
+	render: (props: AlertArgs) =>
+		html`<ds-alert
+			type=${props.type}
+			title=${props.title}
+			show=${props.show}
+			closeButton=${props.closeButton}
+			onCloseAlert=${props.onCloseAlert}
+		>
+			<div slot="content">${props.content}</div>
+			${props.withActions
+				? html`<div slot="content-button">
+						<ds-button variant="secondary" size="sm">Undo</ds-button>
+						<ds-button variant="primary" size="sm">View profile</ds-button>
+					</div>`
+				: ''}
+		</ds-alert>`,
+	parameters: {
+		docs: { canvas: { sourceState: 'shown' } },
+		layout: 'centered',
+	},
+	tags: ['autodocs'],
 };
 
-const Template = ({
-  type,
-  title,
-  show,
-  closeButton,
-  slotContent,
-  slotContentButton,
-  ...props
-}: typeof Alert.props & {
-  slotContent?: string;
-  slotContentButton?: string;
-}) => html`<ds-alert
-  type=${type}
-  title=${title}
-  show=${show}
-  close-button=${closeButton}
-  innerHTML="${slotContent || ""}${slotContentButton || ""}"
-  ${{ ...props }}
-></ds-alert>`;
+export const Playground = {};
 
-export const Playground = Template.bind({});
-Playground.args = {
-  type: "success",
-  title: "Alert Success",
-  show: true,
-  closeButton: true,
-  slotContent: `<div slot="content">
-    Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.
-  </div>`,
-  slotContentButton: `<div slot="content-button">
-    <ds-button variant="secondary" size="sm">Botón 2</ds-button>
-    <ds-button variant="primary" size="sm">Botón 1</ds-button>
-  </div>`,
+export const Dismissible = {
+	args: { closeButton: true },
+	play: async ({ args, canvasElement, userEvent }) => {
+		const { root } = await shadowOf(canvasElement, 'ds-alert');
+		await expect(part(root, '[role="status"]')).toBeVisible();
+		await userEvent.click(part(root, 'button.close-icon'));
+		await waitFor(() => expect(root.querySelector('.alert-wrapper')).toBeNull());
+		await expect(args.onCloseAlert).toHaveBeenCalledTimes(1);
+	},
 };
 
-export const Error = Template.bind({});
-Error.args = {
-  type: "error",
-  title: "Alert Error",
-  show: true,
-  closeButton: true,
-  slotContent: `<div slot="content">
-    This is an error alert with some description.
-  </div>`,
+export const ErrorState = {
+	name: 'Error',
+	args: { type: 'error', title: 'Payment failed', content: 'The card was declined. Try another payment method.' },
+	play: async ({ canvasElement }) => {
+		// error and warning are urgent: announced with role="alert"
+		const { root } = await shadowOf(canvasElement, 'ds-alert');
+		await expect(part(root, '.alert-wrapper')).toHaveAttribute('role', 'alert');
+	},
 };
 
-export const Info = Template.bind({});
-Info.args = {
-  type: "info",
-  title: "Alert Info",
-  show: true,
-  slotContent: `<div slot="content">
-    Informational alert message.
-  </div>`,
+export const Info = {
+	args: { type: 'info', title: 'New version available', content: 'Reload the page to get the latest features.' },
 };
 
-export const Warning = Template.bind({});
-Warning.args = {
-  type: "warning",
-  title: "Alert Warning",
-  show: true,
-  slotContent: `<div slot="content">
-    Warning alert message.
-  </div>`,
+export const Warning = {
+	args: { type: 'warning', title: 'Storage almost full', content: 'You have used 90% of your storage.' },
 };
 
-export const WithButtons = Template.bind({});
-WithButtons.args = {
-  type: "success",
-  title: "Alert with Buttons",
-  show: true,
-  slotContent: `<div slot="content">
-    Alert with action buttons.
-  </div>`,
-  slotContentButton: `<div slot="content-button">
-    <ds-button variant="ghost" size="sm">Botón 3</ds-button>
-    <ds-button variant="secondary" size="sm">Botón 2</ds-button>
-    <ds-button variant="primary" size="sm">Botón 1</ds-button>
-  </div>`,
+export const WithButtons = {
+	args: { withActions: true, closeButton: true },
+	play: async ({ canvasElement }) => {
+		// the alert tints the buttons of the content-button slot with its type
+		await shadowOf(canvasElement, 'ds-alert');
+		const buttons = canvasElement.querySelectorAll('[slot="content-button"] ds-button');
+		await waitFor(() => buttons.forEach((b) => expect(b).toHaveAttribute('state', 'success')));
+	},
+};
+
+export const Hidden = {
+	args: { show: false },
+	play: async ({ canvasElement }) => {
+		const { root } = await shadowOf(canvasElement, 'ds-alert');
+		await expect(root.querySelector('.alert-wrapper')).toBeNull();
+	},
 };

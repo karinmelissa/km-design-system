@@ -3,7 +3,7 @@
   "publishConfig": {
     "registry": "https://npm.pkg.github.com"
   },
-  "description": "Input component",
+  "description": "Text field with label, helper message, validation states and a password visibility toggle; emits OnInput and OnChange.",
   "version": "1.1.0",
   "type": "module",
   "scripts": {

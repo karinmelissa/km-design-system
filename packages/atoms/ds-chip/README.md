@@ -343,3 +343,61 @@ export class ChipComponent implements OnInit {
   }
 }
 ```
+
+<!-- api:start -->
+## API
+
+_Generated from `custom-elements.json` by `pnpm run docs`. Do not edit this section by hand._
+
+### `<ds-chip>`
+
+#### Properties
+
+| Property | Attribute | Type | Default | Reflects |
+|---|---|---|---|---|
+| `ariaLabel` | `aria-label` | `string` | `""` | yes |
+| `selected` | `selected` | `boolean` | `false` | yes |
+| `disabled` | `disabled` | `boolean` | `false` | yes |
+
+#### Events
+
+| Event | Type | Description |
+|---|---|---|
+| `ClickChip` | `CustomEvent` |  |
+
+#### Slots
+
+| Slot | Description |
+|---|---|
+| `icon` | Slot "icon" |
+| (default) | Default slot |
+
+#### CSS custom properties
+
+| Property | Description |
+|---|---|
+| `--ds-chips-background` |  |
+| `--ds-chips-background-disabled` |  |
+| `--ds-chips-background-hover` |  |
+| `--ds-chips-background-pressed` |  |
+| `--ds-chips-background-selected` |  |
+| `--ds-chips-icon-color` |  |
+| `--ds-chips-icon-color-disabled` |  |
+| `--ds-chips-icon-color-hover` |  |
+| `--ds-chips-icon-color-pressed` |  |
+| `--ds-chips-icon-color-selected` |  |
+| `--ds-chips-label-color` |  |
+| `--ds-chips-label-color-disabled` |  |
+| `--ds-chips-label-color-hover` |  |
+| `--ds-chips-label-color-pressed` |  |
+| `--ds-chips-label-color-selected` |  |
+| `--ds-chips-label-font-family` |  |
+| `--ds-chips-label-font-size` |  |
+| `--ds-chips-label-font-weight` |  |
+| `--ds-chips-label-line-height` |  |
+| `--ds-chips-skip-color` |  |
+| `--ds-chips-skip-color-disabled` |  |
+| `--ds-chips-skip-color-hover` |  |
+| `--ds-chips-skip-color-pressed` |  |
+| `--ds-chips-skip-color-selected` |  |
+<!-- api:end -->

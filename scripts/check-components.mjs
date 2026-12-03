@@ -1,0 +1,59 @@
+// Usage: node scripts/check-components.mjs   (after build-all: also checks the manifests)
+//
+// The component contract: what every component package must have, whether a person
+// or an AI agent wrote it. CI runs it, so a component that skips a step fails the PR
+// with the list of what is missing instead of passing review unnoticed.
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const LEVELS = ["atoms", "molecules", "organisms"];
+const rootPkg = JSON.parse(fs.readFileSync(path.join(root, "package.json"), "utf8"));
+const read = (file) => (fs.existsSync(file) ? fs.readFileSync(file, "utf8") : null);
+const sources = (dir) =>
+  fs.existsSync(dir) ? fs.readdirSync(dir, { recursive: true }).map((f) => String(f).replaceAll("\\", "/")) : [];
+
+const problems = [];
+let count = 0;
+
+for (const level of LEVELS) {
+  const levelDir = path.join(root, "packages", level);
+  if (!fs.existsSync(levelDir)) continue;
+  for (const dirName of fs.readdirSync(levelDir)) {
+    const pkgDir = path.join(levelDir, dirName);
+    const pkg = JSON.parse(read(path.join(pkgDir, "package.json")) ?? "{}");
+    const name = dirName.replace(/^ds-/, "");
+    const tag = `ds-${name}`;
+    const src = sources(path.join(pkgDir, "src"));
+    const story = read(path.join(root, "stories", level, name, `${name}.stories.ts`));
+    const manifest = JSON.parse(read(path.join(pkgDir, "custom-elements.json")) ?? "null");
+    const tags = (manifest?.modules ?? []).flatMap((m) => m.declarations ?? []).map((d) => d.tagName);
+    const fail = (msg) => problems.push(`${level}/${dirName}: ${msg}`);
+    count++;
+
+    if (!/^ds-[a-z][a-z0-9-]*$/.test(dirName)) fail(`folder must be named ds-<kebab-case>`);
+    if (pkg.name !== `@karinmelissa/${tag}`) fail(`package.json name must be @karinmelissa/${tag}`);
+    if (!pkg.description) fail(`package.json needs a description (used by llms.txt)`);
+    if (!(read(path.join(pkgDir, "src/index.tsx")) ?? "").includes(`customElements.define('${tag}'`) &&
+        !(read(path.join(pkgDir, "src/index.tsx")) ?? "").includes(`customElements.define("${tag}"`))
+      fail(`src/index.tsx must register <${tag}> with customElements.define`);
+    if (!src.some((f) => /\.(spec|test)\.tsx?$/.test(f))) fail(`needs unit tests (src/components/<Name>.spec.tsx)`);
+    if (!story) fail(`needs stories at stories/${level}/${name}/${name}.stories.ts`);
+    else {
+      if (!story.includes(`component: '${tag}'`) && !story.includes(`component: "${tag}"`))
+        fail(`stories must set component: '${tag}' (links them to the manifest)`);
+      if (!/\bplay:\s*async/.test(story)) fail(`stories need at least one play function`);
+    }
+    if (rootPkg.devDependencies?.[pkg.name] !== "workspace:*") fail(`root package.json needs "${pkg.name}": "workspace:*"`);
+    if (!manifest) fail(`custom-elements.json missing: run pnpm run build-all`);
+    else if (!tags.includes(tag)) fail(`custom-elements.json does not declare <${tag}>`);
+    if (!(read(path.join(pkgDir, "README.md")) ?? "").includes("<!-- api:start -->")) fail(`README.md needs the API section: run pnpm run docs`);
+  }
+}
+
+if (problems.length) {
+  console.error(`check-components: ${problems.length} problem(s)\n${problems.map((p) => `  - ${p}`).join("\n")}`);
+  process.exit(1);
+}
+console.log(`check-components: ${count} packages follow the component contract`);

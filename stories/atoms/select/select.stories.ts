@@ -1,161 +1,126 @@
-import { define } from "@atomico/storybook";
-import { Select } from "@karinmelissa/ds-select";
-import { html } from "atomico";
-import { withActions } from "storybook/actions/decorator";
+import { define } from '@atomico/storybook';
+import { Select } from '@karinmelissa/ds-select';
+import { html } from 'atomico';
+import { expect, fn, waitFor } from 'storybook/test';
+import { part, shadowOf } from '../../shadow';
 
 const { argTypes } = define(Select, {
-  argTypes: {
-    label: { control: "text" },
-    placeholder: { control: "text" },
-    helperText: { control: "text" },
-    disabled: { control: "boolean" },
-    value: { control: "text" },
-    state: {
-      control: "select",
-      options: ["default", "success", "warning", "info", "error"],
-    },
-    required: { control: "boolean" },
-    isOpen: { control: "boolean" },
-    isFilterable: { control: "boolean" },
-    error: { control: "boolean" },
-    options: { control: "object" },
-    variant: {
-      control: "select",
-      options: ["string", "number"],
-    },
-  },
+	argTypes: {
+		label: { control: 'text' },
+		placeholder: { control: 'text' },
+		helperText: { control: 'text' },
+		ariaLabel: { control: 'text', description: 'Accessible name when there is no label' },
+		value: { control: 'text' },
+		disabled: { control: 'boolean' },
+		required: { control: 'boolean' },
+		error: { control: 'boolean' },
+		isOpen: { control: 'boolean' },
+		isFilterable: { control: 'boolean' },
+		variant: { control: 'select', options: ['string', 'number'] },
+		options: { control: 'object' },
+	},
 });
 
+type SelectArgs = typeof Select.props & {
+	onChangeSelect: () => void;
+	onSearchSelect: () => void;
+};
+
+const fruits = [
+	{ label: 'Apple', value: 'apple' },
+	{ label: 'Banana', value: 'banana' },
+	{ label: 'Cherry', value: 'cherry' },
+];
+
+type SelectHost = HTMLElement & { value: string };
+
 export default {
-  title: "Atoms/Select",
-  component: "Select",
-  args: {
-    label: "Label",
-    placeholder: "Placeholder",
-    helperText: "Helper text",
-    disabled: false,
-    value: "",
-    state: "default",
-    required: false,
-    isOpen: false,
-    isFilterable: false,
-    error: false,
-    variant: "string",
-    options: [
-      { label: "Option 1", value: "1" },
-      { label: "Option 2", value: "2" },
-      { label: "Option 3", value: "3" },
-    ],
-  },
-  argTypes,
-  parameters: {
-    docs: {
-      canvas: { sourceState: "shown" },
-    },
-    layout: "centered",
-    actions: {
-      handles: ["ChangeSelect", "SearchSelect"],
-    },
-  },
-  decorators: [withActions],
-  tags: ["autodocs"],
+	title: 'Atoms/Select',
+	component: 'ds-select',
+	args: {
+		label: 'Fruit',
+		placeholder: 'Choose a fruit',
+		helperText: 'Pick one option',
+		value: '',
+		disabled: false,
+		required: false,
+		error: false,
+		isOpen: false,
+		isFilterable: false,
+		variant: 'string',
+		options: fruits,
+		onChangeSelect: fn(),
+		onSearchSelect: fn(),
+	},
+	argTypes,
+	render: (props: SelectArgs) =>
+		html`<ds-select
+			label=${props.label}
+			placeholder=${props.placeholder}
+			helperText=${props.helperText}
+			ariaLabel=${props.ariaLabel}
+			value=${props.value}
+			disabled=${props.disabled}
+			required=${props.required}
+			error=${props.error}
+			isOpen=${props.isOpen}
+			isFilterable=${props.isFilterable}
+			variant=${props.variant}
+			options=${props.options}
+			onChangeSelect=${props.onChangeSelect}
+			onSearchSelect=${props.onSearchSelect}
+		></ds-select>`,
+	parameters: {
+		docs: { canvas: { sourceState: 'shown' } },
+		layout: 'centered',
+	},
+	tags: ['autodocs'],
 };
 
-const Template = ({
-  label,
-  placeholder,
-  helperText,
-  disabled,
-  value,
-  state,
-  required,
-  isOpen,
-  isFilterable,
-  error,
-  variant,
-  options,
-  ...props
-}: typeof Select.props & {
-  label?: string;
-  placeholder?: string;
-  helperText?: string;
-  disabled?: boolean;
-  value?: string;
-  state?: string;
-  required?: boolean;
-  isOpen?: boolean;
-  isFilterable?: boolean;
-  error?: boolean;
-  variant?: string;
-  options?: Array<{ label: string; value: string; selected?: boolean }>;
-}) => html`<ds-select
-  label=${label}
-  placeholder=${placeholder}
-  helper-text=${helperText}
-  disabled=${disabled}
-  value=${value}
-  state=${state}
-  required=${required}
-  is-open=${isOpen}
-  is-filterable=${isFilterable}
-  error=${error}
-  variant=${variant}
-  options=${options}
-  ${{ ...props }}
-></ds-select>`;
+export const Playground = {};
 
-export const Playground = Template.bind({});
-Playground.args = {
-  label: "Label",
-  placeholder: "Placeholder",
-  helperText: "Helper text",
-  disabled: false,
-  value: "",
-  state: "default",
-  required: false,
-  isOpen: false,
-  isFilterable: false,
-  error: false,
-  variant: "string",
-  options: [
-    { label: "Option 1", value: "1" },
-    { label: "Option 2", value: "2" },
-    { label: "Option 3", value: "3" },
-  ],
+export const Selected = {
+	play: async ({ canvasElement, userEvent }) => {
+		const { host, root } = await shadowOf(canvasElement, 'ds-select');
+		const combobox = part(root, '[role="combobox"]');
+		await userEvent.click(combobox);
+		await waitFor(() => expect(combobox).toHaveAttribute('aria-expanded', 'true'));
+		await userEvent.click(part(root, 'ds-select-option[value="banana"]'));
+		await waitFor(() => expect((host as SelectHost).value).toBe('banana'));
+		await expect(combobox).toHaveAttribute('aria-expanded', 'false');
+	},
 };
 
-export const Filterable = Template.bind({});
-Filterable.args = {
-  isFilterable: true,
-  label: "Filterable Select",
-  options: [
-    { label: "Apple", value: "apple" },
-    { label: "Banana", value: "banana" },
-    { label: "Cherry", value: "cherry" },
-  ],
+export const Filterable = {
+	args: { isFilterable: true, placeholder: 'Type to filter' },
+	play: async ({ args, canvasElement, userEvent }) => {
+		const { root } = await shadowOf(canvasElement, 'ds-select');
+		await userEvent.type(part(root, '[role="combobox"]'), 'ban');
+		await waitFor(() => expect(root.querySelectorAll('ds-select-option')).toHaveLength(1));
+		await expect(part(root, 'ds-select-option')).toHaveTextContent('Banana');
+		await expect(args.onSearchSelect).toHaveBeenCalled();
+	},
 };
 
-export const NumberVariant = Template.bind({});
-NumberVariant.args = {
-  variant: "number",
-  label: "Number Select",
-  options: [
-    { label: "1", value: "1" },
-    { label: "2", value: "2" },
-    { label: "3", value: "3" },
-  ],
+export const NumberVariant = {
+	args: {
+		variant: 'number',
+		label: 'Quantity',
+		placeholder: 'Choose a quantity',
+		helperText: '',
+		options: [1, 2, 3, 10, 12].map((n) => ({ label: String(n), value: String(n) })),
+	},
 };
 
-export const Error = Template.bind({});
-Error.args = {
-  error: true,
-  label: "Error Select",
-  helperText: "This is an error message",
+export const ErrorState = {
+	name: 'Error',
+	args: { error: true, helperText: 'Choose a fruit to continue' },
 };
 
-export const Disabled = Template.bind({});
-Disabled.args = {
-  disabled: true,
-  label: "Disabled Select",
-  placeholder: "Can't select",
+export const Disabled = {
+	args: { disabled: true, placeholder: 'Not available' },
+	play: async ({ canvasElement }) => {
+		const { root } = await shadowOf(canvasElement, 'ds-select');
+		await expect(part(root, '[role="combobox"]')).toBeDisabled();
+	},
 };

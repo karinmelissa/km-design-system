@@ -26,6 +26,9 @@
     "prepare": "husky",
     "test:stories": "vitest run --project storybook",
     "cem": "node scripts/generate-cem.mjs",
+    "docs": "node scripts/generate-docs.mjs",
+    "docs:check": "node scripts/generate-docs.mjs --check",
+    "check:components": "node scripts/check-components.mjs",
     "new:component": "node scripts/create-component.mjs"
   },
   "devDependencies": {

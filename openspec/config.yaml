@@ -1,0 +1,27 @@
+schema: spec-driven
+
+context: |
+  Design system of framework-agnostic Web Components built with Atomico
+  (functional components + JSX + Shadow DOM, not React), pnpm 12 monorepo.
+  Packages: packages/ds-tokens (Style Dictionary; v2 semantic roles --ds-color-*,
+  4 brand themes via data-brand, dark mode via data-mode), packages/atoms/ds-*,
+  packages/molecules/ds-*. Styles are CSS-in-TS (css from atomico), component
+  tokens --ds-<name>--<property> pointing at the semantic roles.
+  Quality gates (CI): ESLint + jsx-a11y, typecheck, Vitest unit tests (jsdom, 70%
+  coverage), every Storybook story as a test in Chrome with axe, component contract
+  (scripts/check-components.mjs), generated docs up to date.
+  Full conventions: AGENTS.md. Component API source of truth: custom-elements.json.
+
+rules:
+  proposal:
+    - Name the affected packages and say whether the public API (props, attributes, events, slots, CSS custom properties) changes; an API change needs a changeset with the right semver bump.
+    - State the accessibility impact (roles, keyboard, contrast).
+  specs:
+    - Use Given/When/Then scenarios that a Storybook play function or a unit spec can verify.
+    - For a component, list props with type, default and reflect, events with their detail, slots and component tokens.
+  design:
+    - Follow the Atomico patterns of the reference components ds-checkbox (atom) and ds-alert (molecule).
+    - Use v2 semantic tokens; never hard-coded colours or primitive palette steps.
+  tasks:
+    - Start a new component with pnpm run new:component.
+    - End with build-all, docs, test:stories, check:components and a changeset.

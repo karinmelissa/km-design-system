@@ -41,6 +41,15 @@ jobs:
       - name: Build packages
         run: pnpm run build-all
 
+      # Every package has tests, stories with play functions, a manifest entry and
+      # an API section in its README (scripts/check-components.mjs)
+      - name: Component contract
+        run: pnpm run check:components
+
+      # README API sections and llms.txt are generated from custom-elements.json
+      - name: Docs are up to date
+        run: pnpm run docs:check
+
       - name: Typecheck
         run: pnpm run typecheck
 
