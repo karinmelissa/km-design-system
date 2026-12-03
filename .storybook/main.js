@@ -22,7 +22,7 @@ const config = {
     name: getAbsolutePath("@storybook/web-components-vite"),
     options: {},
   },
-  async viteFinal(config, { configType }) {
+  async viteFinal(config) {
     // 📌 return the customized config
     return mergeConfig(config, {
       plugins: [

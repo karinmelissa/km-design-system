@@ -33,9 +33,28 @@ describe("ds-button", () => {
   });
 
   it("debe cambiar el tamaño según la prop 'size'", async () => {
-    const el = await fixture(html`<ds-button size="large">Label</ds-button>`);
-    expect(el.getAttribute("size")).toBe("large");
+    const el = await fixture(html`<ds-button size="lg">Label</ds-button>`);
+    expect(el.getAttribute("size")).toBe("lg");
     const button = el.shadowRoot?.querySelector("button");
-    expect(button?.className).toContain("button-size__large");
+    expect(button?.className).toContain("button-size__lg");
+  });
+
+  it("reenvía aria-label al botón interno (botones solo-icono)", async () => {
+    const el = await fixture(html`<ds-button icon aria-label="Cerrar"></ds-button>`);
+    const button = el.shadowRoot?.querySelector("button");
+    expect(button?.getAttribute("aria-label")).toBe("Cerrar");
+  });
+
+  it("no agrega aria-label vacío cuando no se define", async () => {
+    const el = await fixture(html`<ds-button>Label</ds-button>`);
+    const button = el.shadowRoot?.querySelector("button");
+    expect(button?.hasAttribute("aria-label")).toBe(false);
+  });
+
+  it("marca aria-busy y deshabilita mientras carga", async () => {
+    const el = await fixture(html`<ds-button loading>Label</ds-button>`);
+    const button = el.shadowRoot?.querySelector("button");
+    expect(button?.getAttribute("aria-busy")).toBe("true");
+    expect(button?.disabled).toBe(true);
   });
 });

@@ -2,7 +2,7 @@ export const ChipPropsType = {
 	ariaLabel: {
 		type: String,
 		reflect: true,
-		value: 'chip',
+		value: '',
 	},
 	selected: {
 		type: Boolean,

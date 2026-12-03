@@ -2,7 +2,6 @@ import { Host, Props, c, css, useEffect, useEvent, useRef } from 'atomico';
 function SelectOptionComponent({
 	selected,
 	label,
-	value,
 }: Props<typeof SelectOptionComponent.props>): Host<{
 	onOptionClick: Event;
 }> {
@@ -21,7 +20,12 @@ function SelectOptionComponent({
 		}
 	}, []);
 	return (
-		<host onclick={(e) => handleClick(e)} shadowDom>
+		<host
+			shadowDom
+			role="option"
+			aria-selected={selected ? 'true' : 'false'}
+			onclick={(e) => handleClick(e)}
+		>
 			<slot ref={slotRef}></slot> {label}
 		</host>
 	);

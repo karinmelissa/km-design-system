@@ -5,7 +5,8 @@ A **UI Kit pattern library** based on **Web Components**.
 ## 🔧 Tech Stack 
 - Atomico with Shadow DOM.
 - Vite for development and building.
-- Web Test Runner/atomico-dom for testing.
+- Vitest + jsdom (`atomico/test-dom`, `@open-wc/testing`) for testing.
+- ESLint (with `jsx-a11y`) and TypeScript checks, enforced by a Husky pre-commit hook and CI.
 - Storybook as the documentation tool.
 - Style dictionary for token management.
 - Npm Workspaces for managing a multi-package monorepo.
@@ -90,13 +91,26 @@ npm install dep -w packages/ds-button
 More info: [npm workspaces documentation](https://docs.npmjs.com/cli/v7/using-npm/workspaces)
 
 
+## 🔍 Quality checks
+
+`````
+npm run lint        # ESLint (JS/TS + accessibility rules for JSX)
+npm run lint:fix    # apply safe autofixes
+npm run typecheck   # tsc on every package (no emit)
+`````
+
+A Husky **pre-commit** hook runs ESLint on the staged files (`lint-staged`). It is installed
+automatically by `npm install` (the `prepare` script).
+
+CI (`.github/workflows/ci.yml`) runs on every pull request: lint → build → typecheck → tests with
+coverage → `npm audit` of runtime dependencies → Storybook build. On `main`, Storybook is deployed
+and the release job runs only after all of those pass.
+
 ## ✅ Testing
-Testing setup follows web component testing best practices with:
-
-- [Web Test Runner](https://modern-web.dev/docs/test-runner/overview/)
-- [open-wc/testing](https://open-wc.org/docs/testing/helpers/)
-- esm-chai
-
+Tests run with [Vitest](https://vitest.dev/) in jsdom, using `fixture` from `atomico/test-dom`
+or [@open-wc/testing](https://open-wc.org/docs/testing/helpers/). Each package keeps its specs next
+to the component (`src/components/*.spec.tsx`) and must reach **70% coverage** (lines, statements,
+functions and branches); below that, `test-all` and CI fail.
 
 Run all tests with coverage:
 

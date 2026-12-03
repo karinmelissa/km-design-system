@@ -1,18 +1,11 @@
-import {
-  c, useRef, css, Props,
-} from "atomico";
+import { c, css, Props } from "atomico";
 import { customProperties } from "../button.style";
 
 /**
  *
  * @param {import("atomico").Props<button.props>} props
  */
-function ButtonComponent({ variant, size, state, disabled, href, loading, icon }: Props<typeof ButtonComponent>) {
-
-  const refSlotIconLeft = useRef();
-  const refSlotIconRight = useRef();
-  const refSlotContent = useRef();
-
+function ButtonComponent({ variant, size, state, disabled, href, loading, icon, ariaLabel, name }: Props<typeof ButtonComponent>) {
   const Tag = href ? "a" : "button";
   const isDisabled = disabled || loading;
 
@@ -22,7 +15,9 @@ function ButtonComponent({ variant, size, state, disabled, href, loading, icon }
       <Tag
         className={`button-size__${size} ${loading ? "is-loading" : ""} ${icon ? "button--icon" : ""}`} disabled={!href ? isDisabled : undefined}
         href={href || undefined}
-        aria-busy={loading}
+        name={!href && name ? name : undefined}
+        aria-label={ariaLabel || undefined}
+        aria-busy={loading ? "true" : undefined}
       >
         {loading ? (
           <span className="spinner"></span>
@@ -30,16 +25,16 @@ function ButtonComponent({ variant, size, state, disabled, href, loading, icon }
           <>
             {icon ? (
               <>
-                <slot ref={refSlotIconLeft} name="start"></slot>
-                <slot ref={refSlotIconRight} name="end"></slot>
+                <slot name="start"></slot>
+                <slot name="end"></slot>
               </>
             ) : (
               <>
-                <slot ref={refSlotIconLeft} name="start"></slot>
+                <slot name="start"></slot>
                 <span className="label">
-                  <slot ref={refSlotContent}></slot>
+                  <slot></slot>
                 </span>
-                <slot ref={refSlotIconRight} name="end"></slot>
+                <slot name="end"></slot>
               </>
             )}
           </>

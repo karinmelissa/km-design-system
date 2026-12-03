@@ -1,4 +1,4 @@
-import { c, css, Props, useProp, useEvent, Host } from 'atomico';
+import { c, Props, useProp, useEvent, Host } from 'atomico';
 import { CheckboxT } from './Checkbox.type';
 import { checkboxStyle } from '../css/checkbox.style';
 

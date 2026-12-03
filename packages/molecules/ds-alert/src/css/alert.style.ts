@@ -77,12 +77,20 @@ export const alertStyle = css`
 }
 
 .close-icon {
+  all: unset;
   display: flex;
   margin-left: var(--ds-alert--spacing-8);
   cursor:pointer;
+  border-radius: 4px;
 }
 
-label{
+.close-icon:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
+.title{
+   margin: 0;
    font:var(--ds-alert--title-font);
    color:var(--ds-alert--font-color);
 }

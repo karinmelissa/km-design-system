@@ -274,6 +274,22 @@ export const InputStyle = css`
 		width: 32px;
 		height: 35px;
 	}
+	.password-toggle {
+		all: unset;
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		width: 100%;
+		height: 100%;
+		cursor: pointer;
+		border-radius: var(--ds-globals-border-radius-50, 0.25rem);
+	}
+	.password-toggle:focus-visible {
+		outline: var(--ds-globals-stroke-2, 0.125rem) solid var(--ds-input--border-color-focus);
+	}
+	.password-toggle:disabled {
+		cursor: not-allowed;
+	}
 	input {
 		padding: 1px 4px;
 	}
