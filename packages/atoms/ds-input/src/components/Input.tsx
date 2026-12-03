@@ -5,8 +5,7 @@ import {
 	useState,
 	Host,
 	useProp,
-	useRef,
-	useEffect
+	useRef
 } from 'atomico';
 import { InputHostStyle, InputStyle } from '../css/input.style';
 import { InputT } from './Input.type';
@@ -24,7 +23,7 @@ function InputComponent({
 	onChangeInput: CustomEvent;
 	onInputChange: CustomEvent;
 }> {
-	const [value, setValue] = useProp('value');
+	const [, setValue] = useProp('value');
 	const [visible, setVisible] = useState<boolean>(false);
 	const inputRef = useRef(null);
 
@@ -61,6 +60,7 @@ function InputComponent({
 			<div className="input-wrapper">
 				<fieldset>
 					<legend
+						id="label"
 						className={
 							disabled ? 'font-small-style disabled' : 'font-small-style'
 						}
@@ -73,8 +73,10 @@ function InputComponent({
 					</div>
 					<input
 						type={type === 'password' ? (!visible ? 'password' : 'text') : type}
-						label={label}
 						id={props.inputId}
+						aria-labelledby={label ? 'label' : undefined}
+						aria-describedby={helperMessage ? 'helper' : undefined}
+						aria-invalid={state === 'error' ? 'true' : undefined}
 						value={props.value}
 						placeholder={placeholder}
 						disabled={disabled}
@@ -96,9 +98,18 @@ function InputComponent({
 						oninput={(e: Event) => handleOnInput(e)}
 					/>
 					{type === 'password' ? (
-						<div className="icon-end" onclick={() => setVisible(!visible)}>
+						<div className="icon-end">
+							<button
+								type="button"
+								className="password-toggle"
+								aria-label={visible ? 'Ocultar contraseña' : 'Mostrar contraseña'}
+								aria-pressed={visible ? 'true' : 'false'}
+								disabled={disabled}
+								onclick={() => setVisible(!visible)}
+							>
 							{visible && !disabled ? (
 								<svg
+									aria-hidden="true"
 									width="24"
 									height="24"
 									viewBox="0 0 22 15"
@@ -112,6 +123,7 @@ function InputComponent({
 								</svg>
 							) : (
 								<svg
+									aria-hidden="true"
 									width="24"
 									height="24"
 									viewBox="0 0 22 20"
@@ -124,6 +136,7 @@ function InputComponent({
 									/>
 								</svg>
 							)}
+							</button>
 						</div>
 					) : (
 						<div className="icon-end">
@@ -133,7 +146,7 @@ function InputComponent({
 				</fieldset>
 			</div>
 			<div className="helper-container">
-				<span className="font-small-style"> {helperMessage} </span>
+				<span id="helper" className="font-small-style"> {helperMessage} </span>
 			</div>
 		</host>
 	);

@@ -1,7 +1,6 @@
 import {
   c,
   useRef,
-  css,
   Host,
   Props,
   useEvent,
@@ -99,24 +98,33 @@ function AlertComponent({
     setOpen(false);
   }
 
+  // Tint the action buttons placed in the "content-button" slot with the alert
+  // type. Works for any number of buttons and for buttons without a variant.
   if (slotButton.length > 0) {
-    if (slotButton[0].children[0]?.attributes.getNamedItem("variant").value !== "ghost") slotButton[0].children[0].setAttribute("state", type);
-    if (slotButton[0].children[1]?.attributes.getNamedItem("variant").value !== "ghost") slotButton[0].children[1].setAttribute("state", type);
-    if (slotButton[0].children[2]?.attributes.getNamedItem("variant").value !== "ghost") slotButton[0].children[2].setAttribute("state", type);
+    for (const button of Array.from(slotButton[0].children)) {
+      if (button.getAttribute("variant") !== "ghost") button.setAttribute("state", type);
+    }
   }
+
+  const isUrgent = type === "error" || type === "warning";
 
 
   return (
     <host shadowDom ref={alertRef}>
       <style>{customProperties(type)}</style>
-      {open ? <div className="alert-wrapper">
+      {open ? <div
+        className="alert-wrapper"
+        role={isUrgent ? "alert" : "status"}
+        aria-live={isUrgent ? "assertive" : "polite"}
+      >
         <div className="header">
           <div className="title-wrapper">
-            <div className="title-icon">{Icon_alert[type]()}</div>
-            <label>{title}</label>
+            <div className="title-icon" aria-hidden="true">{Icon_alert[type]?.()}</div>
+            <p className="title">{title}</p>
           </div>
-          {closeButton ? <div className="close-icon" onclick={handleCloseAlert}>
+          {closeButton ? <button type="button" className="close-icon" aria-label="Cerrar alerta" onclick={handleCloseAlert}>
             <svg
+              aria-hidden="true"
               width="24"
               height="24"
               viewBox="0 0 25 24"
@@ -128,7 +136,7 @@ function AlertComponent({
                 fill="#49494D"
               />
             </svg>
-          </div>
+          </button>
           : ''}
         </div>
         <div  className="content">

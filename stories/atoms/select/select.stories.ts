@@ -3,7 +3,7 @@ import { Select } from "@karinmelissa/ds-select";
 import { html } from "atomico";
 import { withActions } from "@storybook/addon-actions/decorator";
 
-const { args, argTypes } = define(Select, {
+const { argTypes } = define(Select, {
   argTypes: {
     label: { control: "text" },
     placeholder: { control: "text" },

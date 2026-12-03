@@ -1,4 +1,3 @@
-import { resolve } from "path"
 import atomico from "@atomico/vite"
 import { defineConfig } from "vite"
 import istanbul from "vite-plugin-istanbul"

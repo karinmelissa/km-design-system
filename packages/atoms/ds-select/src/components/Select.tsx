@@ -77,9 +77,9 @@ function SelectComponent({
 			setSearchValue('');
 		}
 	};
-	const handleSelectChange = (e: any) => {
-		e instanceof Event && e.stopPropagation();
-		e instanceof InputEvent && e.preventDefault();
+	const handleSelectChange = (e: Event | { target: EventTarget | null }) => {
+		if (e instanceof Event) e.stopPropagation();
+		if (e instanceof InputEvent) e.preventDefault();
 		setSelectedValue((oldValue) => {
 			if (oldValue && oldValue === (e.target as HTMLInputElement).value)
 				return oldValue;
@@ -88,7 +88,7 @@ function SelectComponent({
 		});
 		setIsOpen(false);
 	};
-	const handleSelectClick = (e: Event) => {
+	const handleSelectClick = () => {
 		if (disabled) return;
 		setIsOpen(!isOpen);
 		if (isOpen) {
@@ -120,13 +120,19 @@ function SelectComponent({
 		limitNumber({ event: evt, searchValue, setSearchValue, options });
 
 	const onKeyDown = (e: KeyboardEvent) => {
+		if (e.key === 'Escape' && isOpen) {
+			setIsOpen(false);
+			setSearchValue('');
+			return;
+		}
+		if (e.key !== 'Enter' || !isOpen) return;
 		const $options = getOptions();
-		const element = Array.from(
-			(selecOptionstRef.current as Element).querySelectorAll(
-				'ds-select-option'
-			)
-		).filter((el) => el.textContent.includes($options[0].label))[0];
-		if (e.key === 'Enter' && isOpen && $options.length > 0) {
+		const list = selecOptionstRef.current as Element | undefined;
+		if ($options.length === 0 || !list) return;
+		const element = Array.from(list.querySelectorAll('ds-select-option')).find(
+			(el) => el.textContent?.includes($options[0].label)
+		);
+		if (element) {
 			handleSelectChange({
 				...e,
 				target: element
@@ -151,25 +157,24 @@ function SelectComponent({
 		dispatchEventChange();
 	}, [value]);
 	useEffect(() => {
-		variant === 'number' && setSearchType('startsWith');
+		if (variant === 'number') setSearchType('startsWith');
 	}, [variant]);
 	const getOptions = (): typeof options =>
 		!isFilterable
 			? options
-			: options.filter((option) =>
-					option.label
-						.toLowerCase()
-						[searchType](searchValue && searchValue.toLowerCase())
-			  );
+			: options.filter((option) => {
+					const label = option.label.toLowerCase();
+					return label[searchType](searchValue && searchValue.toLowerCase());
+			  });
 	return (
 		<host shadowDom ref={hostRef}>
-			<div id="input-wrapper" className="input-wrapper">
-				{/* <fieldset id="input-wrapper"> */}
+			<div className="input-wrapper">
 				{label && label.length > 0 && (
-					<label htmlFor="input-wrapper">{label}</label>
+					<label htmlFor="select-input">{label}</label>
 				)}
 				<svg
 					class="icon"
+					aria-hidden="true"
 					style={`	transform: ${isOpen ? ' rotate(180deg) ' : 'none'}  ;`}
 					onclick={handleSelectClick}
 					width="12"
@@ -183,8 +188,14 @@ function SelectComponent({
 					/>
 				</svg>
 				<input
-					id="input-wrapper"
-					arial-label={ariaLabel}
+					id="select-input"
+					role="combobox"
+					aria-label={label ? undefined : ariaLabel}
+					aria-expanded={isOpen ? 'true' : 'false'}
+					aria-controls="select-options"
+					aria-haspopup="listbox"
+					aria-describedby={helperText ? 'select-helper' : undefined}
+					aria-required={required ? 'true' : undefined}
 					ref={selectRef}
 					disabled={disabled}
 					className={`${isOpen ? 'isOpen ' : ''}
@@ -193,7 +204,7 @@ function SelectComponent({
 					type={
 						isFilterable
 							? variant === 'string'
-								? 'select'
+								? 'text'
 								: 'number'
 							: 'button'
 					}
@@ -206,13 +217,14 @@ function SelectComponent({
 					value={isFilterable ? searchValue : placeholder}
 					required={required}
 				></input>
-				{/* </fieldset> */}
 			</div>
 			{helperText && helperText.length > 0 && (
-				<span className="helper-text">{helperText}</span>
+				<span id="select-helper" className="helper-text">{helperText}</span>
 			)}
 			<ul
 				ref={selecOptionstRef}
+				id="select-options"
+				role="listbox"
 				className="options-list"
 				style={optionsStyle({
 					isOpen,
@@ -221,7 +233,7 @@ function SelectComponent({
 			>
 				{getOptions().map((option, index) => (
 					<SelectOption
-						id={index.toString()}
+						id={`option-${index}`}
 						value={option.value}
 						selected={option.selected}
 						onOptionClick={handleSelectChange}
@@ -260,7 +272,7 @@ const limitNumber = ({
 }: {
 	event: InputEvent;
 	searchValue: string;
-	setSearchValue: Function;
+	setSearchValue: (value: string) => void;
 	options: Array<{ value: string; label: string }>;
 }) => {
 	const $searchValue = Number(searchValue + event.data);

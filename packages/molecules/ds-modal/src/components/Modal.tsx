@@ -1,40 +1,71 @@
-import { c, css, useRef } from 'atomico';
+import { c, css, useRef, useEffect, useProp, useEvent, Props } from 'atomico';
 import '@karinmelissa/ds-button';
 
 /**
- *
- * @param {import("atomico").Props<button.props>} props
+ * Modal dialog built on the native <dialog> element: `showModal()` provides the
+ * backdrop, focus containment, Escape to close and the inert page behind it.
+ * Closing (close button or Escape) sets `open` to false, dispatches `CloseModal`
+ * and calls the optional `onClose` callback.
  */
-function ModalComponent({ title, subtitle, onClose, open }) {
-    const refSlotFooter = useRef();
-    const refSlotContent = useRef();
+function ModalComponent({ title, subtitle, onClose, open }: Props<typeof ModalComponent.props>) {
+    const dialogRef = useRef<HTMLDialogElement>();
+    const [, setOpen] = useProp<boolean>('open');
+    const dispatchClose = useEvent('CloseModal', { bubbles: true, composed: true });
 
-    if (!open) return null;
+    useEffect(() => {
+        const dialog = dialogRef.current;
+        if (!dialog) return;
+        if (open && !dialog.open) {
+            // jsdom and very old browsers lack showModal(): fall back to the attribute
+            if (typeof dialog.showModal === 'function') dialog.showModal();
+            else dialog.setAttribute('open', '');
+        } else if (!open && dialog.open) {
+            if (typeof dialog.close === 'function') dialog.close();
+            else dialog.removeAttribute('open');
+        }
+    }, [open]);
+
+    const close = () => {
+        setOpen(false);
+        dispatchClose();
+        if (typeof onClose === 'function') onClose();
+    };
+
+    const handleCancel = (e: Event) => {
+        // Escape: keep the `open` prop in sync instead of letting the browser close it alone
+        e.preventDefault();
+        close();
+    };
 
     return (
         <host shadowDom>
-            <div className="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+            <dialog
+                ref={dialogRef}
+                className="modal"
+                aria-labelledby="modal-title"
+                aria-describedby={subtitle ? 'modal-subtitle' : undefined}
+                oncancel={handleCancel}
+            >
                 <div className="modal__header">
-
-                    <h4 id="modal-title">{title}</h4>
+                    <h2 id="modal-title">{title}</h2>
                     <ds-button
                         variant="tertiary"
                         class="modal__close"
                         aria-label="Cerrar"
-                        onclick={onClose}
+                        onclick={close}
                         icon
                     >
-                    <svg slot="end" xmlns="http://www.w3.org/2000/svg" width="800px" height="800px" viewBox="0 0 1024 1024"><path d="M764.288 214.592 512 466.88 259.712 214.592a31.936 31.936 0 0 0-45.12 45.12L466.752 512 214.528 764.224a31.936 31.936 0 1 0 45.12 45.184L512 557.184l252.288 252.288a31.936 31.936 0 0 0 45.12-45.12L557.12 512.064l252.288-252.352a31.936 31.936 0 1 0-45.12-45.184z"/></svg>
+                    <svg slot="end" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 1024 1024"><path d="M764.288 214.592 512 466.88 259.712 214.592a31.936 31.936 0 0 0-45.12 45.12L466.752 512 214.528 764.224a31.936 31.936 0 1 0 45.12 45.184L512 557.184l252.288 252.288a31.936 31.936 0 0 0 45.12-45.12L557.12 512.064l252.288-252.352a31.936 31.936 0 1 0-45.12-45.184z"/></svg>
                     </ds-button>
                 </div>
                 <div className="modal__content">
-                    {subtitle && <p className="modal__subtitle">{subtitle}</p>}
-                    <slot ref={refSlotContent}></slot>
+                    {subtitle && <p id="modal-subtitle" className="modal__subtitle">{subtitle}</p>}
+                    <slot></slot>
                 </div>
                 <div className="modal__footer">
-                    <slot ref={refSlotFooter} name="footer"></slot>
+                    <slot name="footer"></slot>
                 </div>
-            </div>
+            </dialog>
         </host>
     );
 }
@@ -67,10 +98,17 @@ ModalComponent.styles = [
             margin: auto;
             background: var(--ds-globals-color-neutrals-0);
             border-radius: 12px;
-            display: flex;
             border: 1px solid var(--ds-globals-color-neutrals-30);
             flex-direction: column;
             font-family: var(--ds-globals-font-family-primary, inherit);
+            color: inherit;
+        }
+        /* only when open: a closed <dialog> must keep the UA display:none */
+        .modal[open] {
+            display: flex;
+        }
+        .modal::backdrop {
+            background: rgb(0 0 0 / 0.45);
         }
         .modal__header {
             display: flex;
@@ -78,7 +116,7 @@ ModalComponent.styles = [
             justify-content: space-between;
             position: relative;
 
-            h4{ 
+            h2{
                 font-weight: 700;
                 font-size: 24px;
                 margin: 0;

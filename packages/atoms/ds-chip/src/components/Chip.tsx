@@ -1,4 +1,4 @@
-import { c, useRef, useProp, Props, useEvent, Host } from 'atomico';
+import { c, useProp, Props, useEvent, Host } from 'atomico';
 import { chipStyle } from '../css/chip.style';
 import { ChipPropsType } from './Chip.type';
 
@@ -9,19 +9,24 @@ function ChipComponent({
 }: Props<typeof ChipComponent.props>): Host<{
 	onClick: Event;
 }> {
-	const refSlotContent = useRef();
-	const refSlotIcon = useRef();
 	const [, setSelected] = useProp('selected');
 	const dispatchEventClick = useEvent('ClickChip', {
 		bubbles: !disabled,
 		composed: true,
 	});
 
-	const handleClick = (e: Event) => {
+	const toggle = (e: Event) => {
 		e.stopPropagation();
-		const newStatus = !selected;
-		setSelected(newStatus);
+		if (disabled) return;
+		setSelected(!selected);
 		dispatchEventClick();
+	};
+
+	const handleKeyDown = (e: KeyboardEvent) => {
+		if (e.key === 'Enter' || e.key === ' ') {
+			e.preventDefault();
+			toggle(e);
+		}
 	};
 
 	return (
@@ -32,24 +37,20 @@ function ChipComponent({
 					(!disabled && selected ? ' selected' : '') +
 					(disabled ? ' disabled' : '')
 				}
-				tabindex={disabled ? '-1' : '0'}
-				disabled={disabled}
 				role="button"
-				onclick={!disabled && handleClick}
-				aria-label={(selected ? 'Close' : 'Open') + ' ' + ariaLabel}
+				tabindex={disabled ? '-1' : '0'}
+				aria-pressed={selected ? 'true' : 'false'}
+				aria-disabled={disabled ? 'true' : undefined}
+				aria-label={ariaLabel || undefined}
+				onclick={toggle}
+				onkeydown={handleKeyDown}
 			>
-				<slot
-					ref={refSlotIcon}
-					className="ds-chip-slot-icon"
-					name="icon"
-				></slot>
-				<slot ref={refSlotContent} className="ds-chip-slot-label"></slot>
+				<slot className="ds-chip-slot-icon" name="icon"></slot>
+				<slot className="ds-chip-slot-label"></slot>
 				<div
 					className="ds-chip-x-button"
 					style={{ display: selected ? 'flex' : 'none' }}
-					aria-label={(selected ? 'Close' : 'Open') + ' ' + ariaLabel}
-					type="button"
-					aria-expanded="false"
+					aria-hidden="true"
 				>
 					<svg
 						xmlns="http://www.w3.org/2000/svg"
