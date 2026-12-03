@@ -1,12 +1,8 @@
-import { join, dirname } from "path";
+import { fileURLToPath } from "node:url";
+import { dirname } from "node:path";
 import { mergeConfig } from "vite";
-/**
- * This function is used to resolve the absolute path of a package.
- * It is needed in projects that use Yarn PnP or are set up within a monorepo.
- */
-function getAbsolutePath(value) {
-  return dirname(require.resolve(join(value, "package.json")));
-}
+
+/** @type {import('@storybook/web-components-vite').StorybookConfig} */
 const config = {
   stories: [
     "../stories/**/*.mdx",
@@ -15,14 +11,14 @@ const config = {
   addons: [
     getAbsolutePath("@storybook/addon-links"),
     getAbsolutePath("@storybook/addon-themes"),
-    getAbsolutePath("@storybook/addon-docs")
+    getAbsolutePath("@storybook/addon-docs"),
+    getAbsolutePath("@storybook/addon-mcp")
   ],
   framework: {
     name: getAbsolutePath("@storybook/web-components-vite"),
     options: {},
   },
   async viteFinal(config) {
-    // 📌 return the customized config
     return mergeConfig(config, {
       resolve: {
         // @atomico/storybook (2.6.3) still imports the Storybook 8 packages that
@@ -34,8 +30,8 @@ const config = {
       },
       plugins: [
         ...(await import("@atomico/vite")).default({
-          // 📌 needed to define files that use JSX/TSX
-          storybook: { include: ["packages/**/src/*.tsx"] },
+          // files that use Atomico JSX/TSX
+          storybook: { include: ["packages/**/src/**/*.tsx"] },
         }),
       ],
     });
@@ -43,4 +39,9 @@ const config = {
   docs: {},
   staticDirs: ["../public/assets"],
 };
+
 export default config;
+
+function getAbsolutePath(value) {
+  return dirname(fileURLToPath(import.meta.resolve(`${value}/package.json`)));
+}
