@@ -9,10 +9,12 @@ A **UI Kit pattern library** based on **Web Components**.
 - ESLint (with `jsx-a11y`) and TypeScript checks, enforced by a Husky pre-commit hook and CI.
 - Storybook as the documentation tool.
 - Style dictionary for token management.
-- Npm Workspaces for managing a multi-package monorepo.
+- pnpm workspaces (with catalogs) for managing a multi-package monorepo.
 
 
-⚠️ **Important:** : This project requires **npm v7+** to properly support workspaces.
+⚠️ **Important:** this monorepo uses **pnpm 12** (pinned in `packageManager`). Install it with
+`corepack enable` or `npm install -g pnpm@12`. Shared dependency versions live in the
+`catalog` of `pnpm-workspace.yaml`.
 
 
 ## 🚀 Installation
@@ -20,22 +22,22 @@ A **UI Kit pattern library** based on **Web Components**.
 From the **project root**, run:
 
 ````
-npm install --workspaces
-npm run build-all
+pnpm install
+pnpm run build-all
 ````
 
 > `lib/`, `types/`, `wrapper/` (in each package) and `public/themes/css/` are **build output**: they are
 > not versioned and must never be edited by hand. Change the files in `src/` (or `packages/ds-tokens/tokens`)
-> and run `npm run build-all` again.
+> and run `pnpm run build-all` again.
 
 ## 🛠️ Development
 
 **Start a package** in dev mode:
 
 `````
-npm run start <path-to-package> 
+pnpm --filter <package-name> start
 # Example:
-npm run start packages/ds-button
+pnpm --filter @karinmelissa/ds-button start
 `````
 
 ## 📦Build
@@ -45,20 +47,20 @@ Generate production-ready export files to be consumed by other applications.
 
 `````
 # Export a single component
-npm run build:exports <path-to-package> 
+pnpm --filter <package-name> build:exports
 
 # Export all components
-npm run exports-all
+pnpm run exports-all
 `````
 
 #### Build Package(s)
 
 `````
 # Build a single component
-npm run build <path-to-package> 
+pnpm --filter <package-name> build
 
 # Build all components
-npm run build-all
+pnpm run build-all
 `````
 
 ## 🖼️ Storybook
@@ -73,8 +75,8 @@ Storybook provides documentation for each web component, including:
 Run Storybook locally (stories import the built packages, so build first):
 
 `````
-npm run build-all
-npm run storybook
+pnpm run build-all
+pnpm run storybook
 `````
 
 Storybook 11 with `@storybook/web-components-vite`. In the toolbar:
@@ -88,32 +90,47 @@ Storybook 11 with `@storybook/web-components-vite`. In the toolbar:
 to their Storybook core equivalents.
 
 
+## ✨ Create a component
+
+`````
+pnpm run new:component -- badge --level atoms --description "Small status label"
+`````
+
+Scaffolds the package, component, prop types, styles, spec, README, story and changeset following
+[component-creation-guide.md](component-creation-guide.md). Shared TypeScript, Vite and Vitest settings
+live in [`packages/config`](packages/config/README.md).
+
+Every build also writes `custom-elements.json` (Custom Elements Manifest) in each package: the
+attributes, properties, events, slots and CSS custom properties of each element, for IDEs,
+Storybook and AI agents.
+
 ## 📦 Add Dependencies to a Package
-When using npm workspaces, dependencies must be installed from the root, targeting the correct package.
+Install dependencies from the root, targeting the package. If the dependency is shared by several
+packages, add its version to the `catalog` in `pnpm-workspace.yaml` and use `"catalog:"` in each package.
 
 `````
-npm install <dependency-name> -w <path-to-package>
+pnpm --filter <package-name> add <dependency-name>
 
-# Example: install "dep" in ds-button package
-npm install dep -w packages/ds-button
+# Example: install "dep" in ds-button
+pnpm --filter @karinmelissa/ds-button add dep
 `````
 
-More info: [npm workspaces documentation](https://docs.npmjs.com/cli/v7/using-npm/workspaces)
+More info: [pnpm workspaces](https://pnpm.io/workspaces) and [catalogs](https://pnpm.io/catalogs).
 
 
 ## 🔍 Quality checks
 
 `````
-npm run lint        # ESLint (JS/TS + accessibility rules for JSX)
-npm run lint:fix    # apply safe autofixes
-npm run typecheck   # tsc on every package (no emit)
+pnpm run lint        # ESLint (JS/TS + accessibility rules for JSX)
+pnpm run lint:fix    # apply safe autofixes
+pnpm run typecheck   # tsc on every package (no emit)
 `````
 
 A Husky **pre-commit** hook runs ESLint on the staged files (`lint-staged`). It is installed
-automatically by `npm install` (the `prepare` script).
+automatically by `pnpm install` (the `prepare` script).
 
 CI (`.github/workflows/ci.yml`) runs on every pull request: lint → build → typecheck → tests with
-coverage → `npm audit` of runtime dependencies → Storybook build. On `main`, Storybook is deployed
+coverage → `pnpm audit` of runtime dependencies → Storybook build. On `main`, Storybook is deployed
 and the release job runs only after all of those pass.
 
 ## ✅ Testing
@@ -128,25 +145,25 @@ violation fails the run, except `color-contrast`, which is known token debt and 
 Storybook a11y panel only. Build the packages first:
 
 `````
-npm run build-all
-npm run test:stories
+pnpm run build-all
+pnpm run test:stories
 `````
 
 Run all tests with coverage:
 
 `````
-npm run test-all 
+pnpm run test-all 
 `````
 
 Run tests with coverage for a specific package:
 
 `````
-npm run test:coverage -w <path-to-package> 
+pnpm --filter <package-name> test:coverage
 `````
 
 Run tests in watch mode for a specific package:
 `````
-npm run test:watch -w <path-to-package>
+pnpm --filter <package-name> test:watch
 `````
 
 

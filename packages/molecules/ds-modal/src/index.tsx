@@ -1,4 +1,4 @@
 import { Modal } from "./components/Modal";
 export { Modal } from "./components/Modal";
 
-customElements.define("ds-modal", Modal);
+if (!customElements.get("ds-modal")) customElements.define("ds-modal", Modal);

@@ -11,7 +11,7 @@
     "build": "node ./build.js && node writeTokens",
     "exports": "node ./build.js && node writeTokens",
     "clean": "rm -rf build",
-    "prepublishOnly": "npm run build",
+    "prepublishOnly": "pnpm run build",
     "test": "echo no-test-needed",
     "test:coverage": "echo no-test-needed",
     "build-wc": "npm run build"

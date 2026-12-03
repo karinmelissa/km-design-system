@@ -54,4 +54,4 @@ SelectOptionComponent.styles = css`
 	}
 `;
 export const SelectOption = c(SelectOptionComponent);
-customElements.define('ds-select-option', SelectOption);
+if (!customElements.get('ds-select-option')) customElements.define('ds-select-option', SelectOption);

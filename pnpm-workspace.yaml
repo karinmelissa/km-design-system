@@ -1,0 +1,40 @@
+packages:
+  - packages/config
+  - packages/ds-tokens
+  - packages/atoms/*
+  - packages/molecules/*
+
+# One version per shared dependency: package.json files reference it as "catalog:".
+# pnpm replaces "catalog:" and "workspace:" with real versions when publishing.
+catalog:
+  "@atomico/exports": "^1.13.2"
+  "@atomico/hooks": "^4.0.0"
+  "@atomico/tsconfig": "^1.1.2"
+  "@atomico/vite": "^3.1.0"
+  "@open-wc/testing": "^4.0.0"
+  "@vitest/coverage-v8": "^5.1.2"
+  "atomico": "^1.79.2"
+  "jsdom": "^26.1.0"
+  "typescript": "^5.9.3"
+  "vite": "^7.3.8"
+  "vitest": "^5.1.2"
+
+# Peer dependency mismatches are reported, not fatal (npm needed --legacy-peer-deps).
+strictPeerDependencies: false
+
+# Dependencies allowed to run install scripts (pnpm blocks all others by default).
+allowBuilds:
+  esbuild: true
+
+minimumReleaseAgeExclude:
+  - "@storybook/addon-a11y@11.0.2"
+  - "@storybook/addon-docs@11.0.2"
+  - "@storybook/addon-links@11.0.2"
+  - "@storybook/addon-mcp@11.0.2"
+  - "@storybook/addon-themes@11.0.2"
+  - "@storybook/addon-vitest@11.0.2"
+  - "@storybook/builder-vite@11.0.2"
+  - "@storybook/web-components-vite@11.0.2"
+  - "@storybook/web-components@11.0.2"
+  - eslint-plugin-storybook@11.0.2
+  - storybook@11.0.2

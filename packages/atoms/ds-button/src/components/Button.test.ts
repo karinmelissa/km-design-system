@@ -1,4 +1,4 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi } from "vitest";
 import { fixture, html } from "@open-wc/testing";
 import "../index";
 
@@ -57,4 +57,9 @@ describe("ds-button", () => {
     expect(button?.getAttribute("aria-busy")).toBe("true");
     expect(button?.disabled).toBe(true);
   });
+
+	it("cargar el módulo dos veces no lanza error (doble registro del custom element)", async () => {
+		vi.resetModules();
+		await expect(import("../index")).resolves.toBeDefined();
+	});
 });
