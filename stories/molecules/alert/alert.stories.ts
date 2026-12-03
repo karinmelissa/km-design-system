@@ -1,7 +1,7 @@
 import { define } from "@atomico/storybook";
 import { Alert } from "@karinmelissa/ds-alert";
 import { html } from "atomico";
-import { withActions } from "@storybook/addon-actions/decorator";
+import { withActions } from "storybook/actions/decorator";
 
 const { args, argTypes } = define(Alert, {
   argTypes: {

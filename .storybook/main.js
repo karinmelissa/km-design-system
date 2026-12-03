@@ -1,12 +1,8 @@
-import { join, dirname } from "path";
+import { fileURLToPath } from "node:url";
+import { dirname } from "node:path";
 import { mergeConfig } from "vite";
-/**
- * This function is used to resolve the absolute path of a package.
- * It is needed in projects that use Yarn PnP or are set up within a monorepo.
- */
-function getAbsolutePath(value) {
-  return dirname(require.resolve(join(value, "package.json")));
-}
+
+/** @type {import('@storybook/web-components-vite').StorybookConfig} */
 const config = {
   stories: [
     "../stories/**/*.mdx",
@@ -14,26 +10,40 @@ const config = {
   ],
   addons: [
     getAbsolutePath("@storybook/addon-links"),
-    getAbsolutePath("@storybook/addon-essentials"),
-    getAbsolutePath("@storybook/addon-interactions"),
-    getAbsolutePath("@etchteam/storybook-addon-css-variables-theme"),
+    getAbsolutePath("@storybook/addon-themes"),
+    getAbsolutePath("@storybook/addon-docs"),
+    getAbsolutePath("@storybook/addon-mcp"),
+    getAbsolutePath("@storybook/addon-a11y"),
   ],
   framework: {
     name: getAbsolutePath("@storybook/web-components-vite"),
     options: {},
   },
   async viteFinal(config) {
-    // 📌 return the customized config
     return mergeConfig(config, {
+      resolve: {
+        // @atomico/storybook (2.6.3) still imports the Storybook 8 packages that
+        // Storybook 9 consolidated into core. Point them at their core equivalents.
+        alias: {
+          "@storybook/preview-api": "storybook/preview-api",
+          "@storybook/docs-tools": "storybook/internal/docs-tools",
+        },
+      },
       plugins: [
         ...(await import("@atomico/vite")).default({
-          // 📌 needed to define files that use JSX/TSX
-          storybook: { include: ["packages/**/src/*.tsx"] },
+          // files that use Atomico JSX/TSX
+          storybook: { include: ["packages/**/src/**/*.tsx"] },
         }),
       ],
     });
   },
   docs: {},
   staticDirs: ["../public/assets"],
+  storySorts: [{ method: "alphabetical", order: ["Introduction", "Tokens", "Atoms", "Molecules", "Organisms"] }],
 };
+
 export default config;
+
+function getAbsolutePath(value) {
+  return dirname(fileURLToPath(import.meta.resolve(`${value}/package.json`)));
+}

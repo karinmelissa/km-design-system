@@ -117,4 +117,11 @@ describe("Alert test", () => {
       expect(buttons[3].getAttribute("state")).toBe("error");
     });
   });
+
+  test("el texto usa un neutro oscuro (contraste sobre los fondos pastel)", async () => {
+    const el = await fixture(html`<${Alert} title="Aviso"></${Alert}>`);
+    await el.mounted;
+    const css = el.shadowRoot.querySelector("style").textContent;
+    expect(css).toContain("--ds-alert--font-color:var(--ds-globals-color-neutrals-100)");
+  });
 });
