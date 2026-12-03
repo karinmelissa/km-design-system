@@ -9,5 +9,11 @@
     "tsconfig.build.json",
     "vite.config.js",
     "vitest.config.js"
-  ]
+  ],
+  "dependencies": {
+    "@atomico/tsconfig": "catalog:",
+    "@atomico/vite": "catalog:",
+    "vite": "catalog:",
+    "vitest": "catalog:"
+  }
 }

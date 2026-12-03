@@ -13,11 +13,12 @@ publish_package() {
   exit_code=0
 
   echo "→ $name@$version"
-  output=$(cd "$dir" && npm publish --access restricted 2>&1) || exit_code=$?
+  # pnpm publish replaces "workspace:" and "catalog:" with real versions
+  output=$(cd "$dir" && pnpm publish --access restricted --no-git-checks 2>&1) || exit_code=$?
 
   if [ $exit_code -eq 0 ]; then
     echo "  ✓ published"
-  elif echo "$output" | grep -q "E409"; then
+  elif echo "$output" | grep -qE "E409|409 Conflict|cannot publish over"; then
     echo "  ↷ already at this version, skipping"
   else
     echo "  ✗ failed:"

@@ -1,12 +1,12 @@
 // Scaffold a new component package that follows component-creation-guide.md.
 //
-//   npm run new:component -- <name> [--level atoms|molecules] [--description "..."]
-//   npm run new:component -- badge --level atoms --description "Small status label"
+//   pnpm run new:component <name> [--level atoms|molecules] [--description "..."]
+//   pnpm run new:component badge --level atoms --description "Small status label"
 //
 // Creates packages/<level>/ds-<name>/ (package.json, shared configs, component,
 // prop types, styles, spec, README), its story and a changeset. Dependency
 // versions are copied from ds-checkbox, the reference package, so they never drift.
-// Afterwards: npm install && npm run build -w packages/<level>/ds-<name>
+// Afterwards: pnpm install && pnpm --filter <scope>/ds-<name> build
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -268,10 +268,22 @@ for (const [file, content] of Object.entries(files)) {
   console.log(`created ${path.relative(root, file).replaceAll("\\", "/")}`);
 }
 
+// Stories live at the repository root and import the package, so the root must
+// depend on it (pnpm does not hoist workspace packages).
+if (!values["dry-run"]) {
+  const rootPkgFile = path.join(root, "package.json");
+  const rootPkg = JSON.parse(fs.readFileSync(rootPkgFile, "utf8"));
+  rootPkg.devDependencies = Object.fromEntries(
+    Object.entries({ ...rootPkg.devDependencies, [pkg.name]: "workspace:*" }).sort(([a], [b]) => a.localeCompare(b))
+  );
+  fs.writeFileSync(rootPkgFile, JSON.stringify(rootPkg, null, 2) + "\n");
+  console.log(`updated package.json (devDependencies: ${pkg.name})`);
+}
+
 console.log(`
 Next steps:
-  npm install --legacy-peer-deps                     # link the new workspace package
-  npm run build -w packages/${values.level}/${tag}
-  npm run test:coverage -w packages/${values.level}/${tag}
-  npm run cem && npm run test:stories               # manifest + story tests in Chrome
+  pnpm install                                       # link the new workspace package
+  pnpm --filter ${scope}/${tag} build
+  pnpm --filter ${scope}/${tag} test:coverage
+  pnpm run cem && pnpm run test:stories             # manifest + story tests in Chrome
 Then replace the placeholder props, markup and tokens with the real design.`);

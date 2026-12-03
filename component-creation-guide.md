@@ -7,11 +7,11 @@ Step-by-step reference for adding a new component to the monorepo. Each section 
 ## Quick start: use the generator
 
 ```bash
-npm run new:component -- badge --level atoms --description "Small status label"
-npm install --legacy-peer-deps            # links the new workspace package
-npm run build -w packages/atoms/ds-badge
-npm run test:coverage -w packages/atoms/ds-badge
-npm run cem && npm run test:stories       # manifest + story tests in Chrome with axe
+pnpm run new:component badge --level atoms --description "Small status label"
+pnpm install                               # links the new workspace package
+pnpm --filter @karinmelissa/ds-badge build
+pnpm --filter @karinmelissa/ds-badge test:coverage
+pnpm run cem && pnpm run test:stories     # manifest + story tests in Chrome with axe
 ```
 
 `scripts/create-component.mjs` creates everything described below: the package
@@ -78,7 +78,7 @@ Copy from `ds-button` and replace the name:
     "build:types": "tsc -p tsconfig.build.json",
     "build:compile": "library \"src/**/*\"",
     "build:exports": "exports \"lib/**/*\" \"types/**/*\" --wrappers",
-    "build": "npm run build:types && npm run build:compile && npm run build:exports",
+    "build": "pnpm run build:types && pnpm run build:compile && pnpm run build:exports",
     "test": "vitest run",
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage"
@@ -378,8 +378,8 @@ Before opening a PR with a new component, verify:
 - [ ] Tests cover: default props, attribute reflection, and at least one reactive update
 
 ### Build
-- [ ] `npm run build -w packages/{layer}/ds-{name}` passes with no errors
-- [ ] `npm run test -w packages/{layer}/ds-{name}` passes with no errors
+- [ ] `pnpm --filter @karinmelissa/ds-{name} build` passes with no errors
+- [ ] `pnpm --filter @karinmelissa/ds-{name} test` passes with no errors
 
 ---
 
@@ -387,19 +387,19 @@ Before opening a PR with a new component, verify:
 
 ```bash
 # Build only the new component
-npm run b-wc packages/{layer}/ds-{name}
+pnpm --filter @karinmelissa/ds-{name} build
 
 # Run tests for the new component
-npm run test -w packages/{layer}/ds-{name}
+pnpm --filter @karinmelissa/ds-{name} test
 
 # Run tests with coverage
-npm run test:coverage -w packages/{layer}/ds-{name}
+pnpm --filter @karinmelissa/ds-{name} test:coverage
 
 # Generate React/Vue/Preact wrappers
-npm run ex-wc packages/{layer}/ds-{name}
+pnpm --filter @karinmelissa/ds-{name} build:exports
 
 # Launch Storybook
-npm run storybook
+pnpm run storybook
 ```
 
 ---
@@ -641,7 +641,7 @@ Before considering the story done:
 - [ ] One story per interactive state if applicable (`Disabled`, `Loading`)
 - [ ] Slot args are typed in the Template signature as `& { slotX?: string }`
 - [ ] Custom events listed in `parameters.actions.handles`
-- [ ] `npm run storybook` shows the component with no console errors
+- [ ] `pnpm run storybook` shows the component with no console errors
 
 ---
 

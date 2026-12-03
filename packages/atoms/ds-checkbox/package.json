@@ -11,26 +11,26 @@
     "build:types": "tsc -p tsconfig.build.json",
     "build:compile": "library \"src/**/*\"",
     "build:exports": "exports \"lib/**/*\" \"types/**/*\" --wrappers",
-    "build": "npm run build:types && npm run build:compile && npm run build:exports",
+    "build": "pnpm run build:types && pnpm run build:compile && pnpm run build:exports",
     "test": "vitest run",
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",
     "typecheck": "tsc -p tsconfig.build.json --noEmit --emitDeclarationOnly false"
   },
   "dependencies": {
-    "@atomico/hooks": "^4.0.0",
-    "atomico": "^1.79.2"
+    "@atomico/hooks": "catalog:",
+    "atomico": "catalog:"
   },
   "devDependencies": {
-    "@atomico/exports": "^1.13.2",
-    "@atomico/tsconfig": "^1.1.2",
-    "@atomico/vite": "^3.1.0",
-    "@karinmelissa/config": "*",
-    "@vitest/coverage-v8": "^5.1.2",
-    "jsdom": "^26.1.0",
-    "typescript": "^5.9.3",
-    "vite": "^7.3.8",
-    "vitest": "^5.1.2"
+    "@atomico/exports": "catalog:",
+    "@atomico/tsconfig": "catalog:",
+    "@atomico/vite": "catalog:",
+    "@karinmelissa/config": "workspace:*",
+    "@vitest/coverage-v8": "catalog:",
+    "jsdom": "catalog:",
+    "typescript": "catalog:",
+    "vite": "catalog:",
+    "vitest": "catalog:"
   },
   "peerDependencies": {
     "@atomico/react": "*",
