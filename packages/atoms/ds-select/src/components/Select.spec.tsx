@@ -1,3 +1,4 @@
+import { vi } from "vitest";
 import { html } from 'atomico';
 import { fixture } from 'atomico/test-dom';
 import { Select } from '../index';
@@ -456,5 +457,10 @@ describe('Test ds-select ', () => {
 			expect(errors).toEqual([]);
 			expect(el.value).toBe("");
 		});
+	});
+
+	it("cargar el módulo dos veces no lanza error (doble registro del custom element)", async () => {
+		vi.resetModules();
+		await expect(import("../index")).resolves.toBeDefined();
 	});
 });
