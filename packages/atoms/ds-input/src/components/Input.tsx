@@ -85,7 +85,7 @@ function InputComponent({
 						pattern={props.pattern}
 						required={props.required}
 						readOnly={props.readOnly}
-						autocomplete={props.autocomplete}
+						autocomplete={props.autocomplete as AutoFill}
 						autofocus={props.autofocus}
 						form={props.form}
 						maxLength={props.maxLength}
