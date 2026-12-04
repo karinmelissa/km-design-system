@@ -108,6 +108,7 @@ Where `{layer}` is `atoms` or `molecules`, `{Name}` is PascalCase (e.g. `Badge`)
       "types": "./types/index.d.ts",
       "default": "./lib/index.js"
     },
+    "./custom-elements.json": "./custom-elements.json",
     "./jsx": {
       "types": "./types/jsx.d.ts"
     }
@@ -117,7 +118,7 @@ Where `{layer}` is `atoms` or `molecules`, `{Name}` is PascalCase (e.g. `Badge`)
 ```
 
 `exports` is written by the build (`@atomico/exports`, then `scripts/prune-exports.cjs`, which
-adds `./jsx`). There are **no framework wrappers**: React 19, Vue and Preact render the custom
+keeps only `.`, `./custom-elements.json` and `./jsx`: internal files are not public API). There are **no framework wrappers**: React 19, Vue and Preact render the custom
 element directly, and `./jsx` gives React its typed props and `on<ds-event>` handlers.
 
 > For a **molecule** that imports another DS component (e.g. `ds-button`), add it to `dependencies`:
