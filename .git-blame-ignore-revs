@@ -1,0 +1,5 @@
+# Formatting-only commits, skipped by git blame and by GitHub's blame view.
+# Locally: git config blame.ignoreRevsFile .git-blame-ignore-revs
+
+# style: formatear el repositorio con Prettier y normalizar a LF
+14a9b941641074dd06feef0ab7872535e5e9d3c5

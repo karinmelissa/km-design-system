@@ -192,10 +192,14 @@ More info: [pnpm workspaces](https://pnpm.io/workspaces) and [catalogs](https://
 pnpm run lint        # ESLint (JS/TS + accessibility rules for JSX)
 pnpm run lint:fix    # apply safe autofixes
 pnpm run typecheck   # tsc on every package (no emit)
+pnpm run format      # Prettier (.prettierrc.json); format:check only reports
 ```
 
-A Husky **pre-commit** hook runs ESLint on the staged files (`lint-staged`). It is installed
-automatically by `pnpm install` (the `prepare` script).
+A Husky **pre-commit** hook runs ESLint and Prettier on the staged files (`lint-staged`). It is
+installed automatically by `pnpm install` (the `prepare` script). Line endings are LF everywhere
+(`.gitattributes`, `.editorconfig`). The repository-wide formatting commit is listed in
+`.git-blame-ignore-revs`; run `git config blame.ignoreRevsFile .git-blame-ignore-revs` once so
+`git blame` skips it.
 
 CI (`.github/workflows/ci.yml`) runs on every pull request: lint → build → token checks (every
 token exists, every semantic role pair meets WCAG AA) → component contract → docs up to date →
