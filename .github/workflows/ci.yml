@@ -24,7 +24,7 @@ jobs:
       - uses: actions/checkout@v4
 
       # pnpm version comes from "packageManager" in package.json
-      - uses: pnpm/action-setup@v4
+      - uses: pnpm/action-setup@v6
 
       - uses: actions/setup-node@v6
         with:
@@ -104,7 +104,7 @@ jobs:
         with:
           fetch-depth: 0
 
-      - uses: pnpm/action-setup@v4
+      - uses: pnpm/action-setup@v6
 
       # registry-url writes the auth token to the runner's user-level .npmrc:
       # pnpm ignores ${ENV} tokens in the repository's .npmrc.
