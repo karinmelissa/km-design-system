@@ -6,6 +6,11 @@ import { part, shadowOf } from "../../shadow";
 
 const { args, argTypes } = define(Button, {
   argTypes: {
+    type: {
+      control: "select",
+      options: ["button", "submit", "reset"],
+      description: "In a form: submit runs validation and submits it, reset resets it.",
+    },
     variant: { control: "select", options: ["primary", "secondary", "tertiary"] },
     size: { control: "select", options: ["sm", "md", "lg"] },
     state: { control: "select", options: ["default", "success", "warning", "info", "error"] },
@@ -37,6 +42,7 @@ export default {
   argTypes,
   render: (props: ButtonArgs) =>
     html`<ds-button
+      type=${props.type}
       variant=${props.variant}
       size=${props.size}
       state=${props.state}
@@ -92,13 +98,56 @@ export const Disabled = {
 };
 
 export const Loading = {
-  // while loading the label is replaced by a spinner: give the button an aria-label
-  args: { loading: true, label: "Saving", ariaLabel: "Saving" },
+  // the label stays the accessible name (visually hidden) while the spinner shows
+  args: { loading: true, label: "Saving" },
   play: async ({ canvasElement }) => {
     const { root } = await shadowOf(canvasElement, "ds-button");
     const button = part(root, "button");
     await waitFor(() => expect(button).toHaveAttribute("aria-busy", "true"));
     await expect(button).toBeDisabled();
+    await expect(button).toHaveAccessibleName("Saving");
+  },
+};
+
+export const InForm = {
+  name: "In a form",
+  render: () =>
+    html`<form aria-label="Newsletter" style="display:flex;gap:1rem;align-items:end">
+      <label>Email <input name="email" type="email" required /></label>
+      <ds-button type="reset" variant="secondary">Clear</ds-button>
+      <ds-button type="submit">Subscribe</ds-button>
+    </form>`,
+  play: async ({ canvasElement, userEvent }) => {
+    // type="submit" submits the form (validation runs) and type="reset" resets it
+    const form = canvasElement.querySelector("form") as HTMLFormElement;
+    const submitted: FormData[] = [];
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      submitted.push(new FormData(form));
+    });
+    const { root } = await shadowOf(canvasElement, 'ds-button[type="submit"]');
+    const { root: resetRoot } = await shadowOf(canvasElement, 'ds-button[type="reset"]');
+    const input = form.querySelector("input") as HTMLInputElement;
+    await userEvent.click(part(root, "button"));
+    await expect(submitted).toHaveLength(0); // required field empty: not submitted
+    await userEvent.type(input, "ana@example.com");
+    await userEvent.click(part(root, "button"));
+    await waitFor(() => expect(submitted).toHaveLength(1));
+    await expect(submitted[0].get("email")).toBe("ana@example.com");
+    await userEvent.click(part(resetRoot, "button"));
+    await waitFor(() => expect(input.value).toBe(""));
+  },
+};
+
+export const DisabledLink = {
+  name: "Disabled link",
+  args: { href: "#docs", disabled: true, label: "Go to docs" },
+  play: async ({ canvasElement }) => {
+    const { root } = await shadowOf(canvasElement, "ds-button");
+    const link = part(root, "a");
+    await expect(link).not.toHaveAttribute("href");
+    await expect(link).toHaveAttribute("aria-disabled", "true");
+    await expect(link).toHaveAttribute("tabindex", "-1");
   },
 };
 

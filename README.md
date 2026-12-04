@@ -68,14 +68,14 @@ React 18 does not pass properties or custom events to custom elements: use a `re
 
 **Forms:** `ds-input`, `ds-checkbox` and `ds-select` are form-associated. Give them a `name` and they
 take part in `FormData`, `form.reset()`, a disabled `<fieldset>` and `required` validation like
-native fields:
+native fields. `ds-button` submits or resets its form with `type="submit"` / `type="reset"`:
 
 ```html
 <form>
   <ds-input name="email" type="email" label="Email" required></ds-input>
   <ds-select name="fruit" label="Fruit">…</ds-select>
   <ds-checkbox name="terms" label="I accept" required></ds-checkbox>
-  <button>Send</button>
+  <ds-button type="submit">Send</ds-button>
 </form>
 ```
 

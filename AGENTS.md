@@ -113,7 +113,6 @@ before running story tests or docs after changing a component.
 
 ## Known debt (do not "fix" silently; raise it)
 
-- `ds-button` in `loading` loses its accessible name unless `ariaLabel` is set.
 - Component token names are not uniform (`--ds-chips-*`, `--ds-select-*`, `--ds-input-*`
   next to `--ds-<name>--*`); renaming them is a breaking change for a later major.
 - Atomico 2.2.0 defects worked around locally: `h()` drops positional children (helpers in

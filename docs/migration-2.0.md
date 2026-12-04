@@ -75,8 +75,9 @@ Specific changes:
 - **ds-checkbox:** `value` defaults to `"on"`, like a native checkbox; new `required` prop.
 - **ds-select:** new `name` prop; `label` defaults to `""` instead of `null`.
 
-`ds-button` is **not** form-associated yet: a `<ds-button>` does not submit or reset its form.
-Call `form.requestSubmit()` from its click handler until it is.
+In 2.0 `ds-button` did not submit or reset its form. Since 2.1 it takes `type="submit"` or
+`type="reset"` (default `"button"`, which does nothing in a form), so a `form.requestSubmit()` in
+its click handler can go.
 
 ## 5. ds-modal is closed by default
 
