@@ -18,7 +18,7 @@ catalog:
   # tagged templates for specs and stories (Atomico 1 exported it as html; Atomico 2 does not)
   "htm": "^3.1.1"
   "playwright": "^1.65.1"
-  "typescript": "^5.9.3"
+  "typescript": "^7.0.2"
   "vite": "^7.3.8"
   "vitest": "^5.1.2"
 
