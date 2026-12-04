@@ -1,5 +1,12 @@
 ## Historial de cambios
 
+## 1.3.1
+
+### Patch Changes
+
+- a4106a6: Real package description, and a build test that checks the four themes declare every semantic role in light and dark.
+- 046a5ae: Every package declares its license (MIT) and its repository and folder in `package.json`.
+
 ## 1.3.0
 
 ### Minor Changes

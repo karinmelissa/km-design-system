@@ -1,5 +1,33 @@
 # @karinmelissa/ds-button
 
+## 3.0.0
+
+### Major Changes
+
+- c122b47: 3.0: one public API. See docs/migration-3.0.md, which comes with a codemod (scripts/codemod-3.0.mjs).
+  
+  - The 1.x event names (`ChangeCheckbox`, `ClickChip`, `OnInput`, `OnChange`, `ChangeSelect`, `SearchSelect`, `OptionClick`, `CloseAlert`, `CloseModal`) are no longer dispatched. Only the `ds-*` events remain.
+  - Renamed props: ds-input `helperMessage` → `helperText`; ds-select `error` → `state="error"`; ds-alert `show` → `open`. Removed: ds-input `inputId`, ds-button `name`.
+  - Visible texts default to empty: ds-input `label`, `helperText` and `placeholder`; ds-select `placeholder` and `ariaLabel`; ds-modal `title`.
+  - Component tokens are `--ds-<name>--*`: `--ds-chips-*` → `--ds-chip--*`, `--ds-input-*` → `--ds-input--*`, `--ds-select-*` → `--ds-select--*`. ds-button no longer declares unprefixed variables on its host.
+  - Exports: `.`, `./jsx` and `./custom-elements.json` only.
+  - Accessibility:
+    - ds-chip is a native `<button>`.
+    - ds-input labels its field with `<label for>`, and its outline is no longer announced as a group.
+    - ds-checkbox's helper text is its description, not part of its name.
+    - ds-modal has no `aria-labelledby` without a `title`.
+
+### Minor Changes
+
+- 7bdd981: New `type` prop (`button` by default, `submit`, `reset`): the element is form-associated, so `type="submit"` submits its form (running validation) and `type="reset"` resets it; a disabled `<fieldset>` disables it. A link with `disabled` or `loading` drops its `href` and announces `aria-disabled`. While loading, the label stays the accessible name (visually hidden): `ariaLabel` is no longer needed.
+
+### Patch Changes
+
+- a4106a6: New `@karinmelissa/ds-core` package with the hooks the form-associated components share (`useFormField`, `useFieldsetDisabled`). ds-input, ds-checkbox, ds-select and ds-button now import them from it instead of keeping their own copies. ds-input renders `inputmode` as an attribute, so Firefox keeps the keyboard hint.
+- 046a5ae: Every package declares its license (MIT) and its repository and folder in `package.json`.
+- Updated dependencies [a4106a6]
+  - @karinmelissa/ds-core@0.1.0
+
 ## 2.0.0
 
 ### Major Changes
