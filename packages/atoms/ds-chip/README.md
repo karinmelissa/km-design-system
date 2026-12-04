@@ -364,7 +364,6 @@ _Generated from `custom-elements.json` by `pnpm run docs`. Do not edit this sect
 | Event | Type | Description |
 |---|---|---|
 | `ds-click` | `CustomEvent<{ selected: boolean }>` |  |
-| `ClickChip` | `CustomEvent<{ selected: boolean }>` | Deprecated: Use `ds-click`; removed in 3.0. |
 
 #### Slots
 
@@ -377,30 +376,30 @@ _Generated from `custom-elements.json` by `pnpm run docs`. Do not edit this sect
 
 | Property | Description |
 |---|---|
-| `--ds-chips-background` |  |
-| `--ds-chips-background-disabled` |  |
-| `--ds-chips-background-hover` |  |
-| `--ds-chips-background-pressed` |  |
-| `--ds-chips-background-selected` |  |
-| `--ds-chips-background-selected-hover` |  |
-| `--ds-chips-border-primary-focused` |  |
-| `--ds-chips-icon-color` |  |
-| `--ds-chips-icon-color-disabled` |  |
-| `--ds-chips-icon-color-hover` |  |
-| `--ds-chips-icon-color-pressed` |  |
-| `--ds-chips-icon-color-selected` |  |
-| `--ds-chips-label-color` |  |
-| `--ds-chips-label-color-disabled` |  |
-| `--ds-chips-label-color-hover` |  |
-| `--ds-chips-label-color-pressed` |  |
-| `--ds-chips-label-color-selected` |  |
-| `--ds-chips-label-font-family` |  |
-| `--ds-chips-label-font-size` |  |
-| `--ds-chips-label-font-weight` |  |
-| `--ds-chips-label-line-height` |  |
-| `--ds-chips-skip-color` |  |
-| `--ds-chips-skip-color-disabled` |  |
-| `--ds-chips-skip-color-hover` |  |
-| `--ds-chips-skip-color-pressed` |  |
-| `--ds-chips-skip-color-selected` |  |
+| `--ds-chip--background` |  |
+| `--ds-chip--background-disabled` |  |
+| `--ds-chip--background-hover` |  |
+| `--ds-chip--background-pressed` |  |
+| `--ds-chip--background-selected` |  |
+| `--ds-chip--background-selected-hover` |  |
+| `--ds-chip--border-primary-focused` |  |
+| `--ds-chip--icon-color` |  |
+| `--ds-chip--icon-color-disabled` |  |
+| `--ds-chip--icon-color-hover` |  |
+| `--ds-chip--icon-color-pressed` |  |
+| `--ds-chip--icon-color-selected` |  |
+| `--ds-chip--label-color` |  |
+| `--ds-chip--label-color-disabled` |  |
+| `--ds-chip--label-color-hover` |  |
+| `--ds-chip--label-color-pressed` |  |
+| `--ds-chip--label-color-selected` |  |
+| `--ds-chip--label-font-family` |  |
+| `--ds-chip--label-font-size` |  |
+| `--ds-chip--label-font-weight` |  |
+| `--ds-chip--label-line-height` |  |
+| `--ds-chip--skip-color` |  |
+| `--ds-chip--skip-color-disabled` |  |
+| `--ds-chip--skip-color-hover` |  |
+| `--ds-chip--skip-color-pressed` |  |
+| `--ds-chip--skip-color-selected` |  |
 <!-- api:end -->

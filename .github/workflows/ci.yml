@@ -77,6 +77,9 @@ jobs:
       - name: Test (with coverage thresholds)
         run: pnpm run test-all
 
+      - name: Script tests
+        run: pnpm run test:scripts
+
       # Every story rendered in Chrome (preinstalled on ubuntu-latest) with axe checks,
       # colour contrast included, in the 4 brand themes x light/dark (8 projects in sequence)
       - name: Story tests (Chrome + accessibility)

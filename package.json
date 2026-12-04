@@ -20,6 +20,7 @@
     "build-exports-all": "pnpm -r --if-present run build-wc",
     "prepublishOnly-all": "pnpm -r --if-present run prepublishOnly",
     "test-all": "pnpm -r --if-present run test:coverage",
+    "test:scripts": "node --test \"scripts/*.test.mjs\"",
     "lint": "eslint .",
     "release": "changeset publish",
     "lint:fix": "eslint . --fix",

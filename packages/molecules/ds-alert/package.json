@@ -43,33 +43,13 @@
       "types": "./types/index.d.ts",
       "default": "./lib/index.js"
     },
-    "./components/Alert": {
-      "types": "./types/components/Alert.d.ts",
-      "default": "./lib/components/Alert.js"
-    },
-    "./components/Alert.type": {
-      "types": "./types/components/Alert.type.d.ts",
-      "default": "./lib/components/Alert.type.js"
-    },
-    "./css/alert.style": {
-      "types": "./types/css/alert.style.d.ts",
-      "default": "./lib/css/alert.style.js"
-    },
+    "./custom-elements.json": "./custom-elements.json",
     "./jsx": {
       "types": "./types/jsx.d.ts"
     }
   },
   "typesVersions": {
     "*": {
-      "components/Alert": [
-        "types/components/Alert.d.ts"
-      ],
-      "components/Alert.type": [
-        "types/components/Alert.type.d.ts"
-      ],
-      "css/alert.style": [
-        "types/css/alert.style.d.ts"
-      ],
       "jsx": [
         "types/jsx.d.ts"
       ]

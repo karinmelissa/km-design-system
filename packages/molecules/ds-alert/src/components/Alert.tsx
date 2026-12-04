@@ -11,18 +11,15 @@ function AlertView({ type: typeProp, title, closeButton, closeLabel }: InferProp
   const type: AlertType = ALERT_TYPES.includes(typeProp as AlertType)
     ? (typeProp as AlertType)
     : "info";
-  const [open, setOpen] = useProp<boolean>("show");
+  const [open, setOpen] = useProp<boolean>("open");
 
   const refSlotButton = useRef<HTMLSlotElement>();
 
   const dispatchClose = useEvent("ds-close", { bubbles: true, composed: true });
-  /** @deprecated 1.x name, dispatched until 3.0 */
-  const dispatchLegacyClose = useEvent("CloseAlert", { bubbles: true, composed: true });
 
   const handleCloseAlert = (e: Event) => {
     e.preventDefault();
     dispatchClose();
-    dispatchLegacyClose();
     setOpen(false);
   };
 

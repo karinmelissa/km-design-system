@@ -53,6 +53,14 @@ export function Errors() {
       <ds-input inputMode="latin" />
       {/* @ts-expect-error: "image" is not a supported input type */}
       <ds-input type="image" />
+      {/* @ts-expect-error: 3.0 renamed helperMessage to helperText */}
+      <ds-input helperMessage="Hint" />
+      {/* @ts-expect-error: 3.0 replaced error with state="error" */}
+      <ds-select error />
+      {/* @ts-expect-error: 3.0 renamed show to open */}
+      <ds-alert show />
+      {/* @ts-expect-error: 3.0 removed the 1.x event names */}
+      <ds-checkbox onChangeCheckbox={() => undefined} />
       {/* @ts-expect-error: the detail of ds-change on ds-checkbox has no "label" */}
       <ds-checkbox onds-change={(e) => e.detail.label} />
     </>

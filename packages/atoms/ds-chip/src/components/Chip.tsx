@@ -8,43 +8,29 @@ export type ChipClickDetail = { selected: boolean };
 function ChipView({ selected, disabled, ariaLabel }: InferProps<typeof ChipPropsType>) {
   const [, setSelected] = useProp<boolean>("selected");
   const dispatchClick = useEvent<ChipClickDetail>("ds-click", { bubbles: true, composed: true });
-  /** @deprecated 1.x name, dispatched until 3.0 */
-  const dispatchLegacyClick = useEvent<ChipClickDetail>("ClickChip", {
-    bubbles: true,
-    composed: true,
-  });
 
+  // a native <button>: Enter and Space produce the click, disabled blocks it
   const toggle = (e: Event) => {
     e.stopPropagation();
     if (disabled) return;
     const next = !selected;
     setSelected(next);
     dispatchClick({ selected: next });
-    dispatchLegacyClick({ selected: next });
-  };
-
-  const handleKeyDown = (e: KeyboardEvent) => {
-    if (e.key === "Enter" || e.key === " ") {
-      e.preventDefault();
-      toggle(e);
-    }
   };
 
   return (
     <host shadowDom>
-      <div
+      <button
+        type="button"
         className={
           "ds-chip-wrapper" +
           (!disabled && selected ? " selected" : "") +
           (disabled ? " disabled" : "")
         }
-        role="button"
-        tabindex={disabled ? "-1" : "0"}
+        disabled={Boolean(disabled)}
         aria-pressed={selected ? "true" : "false"}
-        aria-disabled={disabled ? "true" : undefined}
         aria-label={ariaLabel || undefined}
         onclick={toggle}
-        onkeydown={handleKeyDown}
       >
         <slot className="ds-chip-slot-icon" name="icon"></slot>
         <slot className="ds-chip-slot-label"></slot>
@@ -55,7 +41,7 @@ function ChipView({ selected, disabled, ariaLabel }: InferProps<typeof ChipProps
         >
           <ds-icon name="close" size={16}></ds-icon>
         </div>
-      </div>
+      </button>
     </host>
   );
 }

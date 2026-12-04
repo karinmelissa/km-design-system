@@ -7,7 +7,8 @@ export const AlertT = {
     reflect: true,
     value: (): string => "",
   },
-  show: {
+  /** Whether the alert is shown; closing it sets `open` to `false`. */
+  open: {
     type: Boolean,
     reflect: true,
     value: (): boolean => true,

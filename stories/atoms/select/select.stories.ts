@@ -13,7 +13,7 @@ const { argTypes } = define(Select, {
     value: { control: "text" },
     disabled: { control: "boolean" },
     required: { control: "boolean" },
-    error: { control: "boolean" },
+    state: { control: "select", options: ["default", "error"] },
     isOpen: { control: "boolean" },
     isFilterable: { control: "boolean" },
     variant: { control: "select", options: ["string", "number"] },
@@ -44,7 +44,7 @@ export default {
     value: "",
     disabled: false,
     required: false,
-    error: false,
+    state: "default",
     isOpen: false,
     isFilterable: false,
     variant: "string",
@@ -63,7 +63,7 @@ export default {
       disabled=${props.disabled}
       required=${props.required}
       requiredMessage=${props.requiredMessage}
-      error=${props.error}
+      state=${props.state}
       isOpen=${props.isOpen}
       isFilterable=${props.isFilterable}
       variant=${props.variant}
@@ -202,7 +202,7 @@ export const NumberFilterable = {
 
 export const ErrorState = {
   name: "Error",
-  args: { error: true, helperText: "Choose a fruit to continue" },
+  args: { state: "error", helperText: "Choose a fruit to continue" },
 };
 
 export const Disabled = {

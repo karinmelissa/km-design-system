@@ -46,7 +46,7 @@ export default {
 export const Playground = {
   play: async ({ args, canvasElement, userEvent }) => {
     const { root } = await shadowOf(canvasElement, "ds-chip");
-    const chip = part(root, '[role="button"]');
+    const chip = part(root, "button");
     await expect(chip).toHaveAttribute("aria-pressed", "false");
     await userEvent.click(chip);
     await waitFor(() => expect(chip).toHaveAttribute("aria-pressed", "true"));
@@ -58,7 +58,7 @@ export const Selected = {
   args: { selected: true, label: "Selected" },
   play: async ({ args, canvasElement, userEvent }) => {
     const { root } = await shadowOf(canvasElement, "ds-chip");
-    const chip = part(root, '[role="button"]');
+    const chip = part(root, "button");
     await expect(chip).toHaveAttribute("aria-pressed", "true");
     chip.focus();
     await userEvent.keyboard("{Enter}");
@@ -71,7 +71,7 @@ export const KeyboardFocus = {
   args: { label: "Focused" },
   play: async ({ canvasElement }) => {
     const { root } = await shadowOf(canvasElement, "ds-chip");
-    const chip = part(root, '[role="button"]');
+    const chip = part(root, "button");
     // userEvent.tab() does not move into shadow roots; with no pointer interaction
     // before it, a programmatic focus matches :focus-visible like a keyboard one
     chip.focus();
@@ -89,9 +89,8 @@ export const Disabled = {
   args: { disabled: true, label: "Disabled" },
   play: async ({ canvasElement }) => {
     const { root } = await shadowOf(canvasElement, "ds-chip");
-    const chip = part(root, '[role="button"]');
-    await expect(chip).toHaveAttribute("aria-disabled", "true");
-    await expect(chip).toHaveAttribute("tabindex", "-1");
+    const chip = part(root, "button");
+    await expect(chip).toBeDisabled();
   },
 };
 

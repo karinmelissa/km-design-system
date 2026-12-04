@@ -42,54 +42,13 @@
       "types": "./types/index.d.ts",
       "default": "./lib/index.js"
     },
-    "./components/form": {
-      "types": "./types/components/form.d.ts",
-      "default": "./lib/components/form.js"
-    },
-    "./components/hooks": {
-      "types": "./types/components/hooks.d.ts",
-      "default": "./lib/components/hooks.js"
-    },
-    "./components/Select": {
-      "types": "./types/components/Select.d.ts",
-      "default": "./lib/components/Select.js"
-    },
-    "./components/Select.type": {
-      "types": "./types/components/Select.type.d.ts",
-      "default": "./lib/components/Select.type.js"
-    },
-    "./components/SelectOption": {
-      "types": "./types/components/SelectOption.d.ts",
-      "default": "./lib/components/SelectOption.js"
-    },
-    "./css/select.style": {
-      "types": "./types/css/select.style.d.ts",
-      "default": "./lib/css/select.style.js"
-    },
+    "./custom-elements.json": "./custom-elements.json",
     "./jsx": {
       "types": "./types/jsx.d.ts"
     }
   },
   "typesVersions": {
     "*": {
-      "components/form": [
-        "types/components/form.d.ts"
-      ],
-      "components/hooks": [
-        "types/components/hooks.d.ts"
-      ],
-      "components/Select": [
-        "types/components/Select.d.ts"
-      ],
-      "components/Select.type": [
-        "types/components/Select.type.d.ts"
-      ],
-      "components/SelectOption": [
-        "types/components/SelectOption.d.ts"
-      ],
-      "css/select.style": [
-        "types/css/select.style.d.ts"
-      ],
       "jsx": [
         "types/jsx.d.ts"
       ]

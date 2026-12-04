@@ -6,51 +6,54 @@ import { css } from "atomico";
 export const chipStyle = css`
   :host {
     /* default */
-    --ds-chips-background: var(--ds-color-action-subtle, #e7f1fc);
-    --ds-chips-icon-color: var(--ds-color-action, #17559b);
-    --ds-chips-label-color: var(--ds-color-action, #17559b);
-    --ds-chips-skip-color: var(--ds-color-action, #17559b);
+    --ds-chip--background: var(--ds-color-action-subtle, #e7f1fc);
+    --ds-chip--icon-color: var(--ds-color-action, #17559b);
+    --ds-chip--label-color: var(--ds-color-action, #17559b);
+    --ds-chip--skip-color: var(--ds-color-action, #17559b);
     /* selected */
-    --ds-chips-background-selected: var(--ds-color-action, #17559b);
-    --ds-chips-background-selected-hover: var(--ds-color-action-hover, #124177);
-    --ds-chips-icon-color-selected: var(--ds-color-on-action, #ffffff);
-    --ds-chips-label-color-selected: var(--ds-color-on-action, #ffffff);
-    --ds-chips-skip-color-selected: var(--ds-color-on-action, #ffffff);
+    --ds-chip--background-selected: var(--ds-color-action, #17559b);
+    --ds-chip--background-selected-hover: var(--ds-color-action-hover, #124177);
+    --ds-chip--icon-color-selected: var(--ds-color-on-action, #ffffff);
+    --ds-chip--label-color-selected: var(--ds-color-on-action, #ffffff);
+    --ds-chip--skip-color-selected: var(--ds-color-on-action, #ffffff);
     /* hover */
-    --ds-chips-background-hover: color-mix(
+    --ds-chip--background-hover: color-mix(
       in srgb,
       var(--ds-color-action, #17559b) 22%,
       var(--ds-color-surface, #ffffff)
     );
-    --ds-chips-icon-color-hover: var(--ds-color-action, #17559b);
-    --ds-chips-label-color-hover: var(--ds-color-action, #17559b);
-    --ds-chips-skip-color-hover: var(--ds-color-action, #17559b);
+    --ds-chip--icon-color-hover: var(--ds-color-action, #17559b);
+    --ds-chip--label-color-hover: var(--ds-color-action, #17559b);
+    --ds-chip--skip-color-hover: var(--ds-color-action, #17559b);
     /* pressed */
-    --ds-chips-background-pressed: var(--ds-color-action-active, #0d2f57);
-    --ds-chips-icon-color-pressed: var(--ds-color-on-action, #ffffff);
-    --ds-chips-label-color-pressed: var(--ds-color-on-action, #ffffff);
-    --ds-chips-skip-color-pressed: var(--ds-color-on-action, #ffffff);
+    --ds-chip--background-pressed: var(--ds-color-action-active, #0d2f57);
+    --ds-chip--icon-color-pressed: var(--ds-color-on-action, #ffffff);
+    --ds-chip--label-color-pressed: var(--ds-color-on-action, #ffffff);
+    --ds-chip--skip-color-pressed: var(--ds-color-on-action, #ffffff);
     /* disabled */
-    --ds-chips-background-disabled: var(--ds-color-surface-sunken, #e4e2dd);
-    --ds-chips-icon-color-disabled: var(--ds-color-text-disabled, #afaaa3);
-    --ds-chips-label-color-disabled: var(--ds-color-text-disabled, #afaaa3);
-    --ds-chips-skip-color-disabled: var(--ds-color-text-disabled, #afaaa3);
+    --ds-chip--background-disabled: var(--ds-color-surface-sunken, #e4e2dd);
+    --ds-chip--icon-color-disabled: var(--ds-color-text-disabled, #afaaa3);
+    --ds-chip--label-color-disabled: var(--ds-color-text-disabled, #afaaa3);
+    --ds-chip--skip-color-disabled: var(--ds-color-text-disabled, #afaaa3);
     /* focused */
-    --ds-chips-border-primary-focused: var(--ds-color-focus-ring, #226bc0);
+    --ds-chip--border-primary-focused: var(--ds-color-focus-ring, #226bc0);
     /* label */
-    --ds-chips-label-font-family: var(--ds-globals-font-family-primary);
-    --ds-chips-label-font-size: var(--ds-globals-font-size-14);
-    --ds-chips-label-font-weight: var(--ds-globals-font-weight-semibold-600);
-    --ds-chips-label-line-height: var(--ds-globals-font-line-height-24);
+    --ds-chip--label-font-family: var(--ds-globals-font-family-primary);
+    --ds-chip--label-font-size: var(--ds-globals-font-size-14);
+    --ds-chip--label-font-weight: var(--ds-globals-font-weight-semibold-600);
+    --ds-chip--label-line-height: var(--ds-globals-font-line-height-24);
   }
 
   .ds-chip-wrapper {
     /* the current state's colours, set by the state rules below */
-    --_bg: var(--ds-chips-background);
-    --_label: var(--ds-chips-label-color);
-    --_icon: var(--ds-chips-icon-color);
-    --_skip: var(--ds-chips-skip-color);
+    --_bg: var(--ds-chip--background);
+    --_label: var(--ds-chip--label-color);
+    --_icon: var(--ds-chip--icon-color);
+    --_skip: var(--ds-chip--skip-color);
     display: inline-flex;
+    margin: 0;
+    border: 0;
+    font: inherit;
     padding: 4px 8px;
     justify-content: center;
     align-items: center;
@@ -64,35 +67,35 @@ export const chipStyle = css`
   }
 
   .ds-chip-wrapper:hover {
-    --_bg: var(--ds-chips-background-hover);
-    --_label: var(--ds-chips-label-color-hover);
-    --_icon: var(--ds-chips-icon-color-hover);
-    --_skip: var(--ds-chips-skip-color-hover);
+    --_bg: var(--ds-chip--background-hover);
+    --_label: var(--ds-chip--label-color-hover);
+    --_icon: var(--ds-chip--icon-color-hover);
+    --_skip: var(--ds-chip--skip-color-hover);
   }
 
   .ds-chip-wrapper.selected {
-    --_bg: var(--ds-chips-background-selected);
-    --_label: var(--ds-chips-label-color-selected);
-    --_icon: var(--ds-chips-icon-color-selected);
-    --_skip: var(--ds-chips-skip-color-selected);
+    --_bg: var(--ds-chip--background-selected);
+    --_label: var(--ds-chip--label-color-selected);
+    --_icon: var(--ds-chip--icon-color-selected);
+    --_skip: var(--ds-chip--skip-color-selected);
   }
 
   .ds-chip-wrapper.selected:hover {
-    --_bg: var(--ds-chips-background-selected-hover);
+    --_bg: var(--ds-chip--background-selected-hover);
   }
 
   .ds-chip-wrapper:active {
-    --_bg: var(--ds-chips-background-pressed);
-    --_label: var(--ds-chips-label-color-pressed);
-    --_icon: var(--ds-chips-icon-color-pressed);
-    --_skip: var(--ds-chips-skip-color-pressed);
+    --_bg: var(--ds-chip--background-pressed);
+    --_label: var(--ds-chip--label-color-pressed);
+    --_icon: var(--ds-chip--icon-color-pressed);
+    --_skip: var(--ds-chip--skip-color-pressed);
   }
 
   .ds-chip-wrapper.disabled {
-    --_bg: var(--ds-chips-background-disabled);
-    --_label: var(--ds-chips-label-color-disabled);
-    --_icon: var(--ds-chips-icon-color-disabled);
-    --_skip: var(--ds-chips-skip-color-disabled);
+    --_bg: var(--ds-chip--background-disabled);
+    --_label: var(--ds-chip--label-color-disabled);
+    --_icon: var(--ds-chip--icon-color-disabled);
+    --_skip: var(--ds-chip--skip-color-disabled);
     pointer-events: none;
     cursor: not-allowed;
   }
@@ -119,11 +122,11 @@ export const chipStyle = css`
     color: var(--_label);
     pointer-events: none;
     display: block;
-    font-family: var(--ds-chips-label-font-family);
-    font-size: var(--ds-chips-label-font-size);
+    font-family: var(--ds-chip--label-font-family);
+    font-size: var(--ds-chip--label-font-size);
     font-style: normal;
-    font-weight: var(--ds-chips-label-font-weight);
-    line-height: var(--ds-chips-label-line-height);
+    font-weight: var(--ds-chip--label-font-weight);
+    line-height: var(--ds-chip--label-line-height);
     user-select: none;
   }
 
@@ -145,7 +148,7 @@ export const chipStyle = css`
   .ds-chip-wrapper:target,
   .ds-chip-wrapper:focus-visible {
     border-radius: 20px;
-    outline: 4px solid var(--ds-chips-border-primary-focused);
+    outline: 4px solid var(--ds-chip--border-primary-focused);
     border: none;
   }
 

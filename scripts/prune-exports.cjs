@@ -86,6 +86,23 @@ for (const dir of dirs) {
     pkg.exports = { ...pkg.exports, "./jsx": { types: "./types/jsx.d.ts" } };
     if (tv) tv.jsx = ["types/jsx.d.ts"];
   }
+  if (existsExact(dir, "custom-elements.json"))
+    pkg.exports = { ...pkg.exports, "./custom-elements.json": "./custom-elements.json" };
+
+  // 3.0 public surface: the element, its JSX types and its manifest. `@atomico/exports`
+  // adds an entry per source file; internal files are not API (moving one is not a major).
+  const PUBLIC = new Set([".", "./jsx", "./custom-elements.json"]);
+  for (const key of Object.keys(pkg.exports || {}))
+    if (!PUBLIC.has(key)) {
+      log.push(`internal ${key}`);
+      delete pkg.exports[key];
+    }
+  if (tv)
+    for (const key of Object.keys(tv))
+      if (key !== "jsx") {
+        log.push(`internal typesVersions ${key}`);
+        delete tv[key];
+      }
 
   // `@atomico/exports` writes entries in build-completion order, which varies between
   // runs: sort them (".", then alphabetical, "./jsx" last) so the build is idempotent.

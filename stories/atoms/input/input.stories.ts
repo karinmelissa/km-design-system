@@ -13,7 +13,7 @@ const { args, argTypes } = define(Input, {
     state: { control: "select", options: ["default", "success", "error"] },
     label: { control: "text" },
     placeholder: { control: "text" },
-    helperMessage: { control: "text" },
+    helperText: { control: "text" },
     value: { control: "text" },
     disabled: { control: "boolean" },
   },
@@ -32,7 +32,7 @@ export default {
     type: "text",
     label: "Username",
     placeholder: "Enter your username",
-    helperMessage: "Between 3 and 20 characters",
+    helperText: "Between 3 and 20 characters",
     onDsInput: fn(),
     onDsChange: fn(),
   },
@@ -43,7 +43,7 @@ export default {
       state=${props.state}
       label=${props.label}
       placeholder=${props.placeholder}
-      helperMessage=${props.helperMessage}
+      helperText=${props.helperText}
       value=${props.value}
       disabled=${props.disabled}
       name=${props.name}
@@ -77,7 +77,7 @@ export const Password = {
     type: "password",
     label: "Password",
     placeholder: "Enter your password",
-    helperMessage: "",
+    helperText: "",
     // accessible names of the toggle (2.x defaults "Mostrar/Ocultar contraseña")
     showPasswordLabel: "Show password",
     hidePasswordLabel: "Hide password",
@@ -99,7 +99,7 @@ export const Email = {
   args: {
     label: "Email",
     placeholder: "name@example.com",
-    helperMessage: "We send the receipt here",
+    helperText: "We send the receipt here",
     name: "email",
   },
   render: (props: InputArgs) =>
@@ -110,7 +110,7 @@ export const Email = {
       autocapitalize="none"
       label=${props.label}
       placeholder=${props.placeholder}
-      helperMessage=${props.helperMessage}
+      helperText=${props.helperText}
       name=${props.name}
     ></ds-input>`,
   play: async ({ canvasElement, userEvent }) => {
@@ -133,7 +133,7 @@ export const Success = {
     state: "success",
     label: "Email",
     value: "jdoe@example.com",
-    helperMessage: "Email verified",
+    helperText: "Email verified",
   },
 };
 
@@ -143,7 +143,7 @@ export const ErrorState = {
     state: "error",
     label: "Email",
     value: "jdoe@",
-    helperMessage: "Enter a valid email address",
+    helperText: "Enter a valid email address",
   },
   play: async ({ canvasElement }) => {
     const { root } = await shadowOf(canvasElement, "ds-input");
@@ -163,7 +163,7 @@ export const InForm = {
   args: {
     label: "Email",
     placeholder: "name@example.com",
-    helperMessage: "We never share it",
+    helperText: "We never share it",
     name: "email",
   },
   render: (props: InputArgs) =>
@@ -172,7 +172,7 @@ export const InForm = {
         type="text"
         label=${props.label}
         placeholder=${props.placeholder}
-        helperMessage=${props.helperMessage}
+        helperText=${props.helperText}
         name=${props.name}
         required
         onds-input=${props.onDsInput}

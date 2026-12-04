@@ -42,47 +42,13 @@
       "types": "./types/index.d.ts",
       "default": "./lib/index.js"
     },
-    "./components/form": {
-      "types": "./types/components/form.d.ts",
-      "default": "./lib/components/form.js"
-    },
-    "./components/Input": {
-      "types": "./types/components/Input.d.ts",
-      "default": "./lib/components/Input.js"
-    },
-    "./components/Input.type": {
-      "types": "./types/components/Input.type.d.ts",
-      "default": "./lib/components/Input.type.js"
-    },
-    "./components/types": {
-      "types": "./types/components/types.d.ts",
-      "default": "./lib/components/types.js"
-    },
-    "./css/input.style": {
-      "types": "./types/css/input.style.d.ts",
-      "default": "./lib/css/input.style.js"
-    },
+    "./custom-elements.json": "./custom-elements.json",
     "./jsx": {
       "types": "./types/jsx.d.ts"
     }
   },
   "typesVersions": {
     "*": {
-      "components/form": [
-        "types/components/form.d.ts"
-      ],
-      "components/Input": [
-        "types/components/Input.d.ts"
-      ],
-      "components/Input.type": [
-        "types/components/Input.type.d.ts"
-      ],
-      "components/types": [
-        "types/components/types.d.ts"
-      ],
-      "css/input.style": [
-        "types/css/input.style.d.ts"
-      ],
       "jsx": [
         "types/jsx.d.ts"
       ]

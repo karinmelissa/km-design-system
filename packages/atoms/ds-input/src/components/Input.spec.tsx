@@ -10,38 +10,39 @@ describe("Input component", () => {
 
   test("Las propiedades por defecto son pasadas correctamente", async () => {
     expect(inputComponent).to.have.property("disabled").to.be.false;
-    expect(inputComponent).to.have.property("label").to.be.equal("Label");
-    expect(inputComponent).to.have.property("placeholder").to.be.equal("Placeholder");
+    // 3.0: visible texts default to empty
+    expect(inputComponent).to.have.property("label").to.be.equal("");
+    expect(inputComponent).to.have.property("helperText").to.be.equal("");
+    expect(inputComponent).to.have.property("placeholder").to.be.equal("");
     expect(inputComponent).to.have.property("value").to.be.equal("");
-    expect(inputComponent).to.have.property("inputId").to.be.equal("input1");
+    expect(inputComponent).not.to.have.property("inputId");
+    expect(inputComponent.shadowRoot.querySelector("label")).toBeNull();
     expect(inputComponent).to.have.property("type").to.be.equal("text");
     expect(inputComponent).to.have.property("state").to.be.equal("default");
   });
 
   test("El input se actualiza al cambiar state y con helperText", async () => {
     let state = "error";
-    const helperMessage = "Text Message";
-    let input = await fixture(html`<${Input} state=${state} helperMessage=${helperMessage} />`);
+    const helperText = "Text Message";
+    let input = await fixture(html`<${Input} state=${state} helperText=${helperText} />`);
     await input.updated;
     expect(input).to.have.property("state").to.be.equal(state);
 
     state = "success";
-    input = await fixture(html`<${Input} state=${state} helperMessage=${helperMessage} />`);
+    input = await fixture(html`<${Input} state=${state} helperText=${helperText} />`);
     await input.mounted;
     expect(input).to.have.property("state").to.be.equal(state);
   });
 
   test("El input se actualiza al estar disabled y con helperText", async () => {
     let disabled = true;
-    const helperMessage = "Text Message";
-    let input = await fixture(
-      html`<${Input} disabled=${disabled} helperMessage=${helperMessage} />`,
-    );
+    const helperText = "Text Message";
+    let input = await fixture(html`<${Input} disabled=${disabled} helperText=${helperText} />`);
     await input.updated;
     expect(input).to.have.property("disabled").to.be.equal(disabled);
 
     disabled = false;
-    input = await fixture(html`<${Input} disabled=${disabled} helperMessage=${helperMessage} />`);
+    input = await fixture(html`<${Input} disabled=${disabled} helperText=${helperText} />`);
     await input.mounted;
     expect(input).to.have.property("disabled").to.be.equal(disabled);
   });
@@ -66,10 +67,10 @@ describe("Input component", () => {
   });
 
   test("Input have helperText", async () => {
-    const helperMessage = "Text Message";
-    const input = await fixture(html`<${Input} helperMessage=${helperMessage} />`);
+    const helperText = "Text Message";
+    const input = await fixture(html`<${Input} helperText=${helperText} />`);
     await input.mounted;
-    expect(input).to.have.property("helperMessage").to.be.equal(helperMessage);
+    expect(input).to.have.property("helperText").to.be.equal(helperText);
   });
 
   test("Input se actualiza al cambiar la prop required ", async () => {
@@ -111,7 +112,7 @@ describe("Input component", () => {
     await expect(eventFired).resolves.toBeTruthy();
   });
 
-  test("Input test CustomEvent OnInput", async () => {
+  test("Input test CustomEvent ds-input", async () => {
     const label = "label";
     const value = "hola";
     const type = "text";
@@ -130,7 +131,7 @@ describe("Input component", () => {
     expect(input.shadowRoot.querySelector("input").value).to.be.equal("hiii");
   });
 
-  it("Input test CustomEvent OnChange ", async () => {
+  it("Input test CustomEvent ds-change ", async () => {
     const input = await fixture(html`<${Input} id="input1" />`);
     await input.mounted;
     const element = input.shadowRoot.querySelector("input");
@@ -146,14 +147,18 @@ describe("Input component", () => {
   });
 
   describe("accesibilidad", () => {
-    test("asocia la etiqueta y el texto de ayuda al input", async () => {
+    test("nombra el input con <label for> y lo describe con el texto de ayuda", async () => {
       const el = await fixture(
-        html`<${Input} label="Correo" helper-message="Usa tu correo de trabajo" />`,
+        html`<${Input} label="Correo" helper-text="Usa tu correo de trabajo" />`,
       );
       await el.mounted;
       const input = el.shadowRoot.querySelector("input");
-      expect(input.getAttribute("aria-labelledby")).toBe("label");
-      expect(el.shadowRoot.getElementById("label").textContent).toBe("Correo");
+      const label = el.shadowRoot.querySelector("label");
+      expect(label.htmlFor).toBe(input.id);
+      expect(label.textContent).toBe("Correo");
+      expect(input.labels[0]).toBe(label);
+      // the outline fieldset is presentational: no group announced before the field
+      expect(el.shadowRoot.querySelector("fieldset").getAttribute("role")).toBe("presentation");
       expect(input.getAttribute("aria-describedby")).toBe("helper");
       expect(el.shadowRoot.getElementById("helper").textContent.trim()).toBe(
         "Usa tu correo de trabajo",
@@ -203,23 +208,20 @@ describe("ds-input 2.0", () => {
     return field;
   };
 
-  test("emite ds-input/ds-change y después OnInput/OnChange (deprecados) con el texto", async () => {
+  test("emite solo ds-input y ds-change con el texto (3.0 quitó OnInput/OnChange)", async () => {
     const el: any = fixture(html`<${Input} name="q"></${Input}>`);
     await el.mounted;
     const seen: [string, unknown][] = [];
     const on = (e: Event) => seen.push([e.type, (e as CustomEvent).detail]);
-    for (const type of ["ds-input", "OnInput", "ds-change", "OnChange"])
-      document.addEventListener(type, on);
+    const types = ["ds-input", "OnInput", "ds-change", "OnChange"];
+    for (const type of types) document.addEventListener(type, on);
     const field = await typeInto(el, "hola");
     field.dispatchEvent(new Event("change", { bubbles: true }));
     await el.updated;
-    for (const type of ["ds-input", "OnInput", "ds-change", "OnChange"])
-      document.removeEventListener(type, on);
+    for (const type of types) document.removeEventListener(type, on);
     expect(seen).toEqual([
       ["ds-input", "hola"],
-      ["OnInput", "hola"],
       ["ds-change", "hola"],
-      ["OnChange", "hola"],
     ]);
   });
 

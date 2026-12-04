@@ -12,8 +12,6 @@ function ModalView({ title, subtitle, onClose, open, closeLabel }: InferProps<ty
   const dialogRef = useRef<HTMLDialogElement>();
   const [, setOpen] = useProp<boolean>("open");
   const dispatchClose = useEvent("ds-close", { bubbles: true, composed: true });
-  /** @deprecated 1.x name, dispatched until 3.0 */
-  const dispatchLegacyClose = useEvent("CloseModal", { bubbles: true, composed: true });
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -25,7 +23,6 @@ function ModalView({ title, subtitle, onClose, open, closeLabel }: InferProps<ty
   const close = () => {
     setOpen(false);
     dispatchClose();
-    dispatchLegacyClose();
     if (typeof onClose === "function") onClose();
   };
 
@@ -40,7 +37,7 @@ function ModalView({ title, subtitle, onClose, open, closeLabel }: InferProps<ty
       <dialog
         ref={dialogRef}
         className="modal"
-        aria-labelledby="modal-title"
+        aria-labelledby={title ? "modal-title" : undefined}
         aria-describedby={subtitle ? "modal-subtitle" : undefined}
         oncancel={handleCancel}
       >

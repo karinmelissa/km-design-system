@@ -72,23 +72,23 @@ describe("ds-select", () => {
       const el = await render(html`<${Select}></${Select}>`);
       expect(el.required).toBe(false);
       expect(el.isOpen).toBe(false);
-      expect(el.error).toBe(false);
+      expect(el.state).toBe("default");
       expect(el.variant).toBe("string");
       expect(el.isFilterable).toBe(false);
-      expect(el.ariaLabel).toBe("select");
+      expect(el.ariaLabel).toBe("");
       expect(el.disabled).toBe(false);
       expect(el.options).toEqual([]);
-      expect(el.placeholder).toBe("Placeholder");
+      expect(el.placeholder).toBe("");
       expect(el.value).toBe("");
       expect(el.helperText).toBe("");
     });
 
     test("reflejan sus atributos", async () => {
       const el = await render(
-        html`<${Select} required error disabled isFilterable variant="number"></${Select}>`,
+        html`<${Select} required state="error" disabled isFilterable variant="number"></${Select}>`,
       );
       expect(el.hasAttribute("required")).toBe(true);
-      expect(el.hasAttribute("error")).toBe(true);
+      expect(el.getAttribute("state")).toBe("error");
       expect(el.hasAttribute("disabled")).toBe(true);
       expect(el.getAttribute("variant")).toBe("number");
       el.value = "pear";
@@ -114,9 +114,9 @@ describe("ds-select", () => {
   });
 
   describe("selección", () => {
-    test("elegir una opción cambia value, emite ChangeSelect con detail y mantiene el placeholder", async () => {
+    test("elegir una opción cambia value, emite ds-change con detail y mantiene el placeholder", async () => {
       const el = await render(html`<${Select} options=${fruits} placeholder="Elige"></${Select}>`);
-      const changes = record(el, "ChangeSelect");
+      const changes = record(el, "ds-change");
       inputOf(el).click();
       await el.updated;
       expect(el.isOpen).toBe(true);
@@ -129,9 +129,9 @@ describe("ds-select", () => {
       expect(changes[0].detail).toEqual({ value: "pear", label: "Pera" });
     });
 
-    test("elegir la opción ya elegida no emite ChangeSelect", async () => {
+    test("elegir la opción ya elegida no emite ds-change", async () => {
       const el = await render(html`<${Select} options=${fruits} value="pear"></${Select}>`);
-      const changes = record(el, "ChangeSelect");
+      const changes = record(el, "ds-change");
       inputOf(el).click();
       await el.updated;
       optionsOf(el)[1].click();
@@ -145,28 +145,28 @@ describe("ds-select", () => {
       const searches: Event[] = [];
       const onChange = (e: Event) => changes.push(e);
       const onSearch = (e: Event) => searches.push(e);
-      document.addEventListener("ChangeSelect", onChange);
-      document.addEventListener("SearchSelect", onSearch);
+      document.addEventListener("ds-change", onChange);
+      document.addEventListener("ds-search", onSearch);
       const withSelected = fruits.map((o) => ({ ...o, selected: o.value === "plum" }));
       const el = await render(html`<${Select} options=${withSelected} isFilterable></${Select}>`);
       expect(el.value).toBe("plum");
       el.value = "apple";
       await el.updated;
       expect(inputOf(el).placeholder).toBe("Manzana");
-      document.removeEventListener("ChangeSelect", onChange);
-      document.removeEventListener("SearchSelect", onSearch);
+      document.removeEventListener("ds-change", onChange);
+      document.removeEventListener("ds-search", onSearch);
       expect(changes).toHaveLength(0);
       expect(searches).toHaveLength(0);
     });
 
-    test("ds-select-option no emite OptionClick al montar", async () => {
+    test("ds-select-option no emite ds-option-click al montar", async () => {
       const clicks: Event[] = [];
       const onClick = (e: Event) => clicks.push(e);
-      document.addEventListener("OptionClick", onClick);
+      document.addEventListener("ds-option-click", onClick);
       const el = await render(
         html`<${Select} options=${fruits.map((o) => ({ ...o, selected: true }))}></${Select}>`,
       );
-      document.removeEventListener("OptionClick", onClick);
+      document.removeEventListener("ds-option-click", onClick);
       expect(el.value).toBe("apple");
       expect(clicks).toHaveLength(0);
     });
@@ -205,7 +205,7 @@ describe("ds-select", () => {
   describe("teclado (patrón combobox APG)", () => {
     test("ArrowDown abre, mueve la opción activa y Enter la elige", async () => {
       const el = await render(html`<${Select} options=${fruits}></${Select}>`);
-      const changes = record(el, "ChangeSelect");
+      const changes = record(el, "ds-change");
       const input = inputOf(el);
       const down = await key(el, "ArrowDown");
       expect(down.defaultPrevented).toBe(true);
@@ -256,7 +256,7 @@ describe("ds-select", () => {
 
     test("Escape cierra sin elegir y Tab cierra", async () => {
       const el = await render(html`<${Select} options=${fruits}></${Select}>`);
-      const changes = record(el, "ChangeSelect");
+      const changes = record(el, "ds-change");
       await key(el, "ArrowDown");
       const esc = await key(el, "Escape");
       expect(esc.defaultPrevented).toBe(true);
@@ -277,12 +277,12 @@ describe("ds-select", () => {
   });
 
   describe("filtrable", () => {
-    test("escribir filtra, emite SearchSelect con detail y Enter elige la primera coincidencia", async () => {
+    test("escribir filtra, emite ds-search con detail y Enter elige la primera coincidencia", async () => {
       const el = await render(
         html`<${Select} options=${fruits} isFilterable placeholder="Busca"></${Select}>`,
       );
-      const searches = record(el, "SearchSelect");
-      const changes = record(el, "ChangeSelect");
+      const searches = record(el, "ds-search");
+      const changes = record(el, "ds-change");
       await type(el, "er");
       expect(el.isOpen).toBe(true);
       expect(optionsOf(el).map((o) => o.textContent)).toEqual(["Pera"]);
@@ -425,7 +425,7 @@ describe("ds-select", () => {
   describe("accesibilidad", () => {
     test("combobox con listbox controlado y nombre accesible", async () => {
       const el = await render(
-        html`<${Select} options=${fruits} ariaLabel="Fruta" required error></${Select}>`,
+        html`<${Select} options=${fruits} ariaLabel="Fruta" required state="error"></${Select}>`,
       );
       const input = inputOf(el);
       expect(input.getAttribute("role")).toBe("combobox");
@@ -455,7 +455,7 @@ describe("ds-select 2.0", () => {
     return { form, el };
   };
 
-  test("emite ds-change/ds-search y después ChangeSelect/SearchSelect (deprecados)", async () => {
+  test("emite solo ds-search y ds-change (3.0 quitó SearchSelect/ChangeSelect)", async () => {
     const el = await render(html`<${Select} options=${fruits} isFilterable></${Select}>`);
     const seen: [string, unknown][] = [];
     const on = (e: Event) => seen.push([e.type, (e as CustomEvent).detail]);
@@ -466,9 +466,7 @@ describe("ds-select 2.0", () => {
     types.forEach((t) => document.removeEventListener(t, on));
     expect(seen).toEqual([
       ["ds-search", { query: "p" }],
-      ["SearchSelect", { query: "p" }],
       ["ds-change", { value: "pear", label: "Pera" }],
-      ["ChangeSelect", { value: "pear", label: "Pera" }],
     ]);
   });
 

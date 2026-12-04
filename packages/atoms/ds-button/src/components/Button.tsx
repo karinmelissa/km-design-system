@@ -17,7 +17,6 @@ function ButtonView({
   loading,
   icon,
   ariaLabel,
-  name,
 }: InferProps<typeof ButtonT>) {
   const internals = useInternals();
   const [fieldsetDisabled, setFieldsetDisabled] = useState(false);
@@ -70,7 +69,6 @@ function ButtonView({
           className={className}
           type="button"
           disabled={isDisabled}
-          name={name || undefined}
           aria-label={ariaLabel || undefined}
           aria-busy={loading ? "true" : undefined}
           onclick={handleClick}
@@ -86,12 +84,12 @@ const ButtonStyles = [
   css`
     button,
     a {
-      background-color: var(--background);
-      color: var(--color);
-      border-radius: var(--border-radius, 32px);
-      border-style: var(--border-style);
-      border-width: var(--border-width);
-      border-color: var(--border-color);
+      background-color: var(--ds-button--background);
+      color: var(--ds-button--color);
+      border-radius: var(--ds-globals-border-radius-400, 32px);
+      border-style: solid;
+      border-width: var(--ds-button--border-width);
+      border-color: var(--ds-button--border-color);
       text-align: center;
       vertical-align: middle;
       display: flex;
@@ -118,34 +116,34 @@ const ButtonStyles = [
 
     button:active,
     a[href]:active {
-      color: var(--color-active);
-      background: var(--background-active);
-      border-color: var(--border-color-active);
+      color: var(--ds-button--color-active);
+      background: var(--ds-button--background-active);
+      border-color: var(--ds-button--border-color-active);
     }
 
     button:focus-visible,
     a:focus-visible {
-      color: var(--color-focus);
-      background: var(--background-focus);
-      border: var(--border-width-focus) solid var(--border-color-focus);
+      color: var(--ds-button--color-focus);
+      background: var(--ds-button--background-focus);
+      border: var(--ds-button--border-width-focus) solid var(--ds-button--border-color-focus);
       outline: none;
     }
 
     button:disabled,
     a[aria-disabled="true"] {
-      background-color: var(--background-disabled);
-      color: var(--color-disabled);
-      border-color: var(--border-color-disabled);
-      border-width: var(--border-width-disabled, 0px);
+      background-color: var(--ds-button--background-disabled);
+      color: var(--ds-button--color-disabled);
+      border-color: var(--ds-button--border-color-disabled);
+      border-width: var(--ds-button--border-width, 0px);
       cursor: not-allowed;
       pointer-events: none;
     }
 
     button:hover:enabled:not(:active),
     a[href]:hover:not(:active) {
-      background-color: var(--background-hover);
-      color: var(--color-hover);
-      border-color: var(--border-color-hover);
+      background-color: var(--ds-button--background-hover);
+      color: var(--ds-button--color-hover);
+      border-color: var(--ds-button--border-color-hover);
     }
 
     :host([disabled]) {
@@ -197,8 +195,8 @@ const ButtonStyles = [
     }
 
     .spinner {
-      border: 2px solid var(--color-disabled, currentColor);
-      border-top: 2px solid var(--color, currentColor);
+      border: 2px solid var(--ds-button--color-disabled, currentColor);
+      border-top: 2px solid var(--ds-button--color, currentColor);
       border-radius: 50%;
       width: 20px;
       height: 20px;

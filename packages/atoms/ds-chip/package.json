@@ -42,33 +42,13 @@
       "types": "./types/index.d.ts",
       "default": "./lib/index.js"
     },
-    "./components/Chip": {
-      "types": "./types/components/Chip.d.ts",
-      "default": "./lib/components/Chip.js"
-    },
-    "./components/Chip.type": {
-      "types": "./types/components/Chip.type.d.ts",
-      "default": "./lib/components/Chip.type.js"
-    },
-    "./css/chip.style": {
-      "types": "./types/css/chip.style.d.ts",
-      "default": "./lib/css/chip.style.js"
-    },
+    "./custom-elements.json": "./custom-elements.json",
     "./jsx": {
       "types": "./types/jsx.d.ts"
     }
   },
   "typesVersions": {
     "*": {
-      "components/Chip": [
-        "types/components/Chip.d.ts"
-      ],
-      "components/Chip.type": [
-        "types/components/Chip.type.d.ts"
-      ],
-      "css/chip.style": [
-        "types/css/chip.style.d.ts"
-      ],
       "jsx": [
         "types/jsx.d.ts"
       ]

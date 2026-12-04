@@ -55,24 +55,24 @@ describe("Test ds-chip ", () => {
     await component.updated;
     expect(component.ariaLabel).to.be.equal(ariaLabel);
   });
-  it(" el evento custom 'ClickChip' EXISTE en ds-chip  ", async () => {
+  it(" el evento custom 'ds-click' EXISTE en ds-chip  ", async () => {
     const component = await fixture(html`<${Chip} id="chipTest1">
       <span>label</span>
     </${Chip}>`);
     await component.mounted;
     // Get a reference to the button or element you want to click
     // Trigger a click event on the button
-    component.shadowRoot.querySelector("div").click();
+    component.shadowRoot.querySelector("button").click();
     await component.updated;
     expect(component).to.have.property("selected").to.equal(true);
   });
-  it("Al ser click en el elemento ds-chip el evento custom 'ClickChip' es disparado y la propiedad selected cambia true/false", async () => {
+  it("Al ser click en el elemento ds-chip el evento custom 'ds-click' es disparado y la propiedad selected cambia true/false", async () => {
     const component = fixture(html`<${Chip} id="chipTest1">
       <span>label</span>
     </${Chip}>`);
     await component.mounted;
     // const listener = oneEvent(component, "click");
-    component.shadowRoot.querySelector("div").click();
+    component.shadowRoot.querySelector("button").click();
     // const selectedExpected = true;
     // const { detail } = await listener;
     await component.updated;
@@ -97,39 +97,25 @@ describe("Test ds-chip ", () => {
 
   describe("accesibilidad", () => {
     const wrapper = (el) => el.shadowRoot.querySelector(".ds-chip-wrapper");
-    const key = (el, k) =>
-      wrapper(el).dispatchEvent(new KeyboardEvent("keydown", { key: k, bubbles: true }));
 
-    it("expone role=button con aria-pressed según selected", async () => {
+    it("es un <button type=button> nativo con aria-pressed según selected", async () => {
       const el = fixture(html`<${Chip}>label</${Chip}>`);
       await el.mounted;
-      expect(wrapper(el).getAttribute("role")).toBe("button");
+      expect(wrapper(el).tagName).toBe("BUTTON");
+      expect(wrapper(el).getAttribute("type")).toBe("button");
       expect(wrapper(el).getAttribute("aria-pressed")).toBe("false");
       el.selected = true;
       await el.updated;
       expect(wrapper(el).getAttribute("aria-pressed")).toBe("true");
     });
 
-    it("se activa con Enter y con Espacio", async () => {
-      const el = fixture(html`<${Chip}>label</${Chip}>`);
-      await el.mounted;
-      key(el, "Enter");
-      await el.updated;
-      expect(el.selected).toBe(true);
-      key(el, " ");
-      await el.updated;
-      expect(el.selected).toBe(false);
-    });
-
     it("no cambia ni recibe foco cuando está deshabilitado", async () => {
       const el = fixture(html`<${Chip} disabled>label</${Chip}>`);
       await el.mounted;
-      key(el, "Enter");
       wrapper(el).click();
       await el.updated;
       expect(el.selected).toBe(false);
-      expect(wrapper(el).getAttribute("tabindex")).toBe("-1");
-      expect(wrapper(el).getAttribute("aria-disabled")).toBe("true");
+      expect(wrapper(el).disabled).toBe(true);
     });
 
     it("usa el texto visible como nombre si no se define aria-label", async () => {
@@ -149,23 +135,16 @@ describe("Test ds-chip ", () => {
 });
 
 describe("ds-chip eventos 2.0", () => {
-  it("emite ds-click con { selected } y después ClickChip (deprecado) con el mismo detail", async () => {
+  it("emite solo ds-click con { selected } (3.0 quitó ClickChip)", async () => {
     const el: any = fixture(html`<${Chip}>Diseño</${Chip}>`);
     await el.mounted;
-    const order: string[] = [];
-    const details: unknown[] = [];
-    const onEvent = (e: Event) => {
-      order.push(e.type);
-      details.push((e as CustomEvent).detail);
-    };
-    document.addEventListener("ds-click", onEvent);
-    document.addEventListener("ClickChip", onEvent);
-    el.shadowRoot.querySelector('[role="button"]').click();
+    const seen: [string, unknown][] = [];
+    const on = (e: Event) => seen.push([e.type, (e as CustomEvent).detail]);
+    for (const t of ["ds-click", "ClickChip"]) document.addEventListener(t, on);
+    el.shadowRoot.querySelector("button").click();
     await el.updated;
-    document.removeEventListener("ds-click", onEvent);
-    document.removeEventListener("ClickChip", onEvent);
-    expect(order).toEqual(["ds-click", "ClickChip"]);
-    expect(details).toEqual([{ selected: true }, { selected: true }]);
+    for (const t of ["ds-click", "ClickChip"]) document.removeEventListener(t, on);
+    expect(seen).toEqual([["ds-click", { selected: true }]]);
   });
 
   it("deshabilitado no emite eventos", async () => {
@@ -173,8 +152,7 @@ describe("ds-chip eventos 2.0", () => {
     await el.mounted;
     let count = 0;
     el.addEventListener("ds-click", () => count++);
-    el.addEventListener("ClickChip", () => count++);
-    el.shadowRoot.querySelector('[role="button"]').click();
+    el.shadowRoot.querySelector("button").click();
     await el.updated;
     expect(count).toBe(0);
     expect(el.selected).toBe(false);

@@ -64,7 +64,7 @@ for (const level of LEVELS) {
     if (!(read(path.join(pkgDir, "README.md")) ?? "").includes("<!-- api:start -->"))
       fail(`README.md needs the API section: run pnpm run docs`);
 
-    // Atomico 2 shape (2.0): config passed to c(), ds-* events, no wrappers, ./jsx types
+    // Atomico 2 shape: config passed to c(), ds-* events only, no wrappers, ./jsx types
     const code = src
       .filter((f) => /\.tsx?$/.test(f) && !/\.(spec|test)\.tsx?$/.test(f))
       .map((f) => ({ f, text: read(path.join(pkgDir, "src", f)) ?? "" }));
@@ -74,11 +74,8 @@ for (const level of LEVELS) {
           `src/${f}: Atomico 1 shape (X.props = / X.styles =); pass them to c(view, { props, styles })`,
         );
       for (const m of text.matchAll(/useEvent(?:<[^>]*>)?\(\s*['"]([A-Za-z-]+)['"]/g)) {
-        const deprecatedAlias = /@deprecated/.test(text.slice(Math.max(0, m.index - 200), m.index));
-        if (!m[1].startsWith("ds-") && !deprecatedAlias)
-          fail(
-            `src/${f}: event "${m[1]}" must be named ds-<verb> (1.x names only as @deprecated aliases)`,
-          );
+        if (!m[1].startsWith("ds-"))
+          fail(`src/${f}: event "${m[1]}" must be named ds-<verb> (3.0 removed the 1.x names)`);
       }
     }
     // Colours come from the semantic roles (--ds-color-*): no primitive palette step,
@@ -94,6 +91,14 @@ for (const level of LEVELS) {
             `src/${f}: literal colour ${m[0]} outside a role fallback; use var(--ds-color-<role>, ${m[0]}…)`,
           );
       }
+    }
+    // Component tokens (3.0): every custom property a component declares is --ds-<name>--*
+    for (const { f, text } of code) {
+      const old = text.match(/--ds-(chips|input|select)-(?!-)[a-z][\w-]*/);
+      if (old) fail(`src/${f}: ${old[0]} uses the 2.x token prefix; name it --ds-<name>--*`);
+      for (const m of text.matchAll(/(?:^|[\s{;])(--[a-zA-Z][\w-]*)\s*:/gm))
+        if (!/^--ds-[a-z][a-z0-9-]*?--[a-z0-9]/.test(m[1]))
+          fail(`src/${f}: declares ${m[1]}; component custom properties are --ds-<name>--*`);
     }
     if (pkg.peerDependencies?.["@atomico/react"] || pkg.peerDependencies?.["@atomico/vue"])
       fail(`no framework wrappers: remove the @atomico/react / @atomico/vue peers`);

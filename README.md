@@ -38,7 +38,9 @@ pnpm run build-all
 ## 🧩 Using the components
 
 Each package registers its element on import. The elements work as they are in any framework.
-2.0 publishes no framework wrappers. **Upgrading from 1.x:** see [docs/migration-2.0.md](docs/migration-2.0.md).
+The packages publish no framework wrappers. **Upgrading:** from 2.x see
+[docs/migration-3.0.md](docs/migration-3.0.md) (with a codemod); from 1.x start with
+[docs/migration-2.0.md](docs/migration-2.0.md).
 
 ```js
 import "@karinmelissa/ds-checkbox";
@@ -48,8 +50,8 @@ checkbox.addEventListener("ds-change", (e) => console.log(e.detail.checked));
 ```
 
 Events are named `ds-<verb>` (`ds-change`, `ds-input`, `ds-click`, `ds-search`, `ds-close`), bubble
-and cross the shadow boundary. The 1.x names (`ChangeCheckbox`, `OnInput`…) are still dispatched
-right after, deprecated, until 3.0.
+and cross the shadow boundary. Each package exports the element (`.`), its React types (`./jsx`)
+and its manifest (`./custom-elements.json`).
 
 **React 19** renders custom elements natively. Import the JSX types once to get typed props and events:
 

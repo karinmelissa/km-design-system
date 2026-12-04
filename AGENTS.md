@@ -72,7 +72,9 @@ before running story tests or docs after changing a component.
 - **Styles are CSS-in-TS** (`css` from atomico) in `src/css/<name>.style.ts`.
   **No SCSS, no CSS Modules, no BEM files**: global "frontend conventions" that ask
   for them do not apply to this repository.
-- **Tokens:** component tokens are `--ds-<name>--<property>` and point at the v2
+- **Tokens:** component tokens are `--ds-<name>--<property>` (the only custom properties a
+  component may declare; private helpers are `--_<name>`, never inherited by consumers on
+  purpose) and point at the v2
   semantic roles (`--ds-color-surface`, `--ds-color-text-primary`, `--ds-color-action`,
   `--ds-color-border-control`, `--ds-color-error`, `--ds-color-focus-ring`…; the full
   list is in `packages/ds-tokens/roles.js`, the only place roles are defined) with the
@@ -85,12 +87,16 @@ before running story tests or docs after changing a component.
 - **Naming:** package `@karinmelissa/ds-<kebab>`, tag `<ds-<kebab>>`, files
   `<Name>.tsx`, `<Name>.type.ts`, `<Name>.spec.tsx`, `css/<name>.style.ts`.
 - **Events:** `useEvent('ds-<verb>', { bubbles: true, composed: true })` (`ds-change`,
-  `ds-input`, `ds-click`, `ds-close`, `ds-search`…), with a typed `detail`. The 1.x names
-  (`ChangeCheckbox`, `ClickChip`, `OnInput`…) are dispatched right after, as `@deprecated`
-  aliases, until 3.0; never add a new non-`ds-` name (the contract check fails).
+  `ds-input`, `ds-click`, `ds-close`, `ds-search`…), with a typed `detail`. 3.0 removed the
+  1.x names; any non-`ds-` name fails the contract check.
 - **Built-in texts are props:** every text a component renders or announces on its own
   (accessible names, validation messages) is a string prop (`closeLabel`, `requiredMessage`…)
-  so apps can translate it. In 2.x the defaults are Spanish; never hard-code a new one.
+  so apps can translate it. Their defaults are Spanish; never hard-code a new one. Props whose
+  value is shown on screen (`label`, `placeholder`, `title`…) default to `""`.
+- **Prop names:** one name per idea across components: `helperText`, `state` (`"error"`…),
+  `open`, `label`, `ariaLabel`. Check the existing components before naming a new prop.
+- **Public API:** a package exports `.`, `./jsx` and `./custom-elements.json` only
+  (`prune-exports.cjs`); internal files are free to move.
 - **Accessibility is a gate:** roles, `aria-*` and keyboard support in the component;
   axe runs on every story in CI, `color-contrast` included, in the 4 themes × 2 modes.
 - **Changesets:** every change to a published package needs one (`.changeset/*.md`).
@@ -116,8 +122,6 @@ before running story tests or docs after changing a component.
 
 ## Known debt (do not "fix" silently; raise it)
 
-- Component token names are not uniform (`--ds-chips-*`, `--ds-select-*`, `--ds-input-*`
-  next to `--ds-<name>--*`); renaming them is a breaking change for a later major.
 - Atomico 2.2.0 defects worked around locally: `h()` drops positional children (helpers in
   `packages/config`, decorator in `.storybook/atomico-decorator.js`) and core `useSlot`
   throws when its slot is not rendered (ds-alert reads the slot on demand instead).

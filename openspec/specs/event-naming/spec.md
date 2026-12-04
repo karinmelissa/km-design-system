@@ -19,18 +19,3 @@ Components SHALL dispatch their public events as `ds-<verb>` in kebab case, with
 
 - **WHEN** a disabled control is clicked
 - **THEN** no event is dispatched
-
-### Requirement: Deprecated 1.x names during 2.x
-
-For every renamed event the component SHALL also dispatch the 1.x name (`ChangeCheckbox`, `ClickChip`, `OnInput`, `OnChange`, `ChangeSelect`, `SearchSelect`, `OptionClick`, `CloseAlert`, `CloseModal`) right after the new one, with the same `detail`. The README API and `custom-elements.json` SHALL mark them deprecated, to be removed in 3.0.
-
-#### Scenario: Old listener keeps working
-
-- **GIVEN** a listener on `ChangeSelect` written for 1.x
-- **WHEN** the user picks an option
-- **THEN** the listener runs once with `{ value, label }`, after the `ds-change` listener
-
-#### Scenario: Documented
-
-- **WHEN** a reader opens the Events table of a package README
-- **THEN** the 1.x names are listed with "Deprecated: use `ds-…`; removed in 3.0"
