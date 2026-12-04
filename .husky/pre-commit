@@ -1,1 +1,2 @@
-npx lint-staged
+# --max-arg-length: split long file lists (cmd.exe on Windows caps a command line at 8191 characters)
+npx lint-staged --max-arg-length 4000
