@@ -58,18 +58,16 @@ describe("Alert test", () => {
     await expect(alert).to.have.property("title").to.be.equal(title);
   });
 
-  test("test alert header css class", async () => {
+  test("el header aplica los estilos del shadow root (flex, space-between, ancho completo)", async () => {
     const alert = await fixture(html`<${Alert} />`);
     await alert.mounted;
-    const parentComponent = alert.shadowRoot.querySelector(".alert-wrapper");
-    const component = alert.shadowRoot.querySelector(".header");
-    expect(component).to.exist;
-    const styles = getComputedStyle(component);
-    console.log(styles.justifyContent)
-    const widt_property = styles.getPropertyValue("width") == parentComponent.clientWidth + 'px' ? '100%' : styles.getPropertyValue("width");
-    const content_property = styles.getPropertyValue('justify-content');
-    expect(content_property).to.be.equal('');
-    expect(widt_property).to.be.equal('');
+    const header = alert.shadowRoot.querySelector(".header");
+    expect(header).to.exist;
+    // jsdom >= 31 applies the component's adopted/shadow styles to getComputedStyle
+    const styles = getComputedStyle(header);
+    expect(styles.getPropertyValue("display")).to.be.equal("flex");
+    expect(styles.getPropertyValue("justify-content")).to.be.equal("space-between");
+    expect(styles.getPropertyValue("width")).to.be.equal("100%");
   });
 
   test("test alert handleClick props show change value true/false", async () => {
