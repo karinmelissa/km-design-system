@@ -48,6 +48,8 @@ const pkg = {
   name: `${scope}/${tag}`,
   publishConfig: reference.publishConfig,
   description,
+  license: reference.license,
+  repository: { ...reference.repository, directory: `packages/${values.level}/${tag}` },
   version: "0.0.0",
   type: "module",
   scripts: reference.scripts,

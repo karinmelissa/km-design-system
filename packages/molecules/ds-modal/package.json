@@ -4,6 +4,12 @@
     "registry": "https://npm.pkg.github.com"
   },
   "description": "Modal dialog built on the native <dialog>: title, subtitle, content and footer slots; emits CloseModal.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/karinmelissa/km-design-system.git",
+    "directory": "packages/molecules/ds-modal"
+  },
   "version": "2.0.0",
   "type": "module",
   "scripts": {

@@ -143,6 +143,10 @@ jobs:
       - name: Build packages
         run: pnpm run build-all
 
+      # With changesets pending: opens or updates the "chore: release packages" PR.
+      # Once that PR is merged: `changeset publish` (pnpm run release) publishes the
+      # unpublished versions with pnpm, in dependency order, and writes CHANGESETS_OUTPUT,
+      # from which the action pushes the git tags and creates the GitHub releases.
       - name: Create Release PR or Publish
         uses: changesets/action@ae32849d5ba541f9ae29e40e22a623bc13562f51 # v2.1.2
         with:
