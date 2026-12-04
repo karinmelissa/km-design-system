@@ -122,7 +122,7 @@ jobs:
         run: pnpm run build-all
 
       - name: Create Release PR or Publish
-        uses: changesets/action@v1
+        uses: changesets/action@v2
         with:
           publish: pnpm run release
           title: "chore: release packages"
