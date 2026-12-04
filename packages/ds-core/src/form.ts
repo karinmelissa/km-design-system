@@ -1,9 +1,10 @@
-import { useHost, useInternals, useState } from "atomico";
+import { useFormDisabled, useHost, useInternals, useState } from "atomico";
 
 /**
  * Form-associated element API: attaches ElementInternals and exposes on the host the
  * members a native field has (`form`, `validity`, `validationMessage`, `willValidate`,
  * `checkValidity()`, `reportValidity()`), so forms and consumers treat it like one.
+ * The component must be created with `c(view, { form: true })`.
  */
 export function useFormField(): ElementInternals {
   const host = useHost();
@@ -21,4 +22,14 @@ export function useFormField(): ElementInternals {
     return true;
   });
   return internals;
+}
+
+/**
+ * Whether an ancestor `<fieldset disabled>` disables the element. Combine it with the
+ * element's own `disabled` prop, which it does not change (as with native fields).
+ */
+export function useFieldsetDisabled(): boolean {
+  const [fieldsetDisabled, setFieldsetDisabled] = useState(false);
+  useFormDisabled((value: boolean) => setFieldsetDisabled(Boolean(value)));
+  return fieldsetDisabled;
 }

@@ -304,9 +304,9 @@ describe("ds-input 2.0", () => {
     await el.updated;
     const field = el.shadowRoot.querySelector("input") as HTMLInputElement;
     expect(field.type).toBe("email");
-    expect(field.inputMode).toBe("email");
+    expect(field.getAttribute("inputmode")).toBe("email");
     expect(field.getAttribute("autocapitalize")).toBe("none");
-    expect(field.autocomplete).toBe("email");
+    expect(field.getAttribute("autocomplete")).toBe("email");
     field.value = "no-es-un-correo";
     field.dispatchEvent(new Event("input", { bubbles: true, composed: true }));
     await el.updated;

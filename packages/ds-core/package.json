@@ -1,0 +1,50 @@
+{
+  "name": "@karinmelissa/ds-core",
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com"
+  },
+  "description": "Hooks shared by the design system components (form-associated fields)",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/karinmelissa/km-design-system.git",
+    "directory": "packages/ds-core"
+  },
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "build:types": "tsc -p tsconfig.build.json",
+    "build:compile": "library \"src/**/*\"",
+    "build": "pnpm run build:types && pnpm run build:compile",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage",
+    "test:browsers": "vitest run",
+    "typecheck": "tsc -p tsconfig.build.json --noEmit --emitDeclarationOnly false"
+  },
+  "peerDependencies": {
+    "atomico": "catalog:"
+  },
+  "devDependencies": {
+    "@atomico/exports": "catalog:",
+    "@atomico/tsconfig": "catalog:",
+    "@atomico/vite": "catalog:",
+    "@karinmelissa/config": "workspace:*",
+    "@vitest/coverage-v8": "catalog:",
+    "atomico": "catalog:",
+    "typescript": "catalog:",
+    "vite": "catalog:",
+    "vitest": "catalog:"
+  },
+  "exports": {
+    ".": {
+      "types": "./types/index.d.ts",
+      "default": "./lib/index.js"
+    }
+  },
+  "types": "types/index.d.ts",
+  "files": [
+    "lib",
+    "types"
+  ]
+}
