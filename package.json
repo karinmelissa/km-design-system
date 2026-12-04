@@ -36,7 +36,7 @@
     "@atomico/storybook": "^2.5.0",
     "@atomico/tsconfig": "catalog:",
     "@atomico/vite": "catalog:",
-    "@changesets/cli": "^2.31.0",
+    "@changesets/cli": "^3.1.0",
     "@eslint/js": "^9.39.5",
     "@karinmelissa/ds-alert": "workspace:*",
     "@karinmelissa/ds-button": "workspace:*",
