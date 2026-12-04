@@ -52,7 +52,9 @@ function componentSource(srcDir, exportName) {
     const text = fs.readFileSync(f, "utf8");
     const imports = [...text.matchAll(/from\s+['"](\.{1,2}\/[^'"]+)['"]/g)].map((m) => {
       const base = path.resolve(path.dirname(f), m[1]);
-      return [base, `${base}.ts`, `${base}.tsx`].find((c) => fs.existsSync(c) && fs.statSync(c).isFile());
+      return [base, `${base}.ts`, `${base}.tsx`].find(
+        (c) => fs.existsSync(c) && fs.statSync(c).isFile(),
+      );
     });
     // imports of other components (e.g. SelectOption from Select) are not part of this element
     return [text, ...imports.filter((i) => i && !declaresComponent(i)).map(read)].join("\n");
@@ -93,16 +95,20 @@ function describeEvents(own) {
   return [...found].map(([name, detail]) => ({
     name,
     type: { text: detail ? `CustomEvent<${detail}>` : "CustomEvent" },
-    ...(DEPRECATED_EVENTS[name] && { deprecated: `Use \`${DEPRECATED_EVENTS[name]}\`; removed in 3.0.` }),
+    ...(DEPRECATED_EVENTS[name] && {
+      deprecated: `Use \`${DEPRECATED_EVENTS[name]}\`; removed in 3.0.`,
+    }),
   }));
 }
 const kebab = (s) => s.replace(/([a-z0-9])([A-Z])/g, "$1-$2").toLowerCase();
 const typeName = (t) => (typeof t === "function" ? t.name : "unknown").toLowerCase();
 
 function describeProp(name, def, src) {
-  const config = typeof def === "function" ? { type: def } : def ?? {};
+  const config = typeof def === "function" ? { type: def } : (def ?? {});
   // literal union written as the return type of the default factory: value: (): "a" | "b" => "a"
-  const literal = src.match(new RegExp(`\\b${name}\\s*:\\s*\\{[^}]*?value:\\s*\\(\\)\\s*:\\s*([^=]+?)\\s*=>`, "s"));
+  const literal = src.match(
+    new RegExp(`\\b${name}\\s*:\\s*\\{[^}]*?value:\\s*\\(\\)\\s*:\\s*([^=]+?)\\s*=>`, "s"),
+  );
   const text = literal ? literal[1].trim() : typeName(config.type);
   let value = config.value;
   if (typeof value === "function" && config.type !== Function) {
@@ -123,7 +129,9 @@ for (const group of ["atoms", "molecules"]) {
     if (!fs.existsSync(entry)) throw new Error(`${pkgName}: build first (missing lib/index.js)`);
     const src = readSources(path.join(dir, "src"));
     const tags = Object.fromEntries(
-      [...src.matchAll(/customElements\.define\(\s*['"]([a-z0-9-]+)['"]\s*,\s*(\w+)\s*\)/g)].map((m) => [m[2], m[1]])
+      [...src.matchAll(/customElements\.define\(\s*['"]([a-z0-9-]+)['"]\s*,\s*(\w+)\s*\)/g)].map(
+        (m) => [m[2], m[1]],
+      ),
     );
     const mod = await import(pathToFileURL(entry).href);
     const declarations = [];
@@ -138,7 +146,8 @@ for (const group of ["atoms", "molecules"]) {
       for (const [name, def] of Object.entries(Component.props)) {
         const p = describeProp(name, def, src);
         const isFunction = p.type === Function;
-        const defaultValue = p.value === undefined || isFunction ? undefined : JSON.stringify(p.value);
+        const defaultValue =
+          p.value === undefined || isFunction ? undefined : JSON.stringify(p.value);
         members.push({
           kind: "field",
           name,
@@ -167,12 +176,16 @@ for (const group of ["atoms", "molecules"]) {
         // events and slots are read from the package sources
         events: describeEvents(own),
         slots: uniq(
-          [...own.matchAll(/<slot\b([^>]*)>/g)].map((m) => m[1].match(/\bname=["']([^"']+)["']/)?.[1] ?? "")
+          [...own.matchAll(/<slot\b([^>]*)>/g)].map(
+            (m) => m[1].match(/\bname=["']([^"']+)["']/)?.[1] ?? "",
+          ),
         ).map((name) => ({ name, description: name ? `Slot "${name}"` : "Default slot" })),
         cssProperties: uniq(
           [...own.matchAll(/(--ds-[a-z0-9-]+)\s*:/g)]
             .map((m) => m[1])
-            .filter((n) => !/^--ds-(globals|primary|color|brand|text|leading|tracking|gradient)-/.test(n))
+            .filter(
+              (n) => !/^--ds-(globals|primary|color|brand|text|leading|tracking|gradient)-/.test(n),
+            ),
         )
           .sort()
           .map((name) => ({ name })),
@@ -191,13 +204,22 @@ for (const group of ["atoms", "molecules"]) {
           declarations,
           exports: declarations.flatMap((d) => [
             { kind: "js", name: d.name, declaration: { name: d.name, module: "lib/index.js" } },
-            { kind: "custom-element-definition", name: d.tagName, declaration: { name: d.name, module: "lib/index.js" } },
+            {
+              kind: "custom-element-definition",
+              name: d.tagName,
+              declaration: { name: d.name, module: "lib/index.js" },
+            },
           ]),
         },
       ],
     };
-    fs.writeFileSync(path.join(dir, "custom-elements.json"), JSON.stringify(manifest, null, 2) + "\n");
-    manifests.push(`${pkgName}: ${declarations.map((d) => `<${d.tagName}> ${d.members.length} props, ${d.events.length} events, ${d.slots.length} slots, ${d.cssProperties.length} css props`).join(" | ")}`);
+    fs.writeFileSync(
+      path.join(dir, "custom-elements.json"),
+      JSON.stringify(manifest, null, 2) + "\n",
+    );
+    manifests.push(
+      `${pkgName}: ${declarations.map((d) => `<${d.tagName}> ${d.members.length} props, ${d.events.length} events, ${d.slots.length} slots, ${d.cssProperties.length} css props`).join(" | ")}`,
+    );
   }
 }
 console.log("custom-elements.json\n  " + manifests.join("\n  "));

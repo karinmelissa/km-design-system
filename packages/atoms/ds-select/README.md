@@ -12,7 +12,7 @@ _Generated from `custom-elements.json` by `pnpm run docs`. Do not edit this sect
 | Property | Attribute | Type | Default | Reflects |
 |---|---|---|---|---|
 | `required` | `required` | `boolean` | `false` | yes |
-| `variant` | `variant` | `'string' \| 'number'` | `"string"` | yes |
+| `variant` | `variant` | `"string" \| "number"` | `"string"` | yes |
 | `ariaLabel` | `aria-label` | `string` | `"select"` | yes |
 | `name` | `name` | `string` | `""` | yes |
 | `label` | `label` | `string` | `""` | yes |

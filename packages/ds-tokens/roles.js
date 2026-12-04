@@ -37,32 +37,60 @@ function roles(mode, P) {
   }
   return light
     ? {
-        "Surfaces": { surface: n(0), "surface-sunken": n(10), "surface-raised": n(0), "surface-inverse": n(100) },
+        Surfaces: {
+          surface: n(0),
+          "surface-sunken": n(10),
+          "surface-raised": n(0),
+          "surface-inverse": n(100),
+        },
         "Text (secondary: neutrals-80, 6.8:1; 70 was 4.26:1)": {
-          "text-primary": n(100), "text-secondary": n(80), "text-disabled": n(50), "text-inverse": n(0),
+          "text-primary": n(100),
+          "text-secondary": n(80),
+          "text-disabled": n(50),
+          "text-inverse": n(0),
         },
         "Borders (border-control: field and checkbox boundaries, >= 3:1)": {
-          border: n(20), "border-strong": n(40), "border-control": n(70),
+          border: n(20),
+          "border-strong": n(40),
+          "border-control": n(70),
         },
         "Action (700: >= 6.3:1 in the four themes; focus ring 600: >= 3:1)": {
-          action: p(700), "action-hover": p(800), "action-active": p(900),
+          action: p(700),
+          "action-hover": p(800),
+          "action-active": p(900),
           "action-subtle": `color-mix(in srgb, ${p(500)} 12%, ${n(0)})`,
-          "on-action": n(0), accent: p(500), "focus-ring": p(600),
+          "on-action": n(0),
+          accent: p(500),
+          "focus-ring": p(600),
         },
         ...feedback,
-        "Overlay": { scrim: "rgb(41 40 38 / 0.5)" },
+        Overlay: { scrim: "rgb(41 40 38 / 0.5)" },
       }
     : {
-        "Surfaces": { surface: DARK_SURFACE, "surface-sunken": "#110F0D", "surface-raised": "#262320", "surface-inverse": n(10) },
-        "Text": { "text-primary": "#F1EEE9", "text-secondary": "#BBB7B0", "text-disabled": "#78746E", "text-inverse": n(100) },
-        "Borders": { border: "#36322E", "border-strong": "#534F4A", "border-control": n(70) },
-        "Action": {
-          action: p(300), "action-hover": p(200), "action-active": p(100),
+        Surfaces: {
+          surface: DARK_SURFACE,
+          "surface-sunken": "#110F0D",
+          "surface-raised": "#262320",
+          "surface-inverse": n(10),
+        },
+        Text: {
+          "text-primary": "#F1EEE9",
+          "text-secondary": "#BBB7B0",
+          "text-disabled": "#78746E",
+          "text-inverse": n(100),
+        },
+        Borders: { border: "#36322E", "border-strong": "#534F4A", "border-control": n(70) },
+        Action: {
+          action: p(300),
+          "action-hover": p(200),
+          "action-active": p(100),
           "action-subtle": `color-mix(in srgb, ${p(400)} 22%, ${DARK_SURFACE})`,
-          "on-action": "#110F0D", accent: p(300), "focus-ring": p(300),
+          "on-action": "#110F0D",
+          accent: p(300),
+          "focus-ring": p(300),
         },
         ...feedback,
-        "Overlay": { scrim: "rgb(0 0 0 / 0.6)" },
+        Overlay: { scrim: "rgb(0 0 0 / 0.6)" },
       };
 }
 
@@ -71,7 +99,8 @@ function block(selector, groups, scheme, indent = "") {
   for (const [title, vars] of Object.entries(groups)) {
     lines.push(`${indent}  /* ${title} */`);
     const width = Math.max(...Object.keys(vars).map((k) => k.length)) + 12;
-    for (const [k, v] of Object.entries(vars)) lines.push(`${indent}  ${`--ds-color-${k}:`.padEnd(width)} ${v};`);
+    for (const [k, v] of Object.entries(vars))
+      lines.push(`${indent}  ${`--ds-color-${k}:`.padEnd(width)} ${v};`);
     lines.push("");
   }
   lines.push(`${indent}  color-scheme: ${scheme};`, `${indent}}`);

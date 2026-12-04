@@ -8,15 +8,15 @@ repository. People: the same rules apply; start with [README.md](README.md).
 A design system of **Web Components built with [Atomico](https://atomico.gitbook.io/doc/)**
 (functional components + JSX + Shadow DOM, **not React**). pnpm monorepo:
 
-| Path | Content |
-|---|---|
-| `packages/ds-tokens` | Design tokens (Style Dictionary): primitives, v2 semantic roles (`--ds-color-*`), 4 brand themes (`data-brand`), dark mode (`data-mode`) |
-| `packages/atoms/ds-*` | Atoms: no dependency on other DS components, except `ds-icon` (the icon set) |
-| `packages/molecules/ds-*` | Molecules: compose atoms (`workspace:*` dependency + import in `src/index.tsx`) |
-| `packages/config` | Shared tsconfig/vite/vitest configs (private) |
-| `stories/` | Storybook 11 stories (CSF3) and token docs (MDX) for every package |
-| `scripts/` | Generator, Custom Elements Manifest, docs, component contract |
-| `openspec/` | Specs (`specs/`) and change proposals (`changes/`) |
+| Path                      | Content                                                                                                                                  |
+| ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| `packages/ds-tokens`      | Design tokens (Style Dictionary): primitives, v2 semantic roles (`--ds-color-*`), 4 brand themes (`data-brand`), dark mode (`data-mode`) |
+| `packages/atoms/ds-*`     | Atoms: no dependency on other DS components, except `ds-icon` (the icon set)                                                             |
+| `packages/molecules/ds-*` | Molecules: compose atoms (`workspace:*` dependency + import in `src/index.tsx`)                                                          |
+| `packages/config`         | Shared tsconfig/vite/vitest configs (private)                                                                                            |
+| `stories/`                | Storybook 11 stories (CSF3) and token docs (MDX) for every package                                                                       |
+| `scripts/`                | Generator, Custom Elements Manifest, docs, component contract                                                                            |
+| `openspec/`               | Specs (`specs/`) and change proposals (`changes/`)                                                                                       |
 
 ## Where to find things (read these, do not guess)
 

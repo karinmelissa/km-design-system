@@ -1,8 +1,9 @@
-# Design System UI Kit 
+# Design System UI Kit
 
 A **UI Kit pattern library** based on **Web Components**.
 
-## 🔧 Tech Stack 
+## 🔧 Tech Stack
+
 - Atomico 2 with Shadow DOM.
 - Vite 7 for development and building (`@atomico/vite`).
 - Vitest browser mode in Chrome (`fixture` from `@karinmelissa/config/test-dom`) for unit tests; Storybook story tests in Chrome with axe.
@@ -10,7 +11,6 @@ A **UI Kit pattern library** based on **Web Components**.
 - Storybook as the documentation tool.
 - Style dictionary for token management.
 - pnpm workspaces (with catalogs) for managing a multi-package monorepo.
-
 
 ⚠️ **Important:** this monorepo uses **pnpm 12** (pinned in `packageManager`). Install it with
 `corepack enable` or `npm install -g pnpm@12`. Shared dependency versions live in the
@@ -22,15 +22,14 @@ A **UI Kit pattern library** based on **Web Components**.
 > (`npm install -g pnpm@12`, or `corepack enable` and reopen the terminal), or run any
 > command through `npx pnpm@12 <command>` until then.
 
-
 ## 🚀 Installation
 
 From the **project root**, run:
 
-````
+```
 pnpm install
 pnpm run build-all
-````
+```
 
 > `lib/`, `types/` (in each package) and `public/themes/css/` are **build output**: they are
 > not versioned and must never be edited by hand. Change the files in `src/` (or `packages/ds-tokens/tokens`)
@@ -42,10 +41,10 @@ Each package registers its element on import. The elements work as they are in a
 2.0 publishes no framework wrappers. **Upgrading from 1.x:** see [docs/migration-2.0.md](docs/migration-2.0.md).
 
 ```js
-import '@karinmelissa/ds-checkbox';
+import "@karinmelissa/ds-checkbox";
 
-const checkbox = document.querySelector('ds-checkbox');
-checkbox.addEventListener('ds-change', (e) => console.log(e.detail.checked));
+const checkbox = document.querySelector("ds-checkbox");
+checkbox.addEventListener("ds-change", (e) => console.log(e.detail.checked));
 ```
 
 Events are named `ds-<verb>` (`ds-change`, `ds-input`, `ds-click`, `ds-search`, `ds-close`), bubble
@@ -55,8 +54,8 @@ right after, deprecated, until 3.0.
 **React 19** renders custom elements natively. Import the JSX types once to get typed props and events:
 
 ```tsx
-import '@karinmelissa/ds-checkbox';
-import type {} from '@karinmelissa/ds-checkbox/jsx';
+import "@karinmelissa/ds-checkbox";
+import type {} from "@karinmelissa/ds-checkbox/jsx";
 
 <ds-checkbox label="Accept" onds-change={(e) => setAccepted(e.detail.checked)} />;
 ```
@@ -84,36 +83,38 @@ native fields:
 
 **Start a package** in dev mode:
 
-`````
+```
 pnpm --filter <package-name> start
 # Example:
 pnpm --filter @karinmelissa/ds-button start
-`````
+```
 
 ## 📦Build
 
 #### Exports
+
 Generate production-ready export files to be consumed by other applications.
 
-`````
+```
 # Export a single component
 pnpm --filter <package-name> build:exports
 
 # Export all components
 pnpm run exports-all
-`````
+```
 
 #### Build Package(s)
 
-`````
+```
 # Build a single component
 pnpm --filter <package-name> build
 
 # Build all components
 pnpm run build-all
-`````
+```
 
 ## 🖼️ Storybook
+
 Storybook provides documentation for each web component, including:
 
 - Installation instructions
@@ -124,10 +125,10 @@ Storybook provides documentation for each web component, including:
 
 Run Storybook locally (stories import the built packages, so build first):
 
-`````
+```
 pnpm run build-all
 pnpm run storybook
-`````
+```
 
 Storybook 11 with `@storybook/web-components-vite`. In the toolbar:
 
@@ -139,12 +140,11 @@ Storybook 11 with `@storybook/web-components-vite`. In the toolbar:
 `@atomico/storybook` still imports two Storybook 8 packages; `.storybook/main.js` aliases them
 to their Storybook core equivalents.
 
-
 ## ✨ Create a component
 
-`````
+```
 pnpm run new:component -- badge --level atoms --description "Small status label"
-`````
+```
 
 Scaffolds the package, component, prop types, styles, spec, README, story and changeset following
 [component-creation-guide.md](component-creation-guide.md). Shared TypeScript, Vite and Vitest settings
@@ -159,40 +159,40 @@ package README and into [`llms.txt`](llms.txt), the index of the design system f
 
 The repository carries the context and tools an agent needs to build components end to end:
 
-| Piece | What it gives the agent |
-|---|---|
-| [AGENTS.md](AGENTS.md) (+ `CLAUDE.md`) | Stack, conventions, commands, definition of done, known debt |
-| `.claude/skills/uikit-create-component` | The end-to-end flow: spec → generator → implementation → tests → stories → docs → PR |
-| `.claude/skills/*` + `.agents/skills/*` | Storybook 11 skills (`/component-docs`, `/write-stories`, `/test-stories`, `/ui-review`), pinned in `skills-lock.json` |
-| `.mcp.json` | Storybook MCP server (`pnpm run storybook`, then `http://localhost:6006/mcp`): components, props and stories live |
-| `custom-elements.json`, README API, `llms.txt` | The real API of every element, generated, never hand-written |
-| `openspec/` | Specs and change proposals for larger changes (`/opsx:propose`) |
-| `pnpm run check:components` | The component contract CI enforces on any component, written by a person or an agent |
+| Piece                                          | What it gives the agent                                                                                                |
+| ---------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| [AGENTS.md](AGENTS.md) (+ `CLAUDE.md`)         | Stack, conventions, commands, definition of done, known debt                                                           |
+| `.claude/skills/uikit-create-component`        | The end-to-end flow: spec → generator → implementation → tests → stories → docs → PR                                   |
+| `.claude/skills/*` + `.agents/skills/*`        | Storybook 11 skills (`/component-docs`, `/write-stories`, `/test-stories`, `/ui-review`), pinned in `skills-lock.json` |
+| `.mcp.json`                                    | Storybook MCP server (`pnpm run storybook`, then `http://localhost:6006/mcp`): components, props and stories live      |
+| `custom-elements.json`, README API, `llms.txt` | The real API of every element, generated, never hand-written                                                           |
+| `openspec/`                                    | Specs and change proposals for larger changes (`/opsx:propose`)                                                        |
+| `pnpm run check:components`                    | The component contract CI enforces on any component, written by a person or an agent                                   |
 
-Example prompt: *"Create a ds-badge atom with variants success, warning and error, and a dismiss
-button that emits ds-dismiss."*
+Example prompt: _"Create a ds-badge atom with variants success, warning and error, and a dismiss
+button that emits ds-dismiss."_
 
 ## 📦 Add Dependencies to a Package
+
 Install dependencies from the root, targeting the package. If the dependency is shared by several
 packages, add its version to the `catalog` in `pnpm-workspace.yaml` and use `"catalog:"` in each package.
 
-`````
+```
 pnpm --filter <package-name> add <dependency-name>
 
 # Example: install "dep" in ds-button
 pnpm --filter @karinmelissa/ds-button add dep
-`````
+```
 
 More info: [pnpm workspaces](https://pnpm.io/workspaces) and [catalogs](https://pnpm.io/catalogs).
 
-
 ## 🔍 Quality checks
 
-`````
+```
 pnpm run lint        # ESLint (JS/TS + accessibility rules for JSX)
 pnpm run lint:fix    # apply safe autofixes
 pnpm run typecheck   # tsc on every package (no emit)
-`````
+```
 
 A Husky **pre-commit** hook runs ESLint on the staged files (`lint-staged`). It is installed
 automatically by `pnpm install` (the `prepare` script).
@@ -213,6 +213,7 @@ publishes every unpublished version to GitHub Packages with pnpm (in dependency 
 package. Packages are MIT licensed ([LICENSE](LICENSE)).
 
 ## ✅ Testing
+
 Tests run with [Vitest](https://vitest.dev/) browser mode in Chrome (system Chrome through Playwright,
 shared config in `packages/config`), using `fixture` from `@karinmelissa/config/test-dom`. Each package keeps its specs next
 to the component (`src/components/*.spec.tsx`) and must reach **70% coverage** (lines, statements,
@@ -223,34 +224,35 @@ browser download) and checked with axe through `@storybook/addon-a11y`, once per
 colour mode (8 Vitest projects, `storybook:theme1-light` … `storybook:theme4-dark`). Any
 accessibility violation fails the run, colour contrast included. Build the packages first:
 
-`````
+```
 pnpm run build-all
 pnpm run test:stories
-`````
+```
 
 Run all tests with coverage:
 
-`````
-pnpm run test-all 
-`````
+```
+pnpm run test-all
+```
 
 Run tests with coverage for a specific package:
 
-`````
+```
 pnpm --filter <package-name> test:coverage
-`````
+```
 
 Run tests in watch mode for a specific package:
-`````
-pnpm --filter <package-name> test:watch
-`````
 
+```
+pnpm --filter <package-name> test:watch
+```
 
 ✨ With this workflow, the Design System remains scalable, maintainable, and consistent across projects.
 
 ## 👤 Author / Ownership
 
 This Design System UI Kit (demo)is created and maintained by:
+
 - Karin Escobar
 - Email : km.escobartoledo@gmail.com
 - GitHub : [@karinmelissa](https://github.com/karinmelissa)

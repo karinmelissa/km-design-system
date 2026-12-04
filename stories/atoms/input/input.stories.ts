@@ -1,131 +1,151 @@
-import { define } from '@atomico/storybook';
-import { Input } from '@karinmelissa/ds-input';
-import { html } from '@karinmelissa/config/html';
-import { expect, fn, waitFor } from 'storybook/test';
-import { part, shadowOf } from '../../shadow';
+import { define } from "@atomico/storybook";
+import { Input } from "@karinmelissa/ds-input";
+import { html } from "@karinmelissa/config/html";
+import { expect, fn, waitFor } from "storybook/test";
+import { part, shadowOf } from "../../shadow";
 
 const { args, argTypes } = define(Input, {
-	argTypes: {
-		type: { control: 'select', options: ['text', 'password', 'number', 'email', 'url'] },
-		state: { control: 'select', options: ['default', 'success', 'error'] },
-		label: { control: 'text' },
-		placeholder: { control: 'text' },
-		helperMessage: { control: 'text' },
-		value: { control: 'text' },
-		disabled: { control: 'boolean' },
-	},
+  argTypes: {
+    type: { control: "select", options: ["text", "password", "number", "email", "url"] },
+    state: { control: "select", options: ["default", "success", "error"] },
+    label: { control: "text" },
+    placeholder: { control: "text" },
+    helperMessage: { control: "text" },
+    value: { control: "text" },
+    disabled: { control: "boolean" },
+  },
 });
 
 type InputArgs = typeof Input.props & {
-	onDsInput: (e: CustomEvent<string>) => void;
-	onDsChange: (e: CustomEvent<string>) => void;
+  onDsInput: (e: CustomEvent<string>) => void;
+  onDsChange: (e: CustomEvent<string>) => void;
 };
 
 export default {
-	title: 'Atoms/Input',
-	component: 'ds-input',
-	args: {
-		...args,
-		type: 'text',
-		label: 'Username',
-		placeholder: 'Enter your username',
-		helperMessage: 'Between 3 and 20 characters',
-		onDsInput: fn(),
-		onDsChange: fn(),
-	},
-	argTypes,
-	render: (props: InputArgs) =>
-		html`<ds-input
-			type=${props.type}
-			state=${props.state}
-			label=${props.label}
-			placeholder=${props.placeholder}
-			helperMessage=${props.helperMessage}
-			value=${props.value}
-			disabled=${props.disabled}
-			name=${props.name}
-			onds-input=${props.onDsInput}
-			onds-change=${props.onDsChange}
-		></ds-input>`,
-	parameters: {
-		docs: { canvas: { sourceState: 'shown' } },
-		layout: 'centered',
-	},
-	tags: ['autodocs'],
+  title: "Atoms/Input",
+  component: "ds-input",
+  args: {
+    ...args,
+    type: "text",
+    label: "Username",
+    placeholder: "Enter your username",
+    helperMessage: "Between 3 and 20 characters",
+    onDsInput: fn(),
+    onDsChange: fn(),
+  },
+  argTypes,
+  render: (props: InputArgs) =>
+    html`<ds-input
+      type=${props.type}
+      state=${props.state}
+      label=${props.label}
+      placeholder=${props.placeholder}
+      helperMessage=${props.helperMessage}
+      value=${props.value}
+      disabled=${props.disabled}
+      name=${props.name}
+      onds-input=${props.onDsInput}
+      onds-change=${props.onDsChange}
+    ></ds-input>`,
+  parameters: {
+    docs: { canvas: { sourceState: "shown" } },
+    layout: "centered",
+  },
+  tags: ["autodocs"],
 };
 
 export const Playground = {};
 
 export const Filled = {
-	args: { name: 'username' },
-	play: async ({ args, canvasElement, userEvent }) => {
-		const { host, root } = await shadowOf(canvasElement, 'ds-input');
-		await userEvent.type(part(root, 'input'), 'jdoe');
-		await waitFor(() => expect((host as HTMLElement & { value: string }).value).toBe('jdoe'));
-		await expect(args.onDsInput).toHaveBeenCalledTimes(4);
-		await expect(args.onDsInput.mock.lastCall[0].detail).toBe('jdoe');
-	},
+  args: { name: "username" },
+  play: async ({ args, canvasElement, userEvent }) => {
+    const { host, root } = await shadowOf(canvasElement, "ds-input");
+    await userEvent.type(part(root, "input"), "jdoe");
+    await waitFor(() => expect((host as HTMLElement & { value: string }).value).toBe("jdoe"));
+    await expect(args.onDsInput).toHaveBeenCalledTimes(4);
+    await expect(args.onDsInput.mock.lastCall[0].detail).toBe("jdoe");
+  },
 };
 
 export const Password = {
-	args: { type: 'password', label: 'Password', placeholder: 'Enter your password', helperMessage: '' },
-	play: async ({ canvasElement, userEvent }) => {
-		const { root } = await shadowOf(canvasElement, 'ds-input');
-		const input = part<HTMLInputElement>(root, 'input');
-		const toggle = part(root, '.password-toggle');
-		await expect(input).toHaveAttribute('type', 'password');
-		await userEvent.click(toggle);
-		await waitFor(() => expect(input).toHaveAttribute('type', 'text'));
-		await expect(toggle).toHaveAttribute('aria-pressed', 'true');
-	},
+  args: {
+    type: "password",
+    label: "Password",
+    placeholder: "Enter your password",
+    helperMessage: "",
+  },
+  play: async ({ canvasElement, userEvent }) => {
+    const { root } = await shadowOf(canvasElement, "ds-input");
+    const input = part<HTMLInputElement>(root, "input");
+    const toggle = part(root, ".password-toggle");
+    await expect(input).toHaveAttribute("type", "password");
+    await userEvent.click(toggle);
+    await waitFor(() => expect(input).toHaveAttribute("type", "text"));
+    await expect(toggle).toHaveAttribute("aria-pressed", "true");
+  },
 };
 
 export const Success = {
-	args: { state: 'success', label: 'Email', value: 'jdoe@example.com', helperMessage: 'Email verified' },
+  args: {
+    state: "success",
+    label: "Email",
+    value: "jdoe@example.com",
+    helperMessage: "Email verified",
+  },
 };
 
 export const ErrorState = {
-	name: 'Error',
-	args: { state: 'error', label: 'Email', value: 'jdoe@', helperMessage: 'Enter a valid email address' },
-	play: async ({ canvasElement }) => {
-		const { root } = await shadowOf(canvasElement, 'ds-input');
-		await expect(part(root, 'input')).toHaveAttribute('aria-invalid', 'true');
-	},
+  name: "Error",
+  args: {
+    state: "error",
+    label: "Email",
+    value: "jdoe@",
+    helperMessage: "Enter a valid email address",
+  },
+  play: async ({ canvasElement }) => {
+    const { root } = await shadowOf(canvasElement, "ds-input");
+    await expect(part(root, "input")).toHaveAttribute("aria-invalid", "true");
+  },
 };
 
 export const Disabled = {
-	args: { disabled: true, label: 'Username', placeholder: 'Not editable' },
-	play: async ({ canvasElement }) => {
-		const { root } = await shadowOf(canvasElement, 'ds-input');
-		await expect(part(root, 'input')).toBeDisabled();
-	},
+  args: { disabled: true, label: "Username", placeholder: "Not editable" },
+  play: async ({ canvasElement }) => {
+    const { root } = await shadowOf(canvasElement, "ds-input");
+    await expect(part(root, "input")).toBeDisabled();
+  },
 };
 
 export const InForm = {
-	args: { label: 'Email', placeholder: 'name@example.com', helperMessage: 'We never share it', name: 'email' },
-	render: (props: InputArgs) =>
-		html`<form aria-label="Sign up" onsubmit=${(e: Event) => e.preventDefault()}>
-			<ds-input
-				type="text"
-				label=${props.label}
-				placeholder=${props.placeholder}
-				helperMessage=${props.helperMessage}
-				name=${props.name}
-				required
-				onds-input=${props.onDsInput}
-			></ds-input>
-			<button type="reset">Reset</button>
-		</form>`,
-	play: async ({ args, canvasElement, userEvent }) => {
-		// form-associated: required validity, submitted value and form.reset()
-		const form = canvasElement.querySelector('form') as HTMLFormElement;
-		const { host, root } = await shadowOf(canvasElement, 'ds-input');
-		await waitFor(() => expect(form.checkValidity()).toBe(false));
-		await userEvent.type(part(root, 'input'), 'a@b.c');
-		await waitFor(() => expect(new FormData(form).get('email')).toBe('a@b.c'));
-		await expect(form.checkValidity()).toBe(true);
-		await expect(args.onDsInput).toHaveBeenCalledTimes(5);
-		await userEvent.click(form.querySelector('button[type="reset"]') as HTMLButtonElement);
-		await waitFor(() => expect((host as HTMLElement & { value: string }).value).toBe(''));
-	},
+  args: {
+    label: "Email",
+    placeholder: "name@example.com",
+    helperMessage: "We never share it",
+    name: "email",
+  },
+  render: (props: InputArgs) =>
+    html`<form aria-label="Sign up" onsubmit=${(e: Event) => e.preventDefault()}>
+      <ds-input
+        type="text"
+        label=${props.label}
+        placeholder=${props.placeholder}
+        helperMessage=${props.helperMessage}
+        name=${props.name}
+        required
+        onds-input=${props.onDsInput}
+      ></ds-input>
+      <button type="reset">Reset</button>
+    </form>`,
+  play: async ({ args, canvasElement, userEvent }) => {
+    // form-associated: required validity, submitted value and form.reset()
+    const form = canvasElement.querySelector("form") as HTMLFormElement;
+    const { host, root } = await shadowOf(canvasElement, "ds-input");
+    await waitFor(() => expect(form.checkValidity()).toBe(false));
+    await userEvent.type(part(root, "input"), "a@b.c");
+    await waitFor(() => expect(new FormData(form).get("email")).toBe("a@b.c"));
+    await expect(form.checkValidity()).toBe(true);
+    await expect(args.onDsInput).toHaveBeenCalledTimes(5);
+    await userEvent.click(form.querySelector('button[type="reset"]') as HTMLButtonElement);
+    await waitFor(() => expect((host as HTMLElement & { value: string }).value).toBe(""));
+  },
 };

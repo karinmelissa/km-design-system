@@ -2,7 +2,7 @@
   "ds": {
     "primary": {
       "color": {
-        "50":  { "value": "{ds.theme2.primary.50}",  "group": "brands" },
+        "50": { "value": "{ds.theme2.primary.50}", "group": "brands" },
         "100": { "value": "{ds.theme2.primary.100}", "group": "brands" },
         "200": { "value": "{ds.theme2.primary.200}", "group": "brands" },
         "300": { "value": "{ds.theme2.primary.300}", "group": "brands" },

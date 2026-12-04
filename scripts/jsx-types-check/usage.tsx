@@ -19,8 +19,12 @@ export function Form() {
         onds-change={(e) => e.detail.label.length}
         onds-search={(e) => e.detail.query}
       />
-      <ds-chip selected onds-click={(e) => !e.detail.selected}>Design</ds-chip>
-      <ds-button variant="primary" size="md">Send</ds-button>
+      <ds-chip selected onds-click={(e) => !e.detail.selected}>
+        Design
+      </ds-chip>
+      <ds-button variant="primary" size="md">
+        Send
+      </ds-button>
       <ds-alert type="success" title="Saved" closeButton onds-close={() => undefined} />
       <ds-modal title="Delete" open={false} onClose={() => undefined} />
     </form>

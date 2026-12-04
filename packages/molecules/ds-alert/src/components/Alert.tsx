@@ -15,13 +15,12 @@ function AlertView({ type, title, closeButton }: InferProps<typeof AlertT>) {
   /** @deprecated 1.x name, dispatched until 3.0 */
   const dispatchLegacyClose = useEvent("CloseAlert", { bubbles: true, composed: true });
 
-
   const handleCloseAlert = (e: Event) => {
     e.preventDefault();
     dispatchClose();
     dispatchLegacyClose();
     setOpen(false);
-  }
+  };
 
   // Tint the action buttons placed in the "content-button" slot with the alert
   // type. Works for any number of buttons and for buttons without a variant.
@@ -37,30 +36,43 @@ function AlertView({ type, title, closeButton }: InferProps<typeof AlertT>) {
 
   const isUrgent = type === "error" || type === "warning";
 
-
   return (
     <host shadowDom>
       <style>{customProperties(type)}</style>
-      {open ? <div
-        className="alert-wrapper"
-        role={isUrgent ? "alert" : "status"}
-        aria-live={isUrgent ? "assertive" : "polite"}
-      >
-        <div className="header">
-          <div className="title-wrapper">
-            <div className="title-icon" aria-hidden="true"><ds-icon name={type}></ds-icon></div>
-            <p className="title">{title}</p>
+      {open ? (
+        <div
+          className="alert-wrapper"
+          role={isUrgent ? "alert" : "status"}
+          aria-live={isUrgent ? "assertive" : "polite"}
+        >
+          <div className="header">
+            <div className="title-wrapper">
+              <div className="title-icon" aria-hidden="true">
+                <ds-icon name={type}></ds-icon>
+              </div>
+              <p className="title">{title}</p>
+            </div>
+            {closeButton ? (
+              <button
+                type="button"
+                className="close-icon"
+                aria-label="Cerrar alerta"
+                onclick={handleCloseAlert}
+              >
+                <ds-icon name="close"></ds-icon>
+              </button>
+            ) : (
+              ""
+            )}
           </div>
-          {closeButton ? <button type="button" className="close-icon" aria-label="Cerrar alerta" onclick={handleCloseAlert}>
-            <ds-icon name="close"></ds-icon>
-          </button>
-          : ''}
+          <div className="content">
+            <slot name="content"></slot>
+            <slot name="content-button" ref={refSlotButton} onslotchange={tintButtons}></slot>
+          </div>
         </div>
-        <div  className="content">
-         <slot name="content"></slot>
-          <slot name="content-button" ref={refSlotButton} onslotchange={tintButtons}></slot>
-        </div>
-      </div> : ''}
+      ) : (
+        ""
+      )}
     </host>
   );
 }

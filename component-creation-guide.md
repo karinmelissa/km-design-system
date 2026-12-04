@@ -33,13 +33,13 @@ this guide explains each file.
 
 Answer these questions before creating any files:
 
-| Question | Guidance |
-|----------|----------|
-| Which layer does it belong to? | **atom** if it has no dependency on other DS components. **molecule** if it composes one or more atoms. |
-| What will it be named? | Always `ds-{name}` in kebab-case. E.g. `ds-badge`, `ds-tooltip` |
-| What props does it need? | List types, default values, and whether each should reflect as an HTML attribute (`reflect: true`) |
-| Does it consume design tokens? | If it uses system colors or spacing, define tokens in `{name}.style.ts` |
-| Does it import another DS component? | Only allowed in molecules. Add the dependency in `package.json` |
+| Question                             | Guidance                                                                                                |
+| ------------------------------------ | ------------------------------------------------------------------------------------------------------- |
+| Which layer does it belong to?       | **atom** if it has no dependency on other DS components. **molecule** if it composes one or more atoms. |
+| What will it be named?               | Always `ds-{name}` in kebab-case. E.g. `ds-badge`, `ds-tooltip`                                         |
+| What props does it need?             | List types, default values, and whether each should reflect as an HTML attribute (`reflect: true`)      |
+| Does it consume design tokens?       | If it uses system colors or spacing, define tokens in `{name}.style.ts`                                 |
+| Does it import another DS component? | Only allowed in molecules. Add the dependency in `package.json`                                         |
 
 ---
 
@@ -121,6 +121,7 @@ adds `./jsx`). There are **no framework wrappers**: React 19, Vue and Preact ren
 element directly, and `./jsx` gives React its typed props and `on<ds-event>` handlers.
 
 > For a **molecule** that imports another DS component (e.g. `ds-button`), add it to `dependencies`:
+>
 > ```json
 > "@karinmelissa/ds-button": "*"
 > ```
@@ -162,22 +163,23 @@ export const BadgeT = {
   label: {
     type: String,
     reflect: true,
-    value: (): string => '',
+    value: (): string => "",
   },
   variant: {
     type: String,
     reflect: true,
-    value: (): 'default' | 'success' | 'error' | 'warning' => 'default',
+    value: (): "default" | "success" | "error" | "warning" => "default",
   },
   size: {
     type: String,
     reflect: true,
-    value: (): 'sm' | 'md' => 'md',
+    value: (): "sm" | "md" => "md",
   },
 };
 ```
 
 **Prop rules:**
+
 - `reflect: true` → syncs the prop as an HTML attribute. Always use it, except for objects and arrays.
 - `value` is **always a function** (`value: (): boolean => false`). Atomico 2 calls it to get the
   default; a literal (`value: false`, `value: ''`) is ignored and the prop starts `undefined`.
@@ -233,21 +235,30 @@ The main component. Atomico 2 pattern: a view typed with `InferProps`, and `c(vi
 
 ```tsx
 // src/components/Badge.tsx
-import { c, css, useEvent, type InferProps } from 'atomico';
-import { BadgeT } from './Badge.type';
-import { getToken } from '../css/badge.style';
+import { c, css, useEvent, type InferProps } from "atomico";
+import { BadgeT } from "./Badge.type";
+import { getToken } from "../css/badge.style";
 
 export type BadgeDismissDetail = { label: string };
 
 function BadgeView({ variant, size, label }: InferProps<typeof BadgeT>) {
   // events: ds-<verb>, bubbling and composed, with a typed detail (it ends up in ./jsx)
-  const dispatchDismiss = useEvent<BadgeDismissDetail>('ds-dismiss', { bubbles: true, composed: true });
+  const dispatchDismiss = useEvent<BadgeDismissDetail>("ds-dismiss", {
+    bubbles: true,
+    composed: true,
+  });
   return (
     <host shadowDom>
-      <style>{getToken(variant ?? 'default')}</style>
+      <style>{getToken(variant ?? "default")}</style>
       <span class={`badge badge--${size}`}>
         <slot>{label}</slot>
-        <button type="button" aria-label="Dismiss" onclick={() => dispatchDismiss({ label: label ?? '' })}>×</button>
+        <button
+          type="button"
+          aria-label="Dismiss"
+          onclick={() => dispatchDismiss({ label: label ?? "" })}
+        >
+          ×
+        </button>
       </span>
     </host>
   );
@@ -268,8 +279,14 @@ const badgeStyles = [
       line-height: 1;
     }
 
-    .badge--sm { padding: 2px 8px; font-size: 12px; }
-    .badge--md { padding: 4px 12px; font-size: 14px; }
+    .badge--sm {
+      padding: 2px 8px;
+      font-size: 12px;
+    }
+    .badge--md {
+      padding: 4px 12px;
+      font-size: 14px;
+    }
   `,
 ];
 
@@ -277,6 +294,7 @@ export const Badge = c(BadgeView, { props: BadgeT, styles: badgeStyles });
 ```
 
 **Component rules:**
+
 - Always use `<host shadowDom>` as the root — it enables the shadow DOM.
 - Inject `<style>{getToken(variant)}</style>` inside the host so reactive tokens re-evaluate on every render.
 - Static styles go in the `styles` of the config: `c(View, { props, styles: [css`...`] })`.
@@ -295,10 +313,10 @@ The package barrel. Exports the component and registers the custom element.
 
 ```tsx
 // src/index.tsx
-import { Badge } from './components/Badge';
-export { Badge } from './components/Badge';
+import { Badge } from "./components/Badge";
+export { Badge } from "./components/Badge";
 
-customElements.define('ds-badge', Badge);
+customElements.define("ds-badge", Badge);
 ```
 
 > The custom element name **must match** the package name (`ds-{name}`).
@@ -314,40 +332,41 @@ nothing because its `h` drops positional children):
 
 ```tsx
 // src/components/Badge.spec.tsx
-import { html } from '@karinmelissa/config/html';
-import { fixture } from '@karinmelissa/config/test-dom';
-import { Badge } from '../index';
-import { describe, test, expect } from 'vitest';
+import { html } from "@karinmelissa/config/html";
+import { fixture } from "@karinmelissa/config/test-dom";
+import { Badge } from "../index";
+import { describe, test, expect } from "vitest";
 
-describe('Badge', () => {
-  test('renders with default props', async () => {
+describe("Badge", () => {
+  test("renders with default props", async () => {
     const el = await fixture(html`<${Badge}></${Badge}>`);
     await el.mounted;
 
-    expect(el).to.have.property('variant').to.equal('default');
-    expect(el).to.have.property('size').to.equal('md');
+    expect(el).to.have.property("variant").to.equal("default");
+    expect(el).to.have.property("size").to.equal("md");
   });
 
-  test('reflects variant as attribute', async () => {
+  test("reflects variant as attribute", async () => {
     const el = await fixture(html`<${Badge} variant="success" />`);
     await el.updated;
 
-    expect(el).to.have.property('variant').to.equal('success');
+    expect(el).to.have.property("variant").to.equal("success");
   });
 
-  test('updates variant prop reactively', async () => {
+  test("updates variant prop reactively", async () => {
     const el = await fixture(html`<${Badge} variant="default" />`);
     await el.updated;
 
-    el.variant = 'error';
+    el.variant = "error";
     await el.updated;
 
-    expect(el).to.have.property('variant').to.equal('error');
+    expect(el).to.have.property("variant").to.equal("error");
   });
 });
 ```
 
 **Test rules:**
+
 - File name: `{Name}.spec.tsx` (PascalCase, `.spec.tsx` extension).
 - Use `await el.mounted` to verify the initial state after the first render.
 - Use `await el.updated` after changing a prop to wait for the re-render.
@@ -361,6 +380,7 @@ describe('Badge', () => {
 Before opening a PR with a new component, verify:
 
 ### Files
+
 - [ ] `src/components/{Name}.tsx` created
 - [ ] `src/components/{Name}.type.ts` created
 - [ ] `src/components/{Name}.spec.tsx` created with real, uncommented tests
@@ -370,12 +390,14 @@ Before opening a PR with a new component, verify:
 - [ ] `tsconfig.json` and `tsconfig.build.json` present
 
 ### Naming
+
 - [ ] Custom element registered as `ds-{name}` (kebab-case)
 - [ ] Component file in PascalCase: `{Name}.tsx`
 - [ ] Style file at `src/css/{name}.style.ts` (singular, no trailing "s")
 - [ ] Test file as `{Name}.spec.tsx`
 
 ### Code
+
 - [ ] All props have `type`, `reflect`, and a `value` **function**
 - [ ] Tokens named as `--ds-{name}--{property}`
 - [ ] Component exported via `c()`: `export const {Name} = c({Name}View, { props, styles })`
@@ -383,11 +405,13 @@ Before opening a PR with a new component, verify:
 - [ ] Reactive tokens injected as `<style>{getToken(variant)}</style>` inside `<host>`
 
 ### Tests
+
 - [ ] No commented-out test lines
 - [ ] Prop values in tests are valid union members (e.g. `"lg"`, not `"large"`)
 - [ ] Tests cover: default props, attribute reflection, and at least one reactive update
 
 ### Build
+
 - [ ] `pnpm --filter @karinmelissa/ds-{name} build` passes with no errors
 - [ ] `pnpm --filter @karinmelissa/ds-{name} test` passes with no errors
 
@@ -430,31 +454,33 @@ The generator writes a working story file; this section explains how to extend i
 
 ```ts
 // stories/atoms/badge/badge.stories.ts
-import { define } from '@atomico/storybook';
-import { Badge } from '@karinmelissa/ds-badge';
-import { html } from '@karinmelissa/config/html';
-import { expect, fn, waitFor } from 'storybook/test';
-import { part, shadowOf } from '../../shadow';
+import { define } from "@atomico/storybook";
+import { Badge } from "@karinmelissa/ds-badge";
+import { html } from "@karinmelissa/config/html";
+import { expect, fn, waitFor } from "storybook/test";
+import { part, shadowOf } from "../../shadow";
 
 // define() turns the component's props into args/argTypes; override only the controls
 const { args, argTypes } = define(Badge, {
-	argTypes: {
-		variant: { control: 'select', options: ['default', 'success', 'error'] },
-		label: { control: 'text', description: 'Default slot content' }, // not a prop: slot
-	},
+  argTypes: {
+    variant: { control: "select", options: ["default", "success", "error"] },
+    label: { control: "text", description: "Default slot content" }, // not a prop: slot
+  },
 });
 
 type BadgeArgs = typeof Badge.props & { label: string; onDsDismiss: () => void };
 
 export default {
-	title: 'Atoms/Badge',      // explicit, so the sidebar groups stay "Atoms"/"Molecules"
-	component: 'ds-badge',     // the TAG NAME: links the stories to custom-elements.json
-	args: { ...args, label: 'New', onDsDismiss: fn() },
-	argTypes,
-	render: (props: BadgeArgs) =>
-		html`<ds-badge variant=${props.variant} onds-dismiss=${props.onDsDismiss}>${props.label}</ds-badge>`,
-	parameters: { docs: { canvas: { sourceState: 'shown' } }, layout: 'centered' },
-	tags: ['autodocs'],
+  title: "Atoms/Badge", // explicit, so the sidebar groups stay "Atoms"/"Molecules"
+  component: "ds-badge", // the TAG NAME: links the stories to custom-elements.json
+  args: { ...args, label: "New", onDsDismiss: fn() },
+  argTypes,
+  render: (props: BadgeArgs) =>
+    html`<ds-badge variant=${props.variant} onds-dismiss=${props.onDsDismiss}
+      >${props.label}</ds-badge
+    >`,
+  parameters: { docs: { canvas: { sourceState: "shown" } }, layout: "centered" },
+  tags: ["autodocs"],
 };
 ```
 
@@ -473,11 +499,11 @@ export default {
 ### 6.2 One story per state
 
 ```ts
-export const Playground = {};                                   // first, default args
+export const Playground = {}; // first, default args
 
-export const Success = { args: { variant: 'success', label: 'Paid' } };
+export const Success = { args: { variant: "success", label: "Paid" } };
 
-export const ErrorState = { name: 'Error', args: { variant: 'error', label: 'Failed' } };
+export const ErrorState = { name: "Error", args: { variant: "error", label: "Failed" } };
 ```
 
 One story per reachable state: each `variant`/`state` value, sizes, `disabled`,
@@ -492,13 +518,13 @@ boundaries**, so use the helpers of [`stories/shadow.ts`](stories/shadow.ts):
 
 ```ts
 export const Dismissible = {
-	args: { dismissible: true },
-	play: async ({ args, canvasElement, userEvent }) => {
-		const { host, root } = await shadowOf(canvasElement, 'ds-badge'); // waits for render
-		await userEvent.click(part(root, 'button.dismiss'));
-		await waitFor(() => expect(host).not.toBeVisible());
-		await expect(args.onDsDismiss).toHaveBeenCalledTimes(1);
-	},
+  args: { dismissible: true },
+  play: async ({ args, canvasElement, userEvent }) => {
+    const { host, root } = await shadowOf(canvasElement, "ds-badge"); // waits for render
+    await userEvent.click(part(root, "button.dismiss"));
+    await waitFor(() => expect(host).not.toBeVisible());
+    await expect(args.onDsDismiss).toHaveBeenCalledTimes(1);
+  },
 };
 ```
 
@@ -528,6 +554,7 @@ export const Dismissible = {
 If the component is a molecule that needs to use `ds-button` (or any other atom):
 
 1. Add the dependency in `package.json`:
+
    ```json
    "dependencies": {
      "@karinmelissa/ds-button": "workspace:*",
@@ -536,8 +563,9 @@ If the component is a molecule that needs to use `ds-button` (or any other atom)
    ```
 
 2. Import the component in `src/index.tsx` to ensure it is registered before use:
+
    ```tsx
-   import '@karinmelissa/ds-button';
+   import "@karinmelissa/ds-button";
    ```
 
 3. Use it as an HTML tag directly inside the component's JSX:
@@ -560,6 +588,7 @@ When the component accepts content in specific positions (e.g. icon + label):
 ```
 
 Consumers use them like this:
+
 ```html
 <ds-badge>
   <svg slot="start">...</svg>

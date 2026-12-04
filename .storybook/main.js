@@ -6,10 +6,7 @@ import { mergeConfig } from "vite";
 
 /** @type {import('@storybook/web-components-vite').StorybookConfig} */
 const config = {
-  stories: [
-    "../stories/**/*.mdx",
-    "../stories/**/*.stories.@(js|jsx|mjs|ts|tsx)",
-  ],
+  stories: ["../stories/**/*.mdx", "../stories/**/*.stories.@(js|jsx|mjs|ts|tsx)"],
   addons: [
     getAbsolutePath("@storybook/addon-links"),
     getAbsolutePath("@storybook/addon-themes"),
@@ -45,7 +42,12 @@ const config = {
   },
   docs: {},
   staticDirs: ["../public/assets"],
-  storySorts: [{ method: "alphabetical", order: ["Introduction", "Tokens", "Atoms", "Molecules", "Organisms"] }],
+  storySorts: [
+    {
+      method: "alphabetical",
+      order: ["Introduction", "Tokens", "Atoms", "Molecules", "Organisms"],
+    },
+  ],
 };
 
 export default config;
@@ -56,7 +58,9 @@ function componentManifests() {
   return ["atoms", "molecules", "organisms"]
     .flatMap((level) => {
       const dir = path.join(packages, level);
-      return fs.existsSync(dir) ? fs.readdirSync(dir).map((pkg) => path.join(dir, pkg, "custom-elements.json")) : [];
+      return fs.existsSync(dir)
+        ? fs.readdirSync(dir).map((pkg) => path.join(dir, pkg, "custom-elements.json"))
+        : [];
     })
     .filter((file) => fs.existsSync(file))
     .map((file) => path.relative(import.meta.dirname, file).replaceAll("\\", "/"));

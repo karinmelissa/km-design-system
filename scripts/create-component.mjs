@@ -28,7 +28,8 @@ const fail = (msg) => {
 };
 
 const raw = (positionals[0] ?? "").replace(/^ds-/, "");
-if (!/^[a-z][a-z0-9]*(-[a-z0-9]+)*$/.test(raw)) fail(`name must be kebab-case (e.g. "badge", "date-picker"), got "${positionals[0] ?? ""}"`);
+if (!/^[a-z][a-z0-9]*(-[a-z0-9]+)*$/.test(raw))
+  fail(`name must be kebab-case (e.g. "badge", "date-picker"), got "${positionals[0] ?? ""}"`);
 if (!["atoms", "molecules"].includes(values.level)) fail(`--level must be "atoms" or "molecules"`);
 
 const name = raw; // kebab: date-picker
@@ -41,7 +42,9 @@ const description = values.description || `${Name} component`;
 
 if (fs.existsSync(pkgDir)) fail(`${path.relative(root, pkgDir)} already exists`);
 
-const reference = JSON.parse(fs.readFileSync(path.join(root, "packages/atoms/ds-checkbox/package.json"), "utf8"));
+const reference = JSON.parse(
+  fs.readFileSync(path.join(root, "packages/atoms/ds-checkbox/package.json"), "utf8"),
+);
 const scope = reference.name.split("/")[0];
 
 const pkg = {
@@ -64,10 +67,14 @@ const pkg = {
 
 const files = {
   [path.join(pkgDir, "package.json")]: JSON.stringify(pkg, null, 2) + "\n",
-  [path.join(pkgDir, "tsconfig.json")]: `{\n  "extends": "@karinmelissa/config/tsconfig.base.json"\n}\n`,
-  [path.join(pkgDir, "tsconfig.build.json")]: `{\n  "extends": "@karinmelissa/config/tsconfig.build.json"\n}\n`,
-  [path.join(pkgDir, "vite.config.mts")]: `export { default } from "@karinmelissa/config/vite.config.js";\n`,
-  [path.join(pkgDir, "vitest.config.ts")]: `export { default } from "@karinmelissa/config/vitest.config.js";\n`,
+  [path.join(pkgDir, "tsconfig.json")]:
+    `{\n  "extends": "@karinmelissa/config/tsconfig.base.json"\n}\n`,
+  [path.join(pkgDir, "tsconfig.build.json")]:
+    `{\n  "extends": "@karinmelissa/config/tsconfig.build.json"\n}\n`,
+  [path.join(pkgDir, "vite.config.mts")]:
+    `export { default } from "@karinmelissa/config/vite.config.js";\n`,
+  [path.join(pkgDir, "vitest.config.ts")]:
+    `export { default } from "@karinmelissa/config/vitest.config.js";\n`,
   [path.join(pkgDir, ".gitignore")]: "node_modules\nlib\ntypes\ncoverage\ncustom-elements.json\n",
 
   [path.join(pkgDir, "src/index.tsx")]: `import { ${Name} } from './components/${Name}';
@@ -148,7 +155,8 @@ export const ${Name} = c(${Name}View, {
 });
 `,
 
-  [path.join(pkgDir, `src/components/${Name}.spec.tsx`)]: `import { html } from '@karinmelissa/config/html';
+  [path.join(pkgDir, `src/components/${Name}.spec.tsx`)]:
+    `import { html } from '@karinmelissa/config/html';
 import { fixture } from '@karinmelissa/config/test-dom';
 import { describe, test, expect, vi } from 'vitest';
 import { ${Name} } from '../index';
@@ -285,7 +293,9 @@ if (!values["dry-run"]) {
   const rootPkgFile = path.join(root, "package.json");
   const rootPkg = JSON.parse(fs.readFileSync(rootPkgFile, "utf8"));
   rootPkg.devDependencies = Object.fromEntries(
-    Object.entries({ ...rootPkg.devDependencies, [pkg.name]: "workspace:*" }).sort(([a], [b]) => a.localeCompare(b))
+    Object.entries({ ...rootPkg.devDependencies, [pkg.name]: "workspace:*" }).sort(([a], [b]) =>
+      a.localeCompare(b),
+    ),
   );
   fs.writeFileSync(rootPkgFile, JSON.stringify(rootPkg, null, 2) + "\n");
   console.log(`updated package.json (devDependencies: ${pkg.name})`);

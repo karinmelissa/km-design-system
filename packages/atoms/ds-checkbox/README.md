@@ -19,7 +19,7 @@ _Generated from `custom-elements.json` by `pnpm run docs`. Do not edit this sect
 | `required` | `required` | `boolean` | `false` | yes |
 | `label` | `label` | `string` | `""` | yes |
 | `helperText` | `helper-text` | `string` | `""` | yes |
-| `labelPosition` | `label-position` | `'left' \| 'right'` | `"right"` | yes |
+| `labelPosition` | `label-position` | `"left" \| "right"` | `"right"` | yes |
 | `name` | `name` | `string` | `""` | yes |
 | `value` | `value` | `string` | `"on"` | yes |
 

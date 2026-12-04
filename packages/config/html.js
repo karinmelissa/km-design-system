@@ -10,7 +10,7 @@ export const h = (type, props, ...children) =>
     type,
     children.length
       ? { ...props, children: children.length === 1 ? children[0] : children }
-      : props
+      : props,
   );
 
 export const html = htm.bind(h);

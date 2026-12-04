@@ -1,10 +1,8 @@
 import { getToken } from "./css/button.tokens";
 import { getStateToken } from "./css/button.state.tokens";
 
-
-
-export const customProperties = (variant:string, state:string) => {  
-    return [
+export const customProperties = (variant: string, state: string) => {
+  return [
     `:host {
             --background : var(--ds-button--background);
             --background-hover : var(--ds-button--background-hover);
@@ -27,6 +25,6 @@ export const customProperties = (variant:string, state:string) => {
             --border-color-disabled: var(--ds-button--border-color-disabled);
             --border-width-disabled: var(--ds-button--border-width);
         }`,
-    state !='default'? getStateToken(variant,state): getToken(variant),
-    ]
+    state != "default" ? getStateToken(variant, state) : getToken(variant),
+  ];
 };

@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from "vitest";
-import { html } from '@karinmelissa/config/html';
-import { fixture } from '@karinmelissa/config/test-dom';
+import { html } from "@karinmelissa/config/html";
+import { fixture } from "@karinmelissa/config/test-dom";
 import { Button } from "../index";
 import { getToken } from "../css/button.tokens";
 import { getStateToken } from "../css/button.state.tokens";
@@ -93,11 +93,15 @@ describe("ds-button: colores desde los roles semánticos", () => {
       expect(getStateToken("primary", state)).toContain(`var(--ds-color-on-${state}, #FFFFFF)`);
     }
     expect(getStateToken("tertiary", "error")).toContain("--ds-button--text-decoration: underline");
-    expect(getStateToken("otra", "error")).not.toContain("--ds-button--background: var(--ds-color-error");
+    expect(getStateToken("otra", "error")).not.toContain(
+      "--ds-button--background: var(--ds-color-error",
+    );
   });
 
   it("un estado desconocido cae en el color de acción", () => {
-    expect(getStateToken("primary", "otro")).toContain("--ds-button--background: var(--ds-color-action, #17559B)");
+    expect(getStateToken("primary", "otro")).toContain(
+      "--ds-button--background: var(--ds-color-action, #17559B)",
+    );
   });
 
   it("el fondo del botón primario sigue a --ds-color-action", async () => {

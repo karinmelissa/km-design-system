@@ -10,7 +10,7 @@
             "value": "0px 4px 20px 0px rgba(36, 36, 38, 0.10)"
           },
           "15": {
-            "value":"0px 4px 20px 0px rgba(36, 36, 38, 0.15)"
+            "value": "0px 4px 20px 0px rgba(36, 36, 38, 0.15)"
           },
           "20": {
             "value": "0px 4px 20px 0px rgba(36, 36, 38, 0.20)"
@@ -27,7 +27,7 @@
             "value": "rgba(0, 0, 0, 0.8)"
           },
           "3": {
-            "value":"rgba(0, 0, 0, 0.7)"
+            "value": "rgba(0, 0, 0, 0.7)"
           },
           "4": {
             "value": "rgba(0, 0, 0, 0.6)"

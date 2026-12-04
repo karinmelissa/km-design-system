@@ -38,7 +38,17 @@ const ButtonProps = {
 };
 
 /** Button or link (with `href`) in three variants, five states and three sizes. */
-function ButtonView({ variant, size, state, disabled, href, loading, icon, ariaLabel, name }: InferProps<typeof ButtonProps>) {
+function ButtonView({
+  variant,
+  size,
+  state,
+  disabled,
+  href,
+  loading,
+  icon,
+  ariaLabel,
+  name,
+}: InferProps<typeof ButtonProps>) {
   const Tag = href ? "a" : "button";
   const isDisabled = disabled || loading;
 
@@ -46,7 +56,8 @@ function ButtonView({ variant, size, state, disabled, href, loading, icon, ariaL
     <host shadowDom>
       <style>{customProperties(variant ?? "primary", state ?? "default")}</style>
       <Tag
-        className={`button-size__${size} ${loading ? "is-loading" : ""} ${icon ? "button--icon" : ""}`} disabled={!href ? isDisabled : undefined}
+        className={`button-size__${size} ${loading ? "is-loading" : ""} ${icon ? "button--icon" : ""}`}
+        disabled={!href ? isDisabled : undefined}
         href={href || undefined}
         name={!href && name ? name : undefined}
         aria-label={ariaLabel || undefined}
@@ -150,15 +161,15 @@ const ButtonStyles = [
 
     ::slotted([slot="start"]),
     ::slotted([slot="end"]) {
-    display: block;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 16px ;
-    height: 16px;
-    flex-shrink: 0;
-    color: inherit;
-    fill: currentColor; 
+      display: block;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+      color: inherit;
+      fill: currentColor;
     }
     .button-size__sm {
       padding: 8px 16px;
@@ -172,16 +183,16 @@ const ButtonStyles = [
       padding: 16px 32px;
     }
 
-     .button--icon.button-size__sm {
-     padding: 8px;
-   }
-   .button--icon.button-size__md {
-     padding: 12px;
-   }
+    .button--icon.button-size__sm {
+      padding: 8px;
+    }
+    .button--icon.button-size__md {
+      padding: 12px;
+    }
 
-   .button--icon.button-size__lg {
-     padding: 16px;
-   }
+    .button--icon.button-size__lg {
+      padding: 16px;
+    }
 
     .spinner {
       border: 2px solid var(--color-disabled, currentColor);
@@ -193,8 +204,12 @@ const ButtonStyles = [
     }
 
     @keyframes spin {
-      0% { transform: rotate(0deg); }
-      100% { transform: rotate(360deg); }
+      0% {
+        transform: rotate(0deg);
+      }
+      100% {
+        transform: rotate(360deg);
+      }
     }
   `,
 ];

@@ -1,4 +1,4 @@
-import '@karinmelissa/ds-icon';
+import "@karinmelissa/ds-icon";
 import { Modal } from "./components/Modal";
 export { Modal } from "./components/Modal";
 

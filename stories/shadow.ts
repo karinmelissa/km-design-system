@@ -6,17 +6,17 @@ type AtomicoElement = HTMLElement & { mounted?: Promise<void>; updated?: Promise
 
 /** Waits until the element has rendered and returns the host and its shadow root. */
 export async function shadowOf(canvasElement: HTMLElement, tag: string) {
-	const host = canvasElement.querySelector<AtomicoElement>(tag);
-	if (!host) throw new globalThis.Error(`<${tag}> is not in the story`);
-	await host.mounted;
-	await host.updated;
-	if (!host.shadowRoot) throw new globalThis.Error(`<${tag}> has no shadow root`);
-	return { host, root: host.shadowRoot };
+  const host = canvasElement.querySelector<AtomicoElement>(tag);
+  if (!host) throw new globalThis.Error(`<${tag}> is not in the story`);
+  await host.mounted;
+  await host.updated;
+  if (!host.shadowRoot) throw new globalThis.Error(`<${tag}> has no shadow root`);
+  return { host, root: host.shadowRoot };
 }
 
 /** querySelector inside a shadow root that fails loudly when nothing matches. */
 export function part<T extends Element = HTMLElement>(root: ShadowRoot, selector: string): T {
-	const el = root.querySelector<T>(selector);
-	if (!el) throw new globalThis.Error(`"${selector}" not found in the shadow root`);
-	return el;
+  const el = root.querySelector<T>(selector);
+  if (!el) throw new globalThis.Error(`"${selector}" not found in the shadow root`);
+  return el;
 }

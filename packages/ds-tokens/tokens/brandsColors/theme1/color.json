@@ -2,7 +2,7 @@
   "ds": {
     "theme1": {
       "primary": {
-        "50":  { "value": "#EDF7FF" },
+        "50": { "value": "#EDF7FF" },
         "100": { "value": "#DAEDFF" },
         "200": { "value": "#BADCFF" },
         "300": { "value": "#92C4FF" },

@@ -1,21 +1,21 @@
 import { type } from "atomico";
-import { AutocompleteMode ,InputModeType } from "./types";
+import { AutocompleteMode, InputModeType } from "./types";
 
 export const InputT = {
   label: {
     type: String,
     reflect: true,
-    value: (): string => 'Label',
+    value: (): string => "Label",
   },
   helperMessage: {
     type: String,
     reflect: true,
-    value: (): string => 'Text message',
+    value: (): string => "Text message",
   },
   inputId: {
     type: String,
     reflect: true,
-    value: (): string => 'input1',
+    value: (): string => "input1",
   },
   type: {
     type: String,
@@ -35,7 +35,7 @@ export const InputT = {
   placeholder: {
     type: String,
     reflect: true,
-    value: (): string => 'Placeholder',
+    value: (): string => "Placeholder",
   },
   // `value` is intentionally NOT reflected: reflecting it would expose the
   // typed text (including passwords) as a host attribute in the light DOM.
@@ -74,27 +74,27 @@ export const InputT = {
   },
   maxLength: {
     type: Number,
-    reflect: true
+    reflect: true,
   },
   minLength: {
     type: Number,
-    reflect: true
+    reflect: true,
   },
   size: {
     type: Number,
-    reflect: true
+    reflect: true,
   },
   autocapitalize: {
     type: String,
     reflect: true,
-    value: (): "none"| "sentence" | "words"| "characters" | "on" | "off"   => "on",
+    value: (): "none" | "sentence" | "words" | "characters" | "on" | "off" => "on",
   },
   inputMode: {
     type: type<InputModeType>(String),
     reflect: true,
   },
-  spellcheck:{
+  spellcheck: {
     type: Boolean,
-		reflect: true,
+    reflect: true,
   },
-}
+};

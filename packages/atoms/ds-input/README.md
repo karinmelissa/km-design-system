@@ -29,7 +29,7 @@ _Generated from `custom-elements.json` by `pnpm run docs`. Do not edit this sect
 | `maxLength` | `max-length` | `number` |  | yes |
 | `minLength` | `min-length` | `number` |  | yes |
 | `size` | `size` | `number` |  | yes |
-| `autocapitalize` | `autocapitalize` | `"none"\| "sentence" \| "words"\| "characters" \| "on" \| "off"` | `"on"` | yes |
+| `autocapitalize` | `autocapitalize` | `"none" \| "sentence" \| "words" \| "characters" \| "on" \| "off"` | `"on"` | yes |
 | `inputMode` | `input-mode` | `string` |  | yes |
 | `spellcheck` | `spellcheck` | `boolean` |  | yes |
 

@@ -2,16 +2,16 @@
 // the feedback roles (--ds-color-<state>, -hover, -active, --ds-color-on-<state>),
 // which meet WCAG AA in every theme and mode.
 const STRONG: Record<string, string> = {
-  success: 'var(--ds-color-success, #0B5417)',
-  error: 'var(--ds-color-error, #AE3F46)',
-  warning: 'var(--ds-color-warning, #8F4802)',
-  info: 'var(--ds-color-info, #00566C)',
+  success: "var(--ds-color-success, #0B5417)",
+  error: "var(--ds-color-error, #AE3F46)",
+  warning: "var(--ds-color-warning, #8F4802)",
+  info: "var(--ds-color-info, #00566C)",
 };
 
 export const getStateToken = (variant: string, state: string) => {
-  const strong = STRONG[state] ?? 'var(--ds-color-action, #17559B)';
+  const strong = STRONG[state] ?? "var(--ds-color-action, #17559B)";
   // -hover / -active fall back to the strong role when a theme lacks them
-  const role = (suffix = '') => (suffix ? `var(--ds-color-${state}${suffix}, ${strong})` : strong);
+  const role = (suffix = "") => (suffix ? `var(--ds-color-${state}${suffix}, ${strong})` : strong);
   const baseTokens = `
     :host {
       --ds-button--border-width: 0px;
@@ -24,8 +24,8 @@ export const getStateToken = (variant: string, state: string) => {
       --ds-button--background-focus: transparent;
       --ds-button--background-disabled: transparent;
       --ds-button--color: ${role()};
-      --ds-button--color-hover: ${role('-hover')};
-      --ds-button--color-active: ${role('-active')};
+      --ds-button--color-hover: ${role("-hover")};
+      --ds-button--color-active: ${role("-active")};
       --ds-button--color-focus: ${role()};
       --ds-button--color-disabled: var(--ds-color-text-disabled, #AFAAA3);
       --ds-button--text-decoration: none;
@@ -36,9 +36,9 @@ export const getStateToken = (variant: string, state: string) => {
       ${baseTokens}
       :host {
         --ds-button--background: ${role()};
-        --ds-button--background-hover: ${role('-hover')};
-        --ds-button--background-active: ${role('-active')};
-        --ds-button--background-focus: ${role('-hover')};
+        --ds-button--background-hover: ${role("-hover")};
+        --ds-button--background-active: ${role("-active")};
+        --ds-button--background-focus: ${role("-hover")};
         --ds-button--background-disabled: var(--ds-color-surface-sunken, #E4E2DD);
         --ds-button--color: var(--ds-color-on-${state}, #FFFFFF);
         --ds-button--color-hover: var(--ds-color-on-${state}, #FFFFFF);
@@ -56,8 +56,8 @@ export const getStateToken = (variant: string, state: string) => {
         --ds-button--background-disabled: var(--ds-color-surface, #FFFFFF);
         --ds-button--border-width: var(--ds-globals-stroke-2, 0.125rem);
         --ds-button--border-color: ${role()};
-        --ds-button--border-color-hover: ${role('-hover')};
-        --ds-button--border-color-active: ${role('-active')};
+        --ds-button--border-color-hover: ${role("-hover")};
+        --ds-button--border-color-active: ${role("-active")};
         --ds-button--border-color-disabled: var(--ds-color-border, #D9D6D0);
       }`,
     tertiary: `
