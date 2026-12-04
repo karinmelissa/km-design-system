@@ -1,5 +1,39 @@
 # @karinmelissa/ds-modal
 
+## 2.0.0
+
+### Major Changes
+
+- 9ee4cfe: 2.0: Atomico 2, `ds-*` events and no framework wrappers.
+  
+  **Removed:** the `./react`, `./preact` and `./vue` wrapper exports and the `@atomico/react`/`@atomico/vue` peers. Use the tag directly (React 19, Vue, Preact render custom elements natively) and import `@karinmelissa/ds-modal/jsx` for typed React 19 JSX. React 18 sets attributes, not properties, and ignores custom events on custom elements: use a `ref` there.
+  
+  **Runtime:** Atomico 2 (`atomico ^2.2.0`); `@atomico/hooks` is no longer a dependency.
+  
+  **Events:** `ds-close`. `CloseModal` is still dispatched right after, deprecated; removed in 3.0. The `onClose` callback prop keeps working.
+
+### Minor Changes
+
+- a0b0265: `open` ahora es `false` por defecto: un `<ds-modal>` sin atributos ya no se abre ni bloquea la página al cargar. Para abrirlo, agrega el atributo `open` o asigna `modal.open = true`.
+  
+  Se elimina el export `./modal.styles`, que solo contenía un `:host {}` vacío.
+- c1d168a: Colours come from the semantic roles (`--ds-color-*`) instead of primitive palette steps and hex values, so all four themes and dark mode apply, and text meets WCAG AA. Component token names do not change; their default values do (a visual change).
+  
+  Dialog surface `--ds-color-surface-raised`, borders `--ds-color-border`, backdrop `--ds-color-scrim`, text `--ds-color-text-primary` (dark mode works). The close icon is `<ds-icon name="close">`. Adds a dependency on `@karinmelissa/ds-icon`.
+
+### Patch Changes
+
+- a55756c: Quita el fallback para entornos sin `showModal()`/`close()` (jsdom): todos los navegadores soportados los tienen. Sin cambios de comportamiento.
+- a0b0265: Las peer dependencies opcionales de los wrappers declaran rangos compatibles (`@atomico/react ^2.0.0`, `@atomico/vue ^0.3.0`) en lugar de `*`. Limpieza interna sin cambios de comportamiento (código muerto en ds-alert, campos de npm en ds-tokens).
+- Updated dependencies [c1d168a]
+- Updated dependencies [a0b0265]
+- Updated dependencies [c1d168a]
+- Updated dependencies [a55756c]
+- Updated dependencies [a0b0265]
+- Updated dependencies [9ee4cfe]
+  - @karinmelissa/ds-icon@0.1.0
+  - @karinmelissa/ds-button@2.0.0
+
 ## 1.1.1
 
 ### Patch Changes

@@ -1,5 +1,34 @@
 # @karinmelissa/ds-button
 
+## 2.0.0
+
+### Major Changes
+
+- 9ee4cfe: 2.0: Atomico 2, `ds-*` events and no framework wrappers.
+  
+  **Removed:** the `./react`, `./preact` and `./vue` wrapper exports and the `@atomico/react`/`@atomico/vue` peers. Use the tag directly (React 19, Vue, Preact render custom elements natively) and import `@karinmelissa/ds-button/jsx` for typed React 19 JSX. React 18 sets attributes, not properties, and ignores custom events on custom elements: use a `ref` there.
+  
+  **Runtime:** Atomico 2 (`atomico ^2.2.0`); `@atomico/hooks` is no longer a dependency.
+  
+  No API change beyond the above.
+
+### Minor Changes
+
+- c1d168a: Colours come from the semantic roles (`--ds-color-*`) instead of primitive palette steps and hex values, so all four themes and dark mode apply, and text meets WCAG AA. Component token names do not change; their default values do (a visual change).
+  
+  Primary buttons were below AA (2.37–2.72:1 with primary-400); they now use `--ds-color-action` (≥ 6.3:1) with `--ds-color-on-action`. `state` colours come from the feedback roles. The loading spinner uses `currentColor`.
+
+### Patch Changes
+
+- a0b0265: Las peer dependencies opcionales de los wrappers declaran rangos compatibles (`@atomico/react ^2.0.0`, `@atomico/vue ^0.3.0`) en lugar de `*`. Limpieza interna sin cambios de comportamiento (código muerto en ds-alert, campos de npm en ds-tokens).
+- a55756c: Tipos corregidos para TypeScript `strict` (handlers de eventos y mapas de tokens). Sin cambios de comportamiento.
+- a0b0265: Corrige custom properties que apuntaban a tokens inexistentes y por eso no tenían efecto:
+  
+  - ds-button: el borde en hover y en active ahora usa `--ds-button--border-color-hover` y `--ds-button--border-color-active` (antes caía al color del texto). Se quitan variables internas sin uso (`--padding-*`, `--min-height`, `--font-family`).
+  - ds-chip: el anillo de foco con teclado vuelve a verse (rol v2 `--ds-color-focus-ring`, con `--ds-primary-color-700` como respaldo).
+  - ds-checkbox: interlineado de la etiqueta de 20px.
+  - ds-input: peso de fuente `--ds-globals-font-weight-regular-400`.
+
 ## 1.1.1
 
 ### Patch Changes
