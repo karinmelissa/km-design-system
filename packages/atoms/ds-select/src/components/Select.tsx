@@ -266,21 +266,12 @@ function SelectView({
 					value={isFilterable ? query : shownText}
 					required={required}
 				/>
-				<svg
+				<ds-icon
 					class="icon"
-					aria-hidden="true"
+					name="chevron-down"
 					style={isOpen ? 'transform: rotate(180deg)' : ''}
 					onclick={toggle}
-					width="12"
-					height="8"
-					viewBox="0 0 12 8"
-					xmlns="http://www.w3.org/2000/svg"
-				>
-					<path
-						d="M1.41 0.589844L6 5.16984L10.59 0.589844L12 1.99984L6 7.99984L0 1.99984L1.41 0.589844Z"
-						fill="inherit"
-					/>
-				</svg>
+				></ds-icon>
 				<ul
 					ref={listRef}
 					id={listId}

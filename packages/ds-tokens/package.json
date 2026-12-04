@@ -8,8 +8,8 @@
   "version": "1.2.0",
   "main": "index.js",
   "scripts": {
-    "build": "node ./build.js && node writeTokens",
-    "exports": "node ./build.js && node writeTokens",
+    "build": "node roles.js && node ./build.js && node writeTokens",
+    "exports": "node roles.js && node ./build.js && node writeTokens",
     "clean": "rm -rf build",
     "prepublishOnly": "pnpm run build",
     "test": "echo no-test-needed",

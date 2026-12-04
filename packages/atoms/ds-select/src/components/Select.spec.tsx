@@ -184,9 +184,21 @@ describe('ds-select', () => {
 
 		test('disabled no abre la lista', async () => {
 			const el = await render(html`<${Select} options=${fruits} disabled></${Select}>`);
-			el.shadowRoot.querySelector('svg').dispatchEvent(new MouseEvent('click', { bubbles: true }));
+			el.shadowRoot.querySelector('ds-icon.icon').dispatchEvent(new MouseEvent('click', { bubbles: true }));
 			await key(el, 'ArrowDown');
 			expect(el.isOpen).toBe(false);
+		});
+
+		test('el chevron es un ds-icon decorativo que gira al abrir', async () => {
+			const el = await render(html`<${Select} options=${fruits}></${Select}>`);
+			const icon = el.shadowRoot.querySelector('ds-icon.icon');
+			expect(icon.getAttribute('name')).toBe('chevron-down');
+			await icon.updated;
+			expect(icon.shadowRoot.querySelector('svg').getAttribute('aria-hidden')).toBe('true');
+			icon.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+			await el.updated;
+			expect(el.isOpen).toBe(true);
+			expect(icon.getAttribute('style')).toContain('rotate(180deg)');
 		});
 	});
 

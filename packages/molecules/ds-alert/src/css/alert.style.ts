@@ -11,16 +11,16 @@ export const customProperties = (type: string) => {
 
         /* Font family */
         --ds-alert--font-family: var(--ds-globals-font-family-primary);
-        /* dark text: alert backgrounds are light pastels in every theme and mode */
-        --ds-alert--font-color:var(--ds-globals-color-neutrals-100);
+        /* roles: the subtle feedback background and its text meet AA in every theme and mode */
+        --ds-alert--font-color: var(--ds-color-text-primary, #292826);
 
        /*Border default*/
         --ds-alert--border-width: 0px;
 
       /*Body styles*/
-        --ds-alert--background-color:var(--ds-globals-color-${type}-20);
-        --ds-icon--start-color: var(--ds-globals-color-${type}-30);
-        --ds-icon--close-color: var(--ds-globals-color-neutrals-90);
+        --ds-alert--background-color: var(--ds-color-${type}-subtle, var(--ds-color-surface-sunken, #E4E2DD));
+        --ds-icon--start-color: var(--ds-color-${type}, var(--ds-color-text-primary, #292826));
+        --ds-icon--close-color: var(--ds-color-text-primary, #292826);
 
         /*title font styles*/
         --ds-alert--title-font-size: var(--ds-globals-font-size-16,16px);
@@ -74,6 +74,7 @@ export const alertStyle = css`
 
 .title-icon {
   display: flex;
+  color: var(--ds-icon--start-color);
   margin-right: var(--ds-alert--spacing-8);
 }
 
@@ -83,6 +84,7 @@ export const alertStyle = css`
   margin-left: var(--ds-alert--spacing-8);
   cursor:pointer;
   border-radius: 4px;
+  color: var(--ds-icon--close-color);
 }
 
 .close-icon:focus-visible {

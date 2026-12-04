@@ -6,21 +6,21 @@ export const InputHostStyle = css`
 		--ds-input--font-family: var(--ds-globals-font-family-primary);
 
 		/* default label and helper color */
-		--ds-input-text-color: var(--ds-globals-color-neutrals-70);
+		--ds-input-text-color: var(--ds-color-text-secondary, #5E5A55);
 
 		/* default icon color */
-		--ds-input-icon-color: var(--ds-globals-color-neutrals-70);
+		--ds-input-icon-color: var(--ds-color-text-secondary, #5E5A55);
 
 		/* default input style*/
-		--ds-input--border-color: var(--ds-globals-color-neutrals-50);
+		--ds-input--border-color: var(--ds-color-border-control, #7F7A73);
 		--ds-input--border-width: var(--ds-globals-stroke-1, 0.063rem);
 		--ds-input--border-style: solid;
 		--ds-input--border-radius: var(--ds-globals-border-radius-50, 0.25rem);
-		--ds-input-background-color: var(--ds-globals-color-neutrals-70);
+		--ds-input-background-color: var(--ds-color-surface, #FFFFFF);
 		--ds-input--font-size: var(--ds-globals-font-size-16, 1rem);
 		--ds-input--font-weight: var(--ds-globals-font-weight-regular-400);
-		--ds-input--font-color-placeholder: var(--ds-globals-color-neutrals-40);
-		--ds-input--font-color: var(--ds-globals-color-neutrals-80);
+		--ds-input--font-color-placeholder: var(--ds-color-text-secondary, #5E5A55);
+		--ds-input--font-color: var(--ds-color-text-primary, #292826);
 		--ds-input--font-line-height: var(
 			--ds-globals-font-line-height-24,
 			1.5rem
@@ -31,21 +31,22 @@ export const InputHostStyle = css`
 
 		/* Focus input style*/
 		--ds-input--border-width-focus: var(--ds-globals-stroke-2, 0.125rem);
-		--ds-input--border-color-focus: var(--ds-globals-color-neutrals-10);
+		--ds-input--border-color-focus: var(--ds-color-focus-ring, #226BC0);
 
 		/* Hover */
-		--ds-input--border-color-hover: var(--ds-globals-color-neutrals-10);
-		--ds-input-background-color-hover: var(--ds-globals-color-neutrals-70);
+		--ds-input--border-color-hover: var(--ds-color-text-primary, #292826);
+		--ds-input-background-color-hover: var(--ds-color-surface, #FFFFFF);
 		--ds-input-width: 320px;
 
 		/* disabled input */
-		--ds-input-border-color-disabled: var(--ds-globals-color-neutrals-40);
-		--ds-input-icon-color-disabled: var(--ds-globals-color-neutrals-40);
+		--ds-input-border-color-disabled: var(--ds-color-border, #D9D6D0);
+		--ds-input-icon-color-disabled: var(--ds-color-text-disabled, #AFAAA3);
 
-		--ds-input-text-color-disabled: var(--ds-globals-color-neutrals-30);
+		--ds-input-text-color-disabled: var(--ds-color-text-disabled, #AFAAA3);
+		--ds-input-helper-color-disabled: var(--ds-color-text-secondary, #5E5A55);
 
 		/* placeholder font color in success and error state*/
-		--ds-input--font-color-state: var(--ds-globals-color-neutrals-20);
+		--ds-input--font-color-state: var(--ds-color-text-secondary, #5E5A55);
 
 		/*Input other tokens*/
 		--ds-input--letter-spacing-8: var(--ds-globals-spacing-100, 0.5rem);
@@ -67,22 +68,22 @@ export const InputHostStyle = css`
 
 	:host([state='error']) {
 		/*label y helper color */
-		--ds-input-text-color-error: var(--ds-globals-color-error-30);
+		--ds-input-text-color-error: var(--ds-color-error, #AE3F46);
 
 		/* default input style*/
 		--ds-input--border-color-error: var(--ds-input--border-width)
-			var(--ds-input--border-style) var(--ds-globals-color-error-30);
+			var(--ds-input--border-style) var(--ds-input-text-color-error);
 		--ds-input-border-color-focus-error: var(--ds-input--border-width-focus)
 			var(--ds-input--border-style) var(--ds-input--border-color-error);
 	}
 
 	:host([state='success']) {
 		/*label color */
-		--ds-input-text-color-success: var(--ds-globals-color-success-40);
+		--ds-input-text-color-success: var(--ds-color-success, #0B5417);
 
 		/* default input style*/
 		--ds-input--border-color-success: var(--ds-input--border-width)
-			var(--ds-input--border-style) var(--ds-globals-color-success-30);
+			var(--ds-input--border-style) var(--ds-input-text-color-success);
 		--ds-input-border-color-focus-success: var(--ds-input--border-width-focus)
 			var(--ds-input--border-style) var(--ds-input--border-color-success);
 	}
@@ -199,6 +200,11 @@ export const InputStyle = css`
 		color: var(--ds-input-text-color-disabled);
 	}
 
+	/* the helper text stays readable when disabled: it may say why the field is off */
+	:host([disabled]) #helper {
+		color: var(--ds-input-helper-color-disabled);
+	}
+
 	:host([disabled]) ::slotted([slot='start']),
 	:host([disabled]) ::slotted([slot='end']),
 	:host([disabled]) input::placeholder,
@@ -283,12 +289,14 @@ export const InputStyle = css`
 		height: 100%;
 		cursor: pointer;
 		border-radius: var(--ds-globals-border-radius-50, 0.25rem);
+		color: var(--ds-input-icon-color);
 	}
 	.password-toggle:focus-visible {
 		outline: var(--ds-globals-stroke-2, 0.125rem) solid var(--ds-input--border-color-focus);
 	}
 	.password-toggle:disabled {
 		cursor: not-allowed;
+		color: var(--ds-input-icon-color-disabled);
 	}
 	input {
 		padding: 1px 4px;

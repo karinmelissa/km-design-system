@@ -119,11 +119,24 @@ describe("Alert test", () => {
     });
   });
 
-  test("el texto usa un neutro oscuro (contraste sobre los fondos pastel)", async () => {
-    const el = await fixture(html`<${Alert} title="Aviso"></${Alert}>`);
+  test("los colores salen de los roles: texto, fondo sutil e ícono del tipo", async () => {
+    const el = await fixture(html`<${Alert} type="warning" title="Aviso"></${Alert}>`);
     await el.mounted;
     const css = el.shadowRoot.querySelector("style").textContent;
-    expect(css).toContain("--ds-alert--font-color:var(--ds-globals-color-neutrals-100)");
+    expect(css).toContain("--ds-alert--font-color: var(--ds-color-text-primary, #292826)");
+    expect(css).toContain("--ds-alert--background-color: var(--ds-color-warning-subtle,");
+    expect(css).toContain("--ds-icon--start-color: var(--ds-color-warning,");
+    expect(css).not.toMatch(/--ds-globals-color-/);
+  });
+
+  test("el ícono de estado es un ds-icon con el nombre del tipo y el color del rol", async () => {
+    const el = await fixture(html`<${Alert} type="error" title="Error" closeButton></${Alert}>`);
+    await el.mounted;
+    el.style.setProperty("--ds-color-error", "rgb(1, 2, 3)");
+    const status = el.shadowRoot.querySelector(".title-icon ds-icon");
+    expect(status.name).toBe("error");
+    expect(getComputedStyle(status).color).toBe("rgb(1, 2, 3)");
+    expect(el.shadowRoot.querySelector("button.close-icon ds-icon").name).toBe("close");
   });
 });
 

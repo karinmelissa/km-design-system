@@ -3,53 +3,53 @@ import { css } from 'atomico';
 export const checkboxStyle = css`
 	:host {
 		/* box - default */
-		--ds-checkbox--box-background: var(--ds-globals-color-neutrals-0);
-		--ds-checkbox--box-border-color: var(--ds-globals-color-neutrals-50);
+		--ds-checkbox--box-background: var(--ds-color-surface, #FFFFFF);
+		--ds-checkbox--box-border-color: var(--ds-color-border-control, #7F7A73);
 		--ds-checkbox--box-border-width: var(--ds-globals-stroke-2, 2px);
 		--ds-checkbox--box-border-radius: var(--ds-globals-border-radius-50, 4px);
 		--ds-checkbox--box-size: 20px;
 		/* box - checked */
-		--ds-checkbox--box-background-checked: var(--ds-primary-color-400);
-		--ds-checkbox--box-border-color-checked: var(--ds-primary-color-400);
+		--ds-checkbox--box-background-checked: var(--ds-color-action, #17559B);
+		--ds-checkbox--box-border-color-checked: var(--ds-color-action, #17559B);
 		/* box - indeterminate */
-		--ds-checkbox--box-background-indeterminate: var(--ds-primary-color-400);
-		--ds-checkbox--box-border-color-indeterminate: var(--ds-primary-color-400);
+		--ds-checkbox--box-background-indeterminate: var(--ds-color-action, #17559B);
+		--ds-checkbox--box-border-color-indeterminate: var(--ds-color-action, #17559B);
 		/* box - hover */
-		--ds-checkbox--box-border-color-hover: var(--ds-primary-color-500);
-		--ds-checkbox--box-background-hover: var(--ds-globals-color-neutrals-0);
+		--ds-checkbox--box-border-color-hover: var(--ds-color-action-hover, #124177);
+		--ds-checkbox--box-background-hover: var(--ds-color-surface, #FFFFFF);
 		/* box - active/pressed */
-		--ds-checkbox--box-background-active: var(--ds-primary-color-50);
-		--ds-checkbox--box-border-color-active: var(--ds-primary-color-600);
+		--ds-checkbox--box-background-active: var(--ds-color-action-subtle, #E7F1FC);
+		--ds-checkbox--box-border-color-active: var(--ds-color-action-active, #0D2F57);
 		/* box - checked + hover */
-		--ds-checkbox--box-background-checked-hover: var(--ds-primary-color-500);
-		--ds-checkbox--box-border-color-checked-hover: var(--ds-primary-color-500);
+		--ds-checkbox--box-background-checked-hover: var(--ds-color-action-hover, #124177);
+		--ds-checkbox--box-border-color-checked-hover: var(--ds-color-action-hover, #124177);
 		/* box - checked + active */
-		--ds-checkbox--box-background-checked-active: var(--ds-primary-color-600);
-		--ds-checkbox--box-border-color-checked-active: var(--ds-primary-color-600);
+		--ds-checkbox--box-background-checked-active: var(--ds-color-action-active, #0D2F57);
+		--ds-checkbox--box-border-color-checked-active: var(--ds-color-action-active, #0D2F57);
 		/* box - disabled */
-		--ds-checkbox--box-background-disabled: var(--ds-globals-color-neutrals-20);
-		--ds-checkbox--box-border-color-disabled: var(--ds-globals-color-neutrals-40);
+		--ds-checkbox--box-background-disabled: var(--ds-color-surface-sunken, #E4E2DD);
+		--ds-checkbox--box-border-color-disabled: var(--ds-color-border, #D9D6D0);
 		/* box - checked + disabled */
-		--ds-checkbox--box-background-checked-disabled: var(--ds-globals-color-neutrals-40);
-		--ds-checkbox--box-border-color-checked-disabled: var(--ds-globals-color-neutrals-40);
+		--ds-checkbox--box-background-checked-disabled: var(--ds-color-text-disabled, #AFAAA3);
+		--ds-checkbox--box-border-color-checked-disabled: var(--ds-color-text-disabled, #AFAAA3);
 		/* icon */
-		--ds-checkbox--icon-color: var(--ds-globals-color-neutrals-0);
-		--ds-checkbox--icon-color-disabled: var(--ds-globals-color-neutrals-60);
+		--ds-checkbox--icon-color: var(--ds-color-on-action, #FFFFFF);
+		--ds-checkbox--icon-color-disabled: var(--ds-color-surface, #FFFFFF);
 		/* label */
-		--ds-checkbox--label-color: var(--ds-globals-color-neutrals-80);
-		--ds-checkbox--label-color-disabled: var(--ds-globals-color-neutrals-50);
+		--ds-checkbox--label-color: var(--ds-color-text-primary, #292826);
+		--ds-checkbox--label-color-disabled: var(--ds-color-text-disabled, #AFAAA3);
 		--ds-checkbox--label-font-family: var(--ds-globals-font-family-primary);
 		--ds-checkbox--label-font-size: var(--ds-globals-font-size-14);
 		--ds-checkbox--label-font-weight: var(--ds-globals-font-weight-regular-400);
 		/* the line-height scale has no 20 step: 20px is the 14px label's intended line-height */
 		--ds-checkbox--label-line-height: 20px;
 		/* helper text */
-		--ds-checkbox--helper-color: var(--ds-globals-color-neutrals-60);
-		--ds-checkbox--helper-color-disabled: var(--ds-globals-color-neutrals-40);
+		--ds-checkbox--helper-color: var(--ds-color-text-secondary, #5E5A55);
+		--ds-checkbox--helper-color-disabled: var(--ds-color-text-disabled, #AFAAA3);
 		--ds-checkbox--helper-font-size: var(--ds-globals-font-size-12);
 		--ds-checkbox--helper-line-height: var(--ds-globals-font-line-height-16);
 		/* focus ring */
-		--ds-checkbox--focus-ring-color: var(--ds-primary-color-700);
+		--ds-checkbox--focus-ring-color: var(--ds-color-focus-ring, #226BC0);
 		--ds-checkbox--focus-ring-width: var(--ds-globals-stroke-4, 4px);
 		/* gap */
 		--ds-checkbox--gap: 8px;

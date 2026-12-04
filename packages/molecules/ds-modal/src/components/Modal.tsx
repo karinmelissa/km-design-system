@@ -71,7 +71,7 @@ function ModalView({ title, subtitle, onClose, open }: InferProps<typeof ModalPr
                         onclick={close}
                         icon
                     >
-                    <svg slot="end" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 1024 1024"><path d="M764.288 214.592 512 466.88 259.712 214.592a31.936 31.936 0 0 0-45.12 45.12L466.752 512 214.528 764.224a31.936 31.936 0 1 0 45.12 45.184L512 557.184l252.288 252.288a31.936 31.936 0 0 0 45.12-45.12L557.12 512.064l252.288-252.352a31.936 31.936 0 1 0-45.12-45.184z"/></svg>
+                    <ds-icon slot="end" name="close" size={16}></ds-icon>
                     </ds-button>
                 </div>
                 <div className="modal__content">
@@ -94,19 +94,19 @@ const ModalStyles = [
             min-width: 260px;
             max-width: 600px;
             margin: auto;
-            background: var(--ds-globals-color-neutrals-0);
+            background: var(--ds-color-surface-raised, #FFFFFF);
             border-radius: 12px;
-            border: 1px solid var(--ds-globals-color-neutrals-30);
+            border: 1px solid var(--ds-color-border, #D9D6D0);
             flex-direction: column;
             font-family: var(--ds-globals-font-family-primary, inherit);
-            color: inherit;
+            color: var(--ds-color-text-primary, #292826);
         }
         /* only when open: a closed <dialog> must keep the UA display:none */
         .modal[open] {
             display: flex;
         }
         .modal::backdrop {
-            background: rgb(0 0 0 / 0.45);
+            background: var(--ds-color-scrim, rgb(41 40 38 / 0.5));
         }
         .modal__header {
             display: flex;
@@ -138,7 +138,7 @@ const ModalStyles = [
         }
         .modal__footer {
             height:80px;
-            border-top: 1px solid #eee;
+            border-top: 1px solid var(--ds-color-border, #D9D6D0);
             text-align: right;
             display: flex;
             flex-direction: row;

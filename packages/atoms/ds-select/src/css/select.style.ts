@@ -13,33 +13,25 @@ export const selectHostVartStyle = css`
 		width: -webkit-fill-available;
 		min-width: 320px;
 		/* label */
-		--ds-select-label-color: var(--ds-globals-color-neutrals-70);
+		--ds-select-label-color: var(--ds-color-text-secondary, #5E5A55);
 		/* helper */
-		--ds-select-helper-color: var(--ds-globals-color-neutrals-70);
+		--ds-select-helper-color: var(--ds-color-text-secondary, #5E5A55);
 		/* placeholder */
-		--ds-select-placeholder-color: var(--ds-globals-color-neutrals-40);
+		--ds-select-placeholder-color: var(--ds-color-text-secondary, #5E5A55);
 		/* input */
-		--ds-select-input-color: var(--ds-globals-color-neutrals-10);
-		--ds-select-input-typing-color: var(--ds-globals-color-neutrals-80);
-		--ds-select-input-border-color: var(--ds-globals-color-neutrals-50);
-		--ds-select-input-icon-color: var(--ds-globals-color-neutrals-20);
+		--ds-select-input-color: var(--ds-color-text-primary, #292826);
+		--ds-select-input-typing-color: var(--ds-color-text-primary, #292826);
+		--ds-select-input-border-color: var(--ds-color-border-control, #7F7A73);
+		--ds-select-input-icon-color: var(--ds-color-text-secondary, #5E5A55);
 
 		/*  option */
-		--ds-select-option-background-color-hover: var(
-			--ds-globals-color-neutrals-10
-		);
-		--ds-select-option-background-color: var(--ds-globals-color-neutrals-0);
+		--ds-select-option-background-color-hover: var(--ds-color-surface-sunken, #E4E2DD);
+		--ds-select-option-background-color: var(--ds-color-surface-raised, #FFFFFF);
 
-		--ds-select-options-scroll-background-color: var(
-			--ds-globals-color-neutrals-60
-		);
-		--ds-select-options-scroll-thumb-background-color: var(
-			--ds-globals-color-neutrals-30
-		);
-		--ds-select-options-scroll-thumb-background-color-hover: var(
-			--ds-globals-color-neutrals-40
-		);
-		--ds-select-options-border-color: var(--ds-globals-color-neutrals-40);
+		--ds-select-options-scroll-background-color: var(--ds-color-surface-sunken, #E4E2DD);
+		--ds-select-options-scroll-thumb-background-color: var(--ds-color-border-strong, #BEBAB2);
+		--ds-select-options-scroll-thumb-background-color-hover: var(--ds-color-border-control, #7F7A73);
+		--ds-select-options-border-color: var(--ds-color-border, #D9D6D0);
 
 		--ds-select-options-font: var(
 				--weight,
@@ -48,40 +40,34 @@ export const selectHostVartStyle = css`
 			var(--ds-globals-font-size-16) / var(--ds-globals-font-line-height-24)
 			var(--ds-globals-font-family-primary);
 		/* hover */
-		--ds-select-input-border-color-hover: var(--ds-globals-color-neutrals-10);
+		--ds-select-input-border-color-hover: var(--ds-color-text-primary, #292826);
 		/* focus */
-		--ds-select-input-border-color-focus: var(--ds-globals-color-neutrals-10);
+		--ds-select-input-border-color-focus: var(--ds-color-focus-ring, #226BC0);
 		/* disabled */
 		/* label */
-		--ds-select-label-color-disabled: var(--ds-globals-color-neutrals-30);
+		--ds-select-label-color-disabled: var(--ds-color-text-disabled, #AFAAA3);
 		/* helper */
-		--ds-select-helper-color-disabled: var(--ds-globals-color-neutrals-30);
+		--ds-select-helper-color-disabled: var(--ds-color-text-secondary, #5E5A55); /* readable: may say why the field is off */
 		/* placeholder */
-		--ds-select-placeholder-color-disabled: var(
-			--ds-globals-color-neutrals-40
-		);
+		--ds-select-placeholder-color-disabled: var(--ds-color-text-disabled, #AFAAA3);
 		/* input */
-		--ds-select-input-color-disabled: var(--ds-globals-color-neutrals-40);
-		--ds-select-input-border-color-disabled: var(
-			--ds-globals-color-neutrals-40
-		);
-		--ds-select-input-icon-color-disabled: var(
-			--ds-globals-color-neutrals-40
-		);
+		--ds-select-input-color-disabled: var(--ds-color-text-disabled, #AFAAA3);
+		--ds-select-input-border-color-disabled: var(--ds-color-border, #D9D6D0);
+		--ds-select-input-icon-color-disabled: var(--ds-color-text-disabled, #AFAAA3);
 	}
 
 	:host([error]) {
 		/* label */
-		--ds-select-label-color: var(--ds-globals-color-error-30);
+		--ds-select-label-color: var(--ds-color-error, #AE3F46);
 		/* helper */
-		--ds-select-helper-color: var(--ds-globals-color-error-30);
+		--ds-select-helper-color: var(--ds-color-error, #AE3F46);
 		/* placeholder */
-		--ds-select-placeholder-color: var(--ds-globals-color-neutrals-30);
+		--ds-select-placeholder-color: var(--ds-color-text-secondary, #5E5A55);
 		/* input */
-		--ds-select-input-color: var(--ds-globals-color-neutrals-10);
-		--ds-select-input-typing-color: var(--ds-globals-color-neutrals-10);
-		--ds-select-input-border-color: var(--ds-globals-color-error-30);
-		--ds-select-input-icon-color: var(--ds-globals-color-neutrals-20);
+		--ds-select-input-color: var(--ds-color-text-primary, #292826);
+		--ds-select-input-typing-color: var(--ds-color-text-primary, #292826);
+		--ds-select-input-border-color: var(--ds-color-error, #AE3F46);
+		--ds-select-input-icon-color: var(--ds-color-text-secondary, #5E5A55);
 
 		/*  option */
 
@@ -92,14 +78,14 @@ export const selectHostVartStyle = css`
 			var(--ds-globals-font-size-16) / var(--ds-globals-font-line-height-24)
 			var(--ds-globals-font-family-primary);
 		/* hover */
-		--ds-select-input-border-color-hover: var(--ds-globals-color-error-30);
+		--ds-select-input-border-color-hover: var(--ds-color-error, #AE3F46);
 		/* focus */
-		--ds-select-input-border-color-focus: var(--ds-globals-color-error-30);
+		--ds-select-input-border-color-focus: var(--ds-color-error, #AE3F46);
 	}
 	:host([disabled]),
 	:host([disabled]):nth-child(n),
 	:host([disabled]) input,
-	:host([disabled]) svg,
+	:host([disabled]) .icon,
 	:host([disabled]) label {
 		cursor: not-allowed;
 		pointer-events: not-allowed;
@@ -158,13 +144,13 @@ export const selectStyle = css`
 			var(--ds-globals-font-size-16) / var(--ds-globals-font-line-height-24)
 			var(--ds-globals-font-family-primary);
 	}
-	svg.icon {
+	.icon {
 		position: absolute;
 		color: var(--ds-select-input-icon-color);
-		fill: var(--ds-select-input-icon-color);
 		z-index: 0;
-		right: 20px;
-		top: 45.5%;
+		/* 24px box with the 12 x 8 chevron centred: same spot as the old 12 x 8 SVG */
+		right: 14px;
+		top: calc(45.5% - 8px);
 		cursor: pointer;
 	}
 
@@ -174,7 +160,7 @@ export const selectStyle = css`
 		color: var(--ds-select-input-typing-color);
 	}
 	input option {
-		background-color: var(--ds-globals-color-neutrals-70);
+		background-color: var(--ds-select-option-background-color);
 	}
 	label {
 		max-width: -webkit-fill-available;
@@ -187,7 +173,7 @@ export const selectStyle = css`
 		left: 12px;
 		color: var(--ds-select-label-color);
 		padding: 0px 4px;
-		background-color: var(--ds-globals-color-neutrals-0);
+		background-color: var(--ds-color-surface, #FFFFFF);
 		font: var(--weight, var(--ds-globals-font-weight-regular-400))
 			var(--ds-globals-font-size-12) / var(--ds-globals-font-line-height-16)
 			var(--ds-globals-font-family-primary);
@@ -208,6 +194,7 @@ export const selectStyle = css`
 		box-sizing: border-box;
 		color: inherit;
 		background: var(--ds-select-option-background-color);
+		color: var(--ds-select-input-typing-color);
 		margin: 0;
 		padding: 0px;
 		width: -webkit-fill-available;
@@ -307,8 +294,7 @@ export const selectStyle = css`
 	:host([disabled]) .helper-text {
 		color: var(--ds-select-helper-color-disabled);
 	}
-	:host([disabled]) svg.icon {
+	:host([disabled]) .icon {
 		color: var(--ds-select-input-icon-color-disabled);
-		fill: var(--ds-select-input-icon-color-disabled);
 	}
 `;

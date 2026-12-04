@@ -1,3 +1,4 @@
+import '@karinmelissa/ds-icon';
 import { Select } from './components/Select';
 export { Select } from './components/Select';
 import './components/SelectOption';

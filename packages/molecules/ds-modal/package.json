@@ -20,6 +20,7 @@
   },
   "dependencies": {
     "@karinmelissa/ds-button": "workspace:^",
+    "@karinmelissa/ds-icon": "workspace:^",
     "atomico": "catalog:"
   },
   "devDependencies": {

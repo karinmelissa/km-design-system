@@ -197,8 +197,9 @@ pnpm run typecheck   # tsc on every package (no emit)
 A Husky **pre-commit** hook runs ESLint on the staged files (`lint-staged`). It is installed
 automatically by `pnpm install` (the `prepare` script).
 
-CI (`.github/workflows/ci.yml`) runs on every pull request: lint → build → component contract →
-docs up to date → typecheck → tests with coverage → story tests in Chrome → `pnpm audit` of
+CI (`.github/workflows/ci.yml`) runs on every pull request: lint → build → token checks (every
+token exists, every semantic role pair meets WCAG AA) → component contract → docs up to date →
+typecheck → tests with coverage → story tests in Chrome (4 themes × 2 modes) → `pnpm audit` of
 runtime dependencies → Storybook build. On `main`, Storybook is deployed
 and the release job runs only after all of those pass.
 
@@ -209,9 +210,9 @@ to the component (`src/components/*.spec.tsx`) and must reach **70% coverage** (
 functions and branches); below that, `test-all` and CI fail.
 
 Story tests: every Storybook story is rendered in Chrome (the system Google Chrome, no
-browser download) and checked with axe through `@storybook/addon-a11y`. Any accessibility
-violation fails the run, except `color-contrast`, which is known token debt and is shown in the
-Storybook a11y panel only. Build the packages first:
+browser download) and checked with axe through `@storybook/addon-a11y`, once per brand theme and
+colour mode (8 Vitest projects, `storybook:theme1-light` … `storybook:theme4-dark`). Any
+accessibility violation fails the run, colour contrast included. Build the packages first:
 
 `````
 pnpm run build-all

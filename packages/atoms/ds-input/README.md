@@ -86,6 +86,7 @@ _Generated from `custom-elements.json` by `pnpm run docs`. Do not edit this sect
 | `--ds-input-border-color-disabled` |  |
 | `--ds-input-border-color-focus-error` |  |
 | `--ds-input-border-color-focus-success` |  |
+| `--ds-input-helper-color-disabled` |  |
 | `--ds-input-icon-color` |  |
 | `--ds-input-icon-color-disabled` |  |
 | `--ds-input-text-color` |  |

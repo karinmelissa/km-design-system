@@ -7,6 +7,7 @@
 //
 // Light/dark mode is a separate toolbar (global `mode`) that sets
 // <html data-mode="light|dark">, matching the selectors the theme files ship.
+// Story tests pick both through STORYBOOK_THEME / STORYBOOK_MODE (vitest.config.ts).
 import { DecoratorHelpers } from "@storybook/addon-themes";
 
 const { initializeThemeState, pluckThemeFromContext } = DecoratorHelpers;
@@ -21,22 +22,34 @@ export const DEFAULT_THEME = "Theme 1";
 
 const LINK_ID = "ds-theme-stylesheet";
 
+// Points the single theme <link> at the selected theme and resolves once it has
+// loaded (rejects if it fails), so a story, and axe in the story tests, never runs
+// against the previous theme or no theme at all.
+let pending = Promise.resolve();
+export const loadTheme = (selected) => {
+  const href = `./themes/css/${THEMES[selected] ?? THEMES[DEFAULT_THEME]}.css`;
+  let link = document.getElementById(LINK_ID);
+  if (!link) {
+    link = document.createElement("link");
+    link.id = LINK_ID;
+    link.rel = "stylesheet";
+    document.head.appendChild(link);
+  }
+  if (link.getAttribute("href") !== href) {
+    pending = new Promise((resolve, reject) => {
+      link.onload = () => resolve();
+      link.onerror = () => reject(new Error(`theme stylesheet ${href} failed to load`));
+    });
+    link.setAttribute("href", href);
+  }
+  return pending;
+};
+
 export const withBrandTheme = () => {
   initializeThemeState(Object.keys(THEMES), DEFAULT_THEME);
 
   return (storyFn, context) => {
-    const selected = pluckThemeFromContext(context) || DEFAULT_THEME;
-    const href = `./themes/css/${THEMES[selected] ?? THEMES[DEFAULT_THEME]}.css`;
-
-    let link = document.getElementById(LINK_ID);
-    if (!link) {
-      link = document.createElement("link");
-      link.id = LINK_ID;
-      link.rel = "stylesheet";
-      document.head.appendChild(link);
-    }
-    if (link.getAttribute("href") !== href) link.setAttribute("href", href);
-
+    loadTheme(pluckThemeFromContext(context) || DEFAULT_THEME);
     return storyFn();
   };
 };
@@ -62,5 +75,12 @@ export const withColorMode = (storyFn, context) => {
   const root = document.documentElement;
   if (mode === "light" || mode === "dark") root.setAttribute("data-mode", mode);
   else root.removeAttribute("data-mode");
+  // Paint the story canvas with the surface and text roles, so dark mode looks
+  // (and axe measures contrast) the way a page using the design system does.
+  const canvas = context.canvasElement;
+  if (canvas?.style) {
+    canvas.style.background = "var(--ds-color-surface)";
+    canvas.style.color = "var(--ds-color-text-primary)";
+  }
   return storyFn();
 };

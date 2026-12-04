@@ -70,7 +70,7 @@ export const TokenTable = ({ children }) => (
 
 <TokenTable>
   <TokenRow token="--ds-color-text-primary"   lightValue="#292826"  darkValue="#F1EEE9" description="Títulos y cuerpo principal" />
-  <TokenRow token="--ds-color-text-secondary" lightValue="#7F7A73"  darkValue="#BBB7B0" description="Labels, metadatos, ayuda" />
+  <TokenRow token="--ds-color-text-secondary" lightValue="#5E5A55"  darkValue="#BBB7B0" description="Ayuda, placeholder, íconos (neutrals-80: 6,8:1)" />
   <TokenRow token="--ds-color-text-disabled"  lightValue="#AFAAA3"  darkValue="#78746E" description="Texto deshabilitado" />
   <TokenRow token="--ds-color-text-inverse"   lightValue="#FFFFFF"  darkValue="#292826" description="Texto sobre superficie inversa" />
 </TokenTable>
@@ -81,19 +81,45 @@ export const TokenTable = ({ children }) => (
 <TokenTable>
   <TokenRow token="--ds-color-border"        lightValue="#D9D6D0"  darkValue="#36322E" description="Borde de input, card flat" />
   <TokenRow token="--ds-color-border-strong" lightValue="#BEBAB2"  darkValue="#534F4A" description="Borde de énfasis, separador" />
+  <TokenRow token="--ds-color-border-control" lightValue="#7F7A73" darkValue="#7F7A73" description="Borde de inputs, select y checkbox (≥ 3:1)" />
 </TokenTable>
 
 ## Acción
 `--ds-color-action-*` · Los valores Light/Dark mostrados son los del Theme 1 (Indigo/Blue).
 
 <TokenTable>
-  <TokenRow token="--ds-color-action"        lightValue="#17559B" darkValue="#92C4FF" description="Botón primario, enlace (paso 60/30)" />
-  <TokenRow token="--ds-color-action-hover"  lightValue="#124177" darkValue="#BADCFF" description="Hover (paso 70/20)" />
-  <TokenRow token="--ds-color-action-active" lightValue="#124177" darkValue="#DAEDFF" description="Press (paso 70/10)" />
+  <TokenRow token="--ds-color-action"        lightValue="#17559B" darkValue="#92C4FF" description="Botón primario, enlace (paso 700/300: ≥ 6,3:1 en los 4 temas)" />
+  <TokenRow token="--ds-color-action-hover"  lightValue="#124177" darkValue="#BADCFF" description="Hover (paso 800/200)" />
+  <TokenRow token="--ds-color-action-active" lightValue="#0D2F57" darkValue="#DAEDFF" description="Press (paso 900/100)" />
   <TokenRow token="--ds-color-on-action"     lightValue="#FFFFFF" darkValue="#110F0D" description="Texto/ícono encima de botón de acción" />
   <TokenRow token="--ds-color-accent"        lightValue="#226BC0" darkValue="#92C4FF" description="Acento vibrante — franja de marca (paso 50/30)" />
-  <TokenRow token="--ds-color-focus-ring"    lightValue="#3A87E2" darkValue="#92C4FF" description="Anillo de foco (paso 40/30)" />
+  <TokenRow token="--ds-color-focus-ring"    lightValue="#226BC0" darkValue="#92C4FF" description="Anillo de foco (paso 600/300: ≥ 3:1)" />
 </TokenTable>
+
+---
+
+## Feedback
+`--ds-color-{success|error|warning|info}` · Color fuerte para texto, bordes y rellenos (≥ 4,5:1 sobre la superficie y sobre su `-subtle`). `-hover` y `-active` mezclan el color con `--ds-color-text-primary` (85 % / 70 %): más oscuro en claro, más claro en oscuro. `--ds-color-on-{…}` es el texto sobre el relleno.
+
+<TokenTable>
+  <TokenRow token="--ds-color-success"        lightValue="#0B5417" darkValue="#6AB76D" description="Éxito (paso 50/30)" />
+  <TokenRow token="--ds-color-success-subtle" lightValue="#E5F3E4" darkValue="#283224" description="Fondo de alerta de éxito" />
+  <TokenRow token="--ds-color-error"          lightValue="#AE3F46" darkValue="#E46F72" description="Error (paso 40/30)" />
+  <TokenRow token="--ds-color-error-subtle"   lightValue="#FDE9E8" darkValue="#3B2725" description="Fondo de alerta de error" />
+  <TokenRow token="--ds-color-warning"        lightValue="#8F4802" darkValue="#F59E60" description="Advertencia (paso 50/30)" />
+  <TokenRow token="--ds-color-warning-subtle" lightValue="#FFEDE0" darkValue="#3E2E22" description="Fondo de alerta de advertencia" />
+  <TokenRow token="--ds-color-info"           lightValue="#00566C" darkValue="#1CB2CE" description="Información (paso 50/30)" />
+  <TokenRow token="--ds-color-info-subtle"    lightValue="#DFF3F8" darkValue="#1B3133" description="Fondo de alerta informativa" />
+  <TokenRow token="--ds-color-on-success"     lightValue="#FFFFFF" darkValue="#110F0D" description="Texto sobre rellenos de feedback (igual para los cuatro)" />
+</TokenTable>
+
+## Overlay
+
+<TokenTable>
+  <TokenRow token="--ds-color-scrim" lightValue="rgb(41 40 38 / 0.5)" darkValue="rgb(0 0 0 / 0.6)" description="Fondo detrás de un modal" />
+</TokenTable>
+
+> El contraste de todos estos pares se verifica en CI para los 4 temas y los 2 modos (`pnpm run check:contrast`), y axe revisa cada story en las 8 combinaciones.
 
 ---
 

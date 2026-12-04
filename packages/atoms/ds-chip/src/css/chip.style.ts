@@ -1,45 +1,55 @@
 import { css } from 'atomico';
 
+// Colours point at the v2 semantic roles (theme1 light value as fallback). States:
+// default tinted, hover a stronger tint, selected and pressed filled with the
+// action colour, selected + hover the hover action colour.
 export const chipStyle = css`
 	:host {
-		/*  */
-		/*  */
-		--ds-chips-background: var(--ds-primary-color-200);
-		--ds-chips-icon-color: var(--ds-primary-color-600);
-		--ds-chips-label-color: var(--ds-primary-color-600);
-		--ds-chips-skip-color: var(--ds-primary-color-600);
-		/*  selected */
-		--ds-chips-background-selected: var(--ds-primary-color-100);
-		--ds-chips-icon-color-selected: var(--ds-primary-color-600);
-		--ds-chips-label-color-selected: var(--ds-primary-color-600);
-		--ds-chips-skip-color-selected: var(--ds-primary-color-600);
+		/* default */
+		--ds-chips-background: var(--ds-color-action-subtle, #E7F1FC);
+		--ds-chips-icon-color: var(--ds-color-action, #17559B);
+		--ds-chips-label-color: var(--ds-color-action, #17559B);
+		--ds-chips-skip-color: var(--ds-color-action, #17559B);
+		/* selected */
+		--ds-chips-background-selected: var(--ds-color-action, #17559B);
+		--ds-chips-background-selected-hover: var(--ds-color-action-hover, #124177);
+		--ds-chips-icon-color-selected: var(--ds-color-on-action, #FFFFFF);
+		--ds-chips-label-color-selected: var(--ds-color-on-action, #FFFFFF);
+		--ds-chips-skip-color-selected: var(--ds-color-on-action, #FFFFFF);
 		/* hover */
-		--ds-chips-background-hover: var(--ds-primary-color-400);
-		--ds-chips-icon-color-hover: var(--ds-primary-color-100);
-		--ds-chips-label-color-hover: var(--ds-primary-color-100);
-		--ds-chips-skip-color-hover: var(--ds-primary-color-100);
+		--ds-chips-background-hover: color-mix(
+			in srgb,
+			var(--ds-color-action, #17559B) 22%,
+			var(--ds-color-surface, #FFFFFF)
+		);
+		--ds-chips-icon-color-hover: var(--ds-color-action, #17559B);
+		--ds-chips-label-color-hover: var(--ds-color-action, #17559B);
+		--ds-chips-skip-color-hover: var(--ds-color-action, #17559B);
 		/* pressed */
-		--ds-chips-background-pressed: var(--ds-primary-color-500);
-		--ds-chips-icon-color-pressed: var(--ds-primary-color-100);
-		--ds-chips-label-color-pressed: var(--ds-primary-color-100);
-		--ds-chips-skip-color-pressed: var(--ds-primary-color-100);
+		--ds-chips-background-pressed: var(--ds-color-action-active, #0D2F57);
+		--ds-chips-icon-color-pressed: var(--ds-color-on-action, #FFFFFF);
+		--ds-chips-label-color-pressed: var(--ds-color-on-action, #FFFFFF);
+		--ds-chips-skip-color-pressed: var(--ds-color-on-action, #FFFFFF);
 		/* disabled */
-		--ds-chips-background-disabled: var(--ds-globals-color-neutrals-40);
-		--ds-chips-icon-color-disabled: var(--ds-globals-color-neutrals-70);
-		--ds-chips-label-color-disabled: var(--ds-globals-color-neutrals-70);
-		--ds-chips-skip-color-disabled: var(--ds-globals-color-neutrals-70);
-		/* focused (keyboard): v2 focus-ring role, primary 700 where v2 is not loaded */
-		--ds-chips-border-primary-focused: var(--ds-color-focus-ring, var(--ds-primary-color-700));
-		/*  */
+		--ds-chips-background-disabled: var(--ds-color-surface-sunken, #E4E2DD);
+		--ds-chips-icon-color-disabled: var(--ds-color-text-disabled, #AFAAA3);
+		--ds-chips-label-color-disabled: var(--ds-color-text-disabled, #AFAAA3);
+		--ds-chips-skip-color-disabled: var(--ds-color-text-disabled, #AFAAA3);
+		/* focused */
+		--ds-chips-border-primary-focused: var(--ds-color-focus-ring, #226BC0);
+		/* label */
 		--ds-chips-label-font-family: var(--ds-globals-font-family-primary);
 		--ds-chips-label-font-size: var(--ds-globals-font-size-14);
 		--ds-chips-label-font-weight: var(--ds-globals-font-weight-semibold-600);
 		--ds-chips-label-line-height: var(--ds-globals-font-line-height-24);
 	}
 
-	/* Caption/Semibold */
-
 	.ds-chip-wrapper {
+		/* the current state's colours, set by the state rules below */
+		--_bg: var(--ds-chips-background);
+		--_label: var(--ds-chips-label-color);
+		--_icon: var(--ds-chips-icon-color);
+		--_skip: var(--ds-chips-skip-color);
 		display: inline-flex;
 		padding: 4px 8px;
 		justify-content: center;
@@ -50,18 +60,50 @@ export const chipStyle = css`
 		gap: 8px;
 		user-select: none;
 		border-radius: var(--ds-globals-border-radius-250, 20px);
-		background: var(--ds-chips-background);
+		background: var(--_bg);
 	}
+
+	.ds-chip-wrapper:hover {
+		--_bg: var(--ds-chips-background-hover);
+		--_label: var(--ds-chips-label-color-hover);
+		--_icon: var(--ds-chips-icon-color-hover);
+		--_skip: var(--ds-chips-skip-color-hover);
+	}
+
+	.ds-chip-wrapper.selected {
+		--_bg: var(--ds-chips-background-selected);
+		--_label: var(--ds-chips-label-color-selected);
+		--_icon: var(--ds-chips-icon-color-selected);
+		--_skip: var(--ds-chips-skip-color-selected);
+	}
+
+	.ds-chip-wrapper.selected:hover {
+		--_bg: var(--ds-chips-background-selected-hover);
+	}
+
+	.ds-chip-wrapper:active {
+		--_bg: var(--ds-chips-background-pressed);
+		--_label: var(--ds-chips-label-color-pressed);
+		--_icon: var(--ds-chips-icon-color-pressed);
+		--_skip: var(--ds-chips-skip-color-pressed);
+	}
+
+	.ds-chip-wrapper.disabled {
+		--_bg: var(--ds-chips-background-disabled);
+		--_label: var(--ds-chips-label-color-disabled);
+		--_icon: var(--ds-chips-icon-color-disabled);
+		--_skip: var(--ds-chips-skip-color-disabled);
+		pointer-events: none;
+		cursor: not-allowed;
+	}
+
+	/* remove button: the close icon takes its colour */
 	.ds-chip-x-button {
-		/* Reset de márgenes y relleno */
 		margin: 0;
 		padding: 0;
-		/* Reset de bordes */
 		border: none;
 		border-radius: 0;
-		/* Reset de apariencia del botón */
 		background-color: transparent;
-		/* Reset de cursor */
 		cursor: pointer;
 		outline: none;
 		display: flex;
@@ -69,38 +111,25 @@ export const chipStyle = css`
 		height: 16px;
 		justify-content: center;
 		align-items: center;
+		color: var(--_skip);
 	}
-	.ds-chip-x-button > span,
-	.ds-chip-x-button > svg {
-		color: var(--ds-chips-skip-color);
-		fill: var(--ds-chips-skip-color);
-		font-size: 1rem;
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		align-content: center;
-		flex-direction: row;
-	}
+
 	::slotted(*),
 	.ds-chip-slot-label {
-		color: var(--ds-chips-label-color);
-		/* Caption/Semibold */
+		color: var(--_label);
 		pointer-events: none;
 		display: block;
-		/*  */
-
 		font-family: var(--ds-chips-label-font-family);
 		font-size: var(--ds-chips-label-font-size);
 		font-style: normal;
 		font-weight: var(--ds-chips-label-font-weight);
 		line-height: var(--ds-chips-label-line-height);
 		user-select: none;
-		/* TOKENS POR COMPONENTE */
 	}
+
 	::slotted([slot='icon']) {
 		width: 16px;
 		height: 16px;
-
 		line-height: normal;
 		font-size: 1rem;
 		display: flex;
@@ -108,55 +137,8 @@ export const chipStyle = css`
 		align-self: center;
 		justify-content: center;
 		flex-shrink: 0;
-		color: var(--ds-chips-icon-color) !important;
-		fill: var(--ds-chips-icon-color) !important;
-	}
-	/* selected */
-	.ds-chip-wrapper.selected {
-		background: var(--ds-chips-background-selected);
-	}
-	.ds-chip-wrapper.selected ::slotted(*),
-	.ds-chip-wrapper.selected .ds-chip-slot-label {
-		color: var(--ds-chips-label-color-selected);
-	}
-	.ds-chip-wrapper.selected ::slotted([slot='icon']) {
-		color: var(--ds-chips-icon-color-selected) !important;
-		fill: var(--ds-chips-icon-color-selected) !important;
-	}
-	.ds-chip-wrapper.selected .ds-chip-x-button > span {
-		color: var(--ds-chips-skip-color-selected);
-	}
-	/* hover */
-	.ds-chip-wrapper:hover {
-		background: var(--ds-chips-background-hover);
-	}
-
-	.ds-chip-wrapper:hover ::slotted(*),
-	.ds-chip-wrapper:hover .ds-chip-slot-label {
-		color: var(--ds-chips-label-color-hover);
-	}
-	.ds-chip-wrapper:hover ::slotted([slot='icon']) {
-		color: var(--ds-chips-icon-color-hover) !important;
-		fill: var(--ds-chips-icon-color-hover) !important;
-	}
-	.ds-chip-wrapper:hover .ds-chip-x-button > svg {
-    color: var(--ds-chips-skip-color-hover);
-}
-	/* pressed  */
-	.ds-chip-wrapper:active {
-		background: var(--ds-chips-background-pressed);
-	}
-	.ds-chip-wrapper:active ::slotted(*),
-	.ds-chip-wrapper:active .ds-chip-slot-label {
-		color: var(--ds-chips-label-color-pressed);
-	}
-	.ds-chip-wrapper:active ::slotted([slot='icon']) {
-		color: var(--ds-chips-icon-color-pressed) !important;
-		fill: var(--ds-chips-icon-color-pressed) !important;
-	}
-	.ds-chip-wrapper:active .ds-chip-x-button > span {
-		color: var(--ds-chips-skip-color-pressed);
-		fill: var(--ds-chips-skip-color-pressed);
+		color: var(--_icon) !important;
+		fill: var(--_icon) !important;
 	}
 
 	/* focused */
@@ -167,25 +149,7 @@ export const chipStyle = css`
 		border: none;
 	}
 
-	/* disabled */
 	:host([disabled]) {
 		cursor: not-allowed;
 	}
-	.ds-chip-wrapper.disabled {
-		pointer-events: none;
-		background: var(--ds-chips-background-disabled);
-		cursor: not-allowed;
-	}
-	.ds-chip-wrapper.disabled ::slotted(*),
-	.ds-chip-wrapper:disabled .ds-chip-slot-label {
-		color: var(--ds-chips-label-color-disabled);
-	}
-	.ds-chip-wrapper.disabled ::slotted([slot='icon']) {
-		color: var(--ds-chips-icon-color-disabled) !important;
-		fill: var(--ds-chips-icon-color-disabled) !important;
-	}
-
-	.ds-chip-wrapper.disabled .ds-chip-x-button  > svg {
-    color: var(--ds-chips-skip-color-disabled);
-}
 `;
