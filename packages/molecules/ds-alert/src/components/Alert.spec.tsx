@@ -1,5 +1,5 @@
-import { html } from "atomico";
-import { fixture } from "atomico/test-dom";
+import { html } from '@karinmelissa/config/html';
+import { fixture } from '@karinmelissa/config/test-dom';
 import { Alert } from "../index";
 
 describe("Alert test", () => {
@@ -125,4 +125,37 @@ describe("Alert test", () => {
     const css = el.shadowRoot.querySelector("style").textContent;
     expect(css).toContain("--ds-alert--font-color:var(--ds-globals-color-neutrals-100)");
   });
+});
+
+describe('ds-alert 2.0', () => {
+	test('cerrar emite ds-close y después CloseAlert (deprecado)', async () => {
+		const el: any = fixture(html`<${Alert} closeButton title="Hecho"></${Alert}>`);
+		await el.mounted;
+		await el.updated;
+		const order: string[] = [];
+		const on = (e: Event) => order.push(e.type);
+		document.addEventListener('ds-close', on);
+		document.addEventListener('CloseAlert', on);
+		el.shadowRoot.querySelector('button.close-icon').click();
+		await el.updated;
+		document.removeEventListener('ds-close', on);
+		document.removeEventListener('CloseAlert', on);
+		expect(order).toEqual(['ds-close', 'CloseAlert']);
+		expect(el.show).toBe(false);
+	});
+});
+
+describe('ds-alert botones de acción', () => {
+	test('oculta con botones en content-button no falla y los tiñe al mostrarse', async () => {
+		const el: any = fixture(html`<${Alert} type="error" show=${false}>
+			<div slot="content-button"><button>Reintentar</button></div>
+		</${Alert}>`);
+		await el.mounted;
+		await el.updated;
+		expect(el.shadowRoot.querySelector('.alert-wrapper')).toBeNull();
+		el.show = true;
+		await el.updated;
+		await el.updated;
+		expect(el.querySelector('button').getAttribute('state')).toBe('error');
+	});
 });

@@ -1,17 +1,50 @@
-import { c, css, Props } from "atomico";
+import { c, css, type InferProps } from "atomico";
 import { customProperties } from "../button.style";
 
-/**
- *
- * @param {import("atomico").Props<button.props>} props
- */
-function ButtonComponent({ variant, size, state, disabled, href, loading, icon, ariaLabel, name }: Props<typeof ButtonComponent>) {
+const ButtonProps = {
+  ariaLabel: String,
+  name: String,
+  variant: {
+    type: String,
+    reflect: true,
+    value: (): "primary" | "secondary" | "tertiary" => "primary",
+  },
+  size: {
+    type: String,
+    reflect: true,
+    value: (): "lg" | "md" | "sm" => "md",
+  },
+  state: {
+    type: String,
+    reflect: true,
+    value: (): "default" | "error" | "warning" | "success" | "info" => "default",
+  },
+  disabled: {
+    type: Boolean,
+    reflect: true,
+    value: (): boolean => false,
+  },
+  href: {
+    type: String,
+    reflect: true,
+    value: (): string => "",
+  },
+  loading: {
+    type: Boolean,
+    reflect: true,
+    value: (): boolean => false,
+  },
+  icon: { type: Boolean, reflect: true, value: (): boolean => false },
+};
+
+/** Button or link (with `href`) in three variants, five states and three sizes. */
+function ButtonView({ variant, size, state, disabled, href, loading, icon, ariaLabel, name }: InferProps<typeof ButtonProps>) {
   const Tag = href ? "a" : "button";
   const isDisabled = disabled || loading;
 
   return (
     <host shadowDom>
-      <style>{customProperties(variant, state)}</style>
+      <style>{customProperties(variant ?? "primary", state ?? "default")}</style>
       <Tag
         className={`button-size__${size} ${loading ? "is-loading" : ""} ${icon ? "button--icon" : ""}`} disabled={!href ? isDisabled : undefined}
         href={href || undefined}
@@ -44,44 +77,8 @@ function ButtonComponent({ variant, size, state, disabled, href, loading, icon, 
   );
 }
 
-ButtonComponent.props = {
-  ariaLabel: String,
-  name: String,
-  variant: {
-    type: String,
-    reflect: true,
-    value: (): "primary" | "secondary" | "tertiary" => "primary",
-  },
-  size: {
-    type: String,
-    reflect: true,
-    value: (): "lg" | "md" | "sm" => "md",
-  },
-  state: {
-    type: String,
-    reflect: true,
-    value: (): "default" | "error" | "warning" | "success" | "info" => "default",
-  },
-  disabled: {
-    type: Boolean,
-    reflect: true,
-    value: false,
-  },
-  href: {
-    type: String,
-    reflect: true,
-    value: "",
-  },
-  loading: {
-    type: Boolean,
-    reflect: true,
-    value: false,
-  },
-  icon: { type: Boolean, reflect: true, value: false }
-};
-
 /* Estilos */
-ButtonComponent.styles = [
+const ButtonStyles = [
   css`
     button,
     a {
@@ -202,4 +199,4 @@ ButtonComponent.styles = [
   `,
 ];
 
-export const Button = c(ButtonComponent);
+export const Button = c(ButtonView, { props: ButtonProps, styles: ButtonStyles });

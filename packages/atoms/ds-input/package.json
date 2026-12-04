@@ -10,7 +10,7 @@
     "start": "vite",
     "build:types": "tsc -p tsconfig.build.json",
     "build:compile": "library \"src/**/*\"",
-    "build:exports": "exports \"lib/**/*\" \"types/**/*\" --wrappers",
+    "build:exports": "exports \"lib/**/*\" \"types/**/*\"",
     "build": "pnpm run build:types && pnpm run build:compile && pnpm run build:exports",
     "test": "vitest run",
     "test:watch": "vitest",
@@ -18,7 +18,6 @@
     "typecheck": "tsc -p tsconfig.build.json --noEmit --emitDeclarationOnly false"
   },
   "dependencies": {
-    "@atomico/hooks": "catalog:",
     "atomico": "catalog:"
   },
   "devDependencies": {
@@ -31,34 +30,14 @@
     "vite": "catalog:",
     "vitest": "catalog:"
   },
-  "peerDependencies": {
-    "@atomico/react": "catalog:",
-    "@atomico/vue": "catalog:"
-  },
-  "peerDependenciesMeta": {
-    "@atomico/react": {
-      "optional": true
-    },
-    "@atomico/vue": {
-      "optional": true
-    }
-  },
   "exports": {
     ".": {
       "types": "./types/index.d.ts",
       "default": "./lib/index.js"
     },
-    "./preact": {
-      "types": "./wrapper/preact.d.ts",
-      "default": "./wrapper/preact.js"
-    },
-    "./react": {
-      "types": "./wrapper/react.d.ts",
-      "default": "./wrapper/react.js"
-    },
-    "./css/input.style": {
-      "types": "./types/css/input.style.d.ts",
-      "default": "./lib/css/input.style.js"
+    "./components/form": {
+      "types": "./types/components/form.d.ts",
+      "default": "./lib/components/form.js"
     },
     "./components/Input": {
       "types": "./types/components/Input.d.ts",
@@ -72,27 +51,18 @@
       "types": "./types/components/types.d.ts",
       "default": "./lib/components/types.js"
     },
-    "./vue": {
-      "types": "./wrapper/vue.d.ts",
-      "default": "./wrapper/vue.js"
+    "./css/input.style": {
+      "types": "./types/css/input.style.d.ts",
+      "default": "./lib/css/input.style.js"
+    },
+    "./jsx": {
+      "types": "./types/jsx.d.ts"
     }
   },
   "typesVersions": {
     "*": {
-      "Input": [
-        "./types/components/Input.d.ts"
-      ],
-      "index": [
-        "./types/index.d.ts"
-      ],
-      "react": [
-        "wrapper/react.d.ts"
-      ],
-      "preact": [
-        "wrapper/preact.d.ts"
-      ],
-      "types": [
-        "./types/components/types.d.ts"
+      "components/form": [
+        "types/components/form.d.ts"
       ],
       "components/Input": [
         "types/components/Input.d.ts"
@@ -106,8 +76,8 @@
       "css/input.style": [
         "types/css/input.style.d.ts"
       ],
-      "vue": [
-        "wrapper/vue.d.ts"
+      "jsx": [
+        "types/jsx.d.ts"
       ]
     }
   },
@@ -116,7 +86,6 @@
   "files": [
     "lib",
     "types",
-    "wrapper",
     "custom-elements.json"
   ]
 }

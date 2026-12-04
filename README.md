@@ -3,9 +3,9 @@
 A **UI Kit pattern library** based on **Web Components**.
 
 ## 🔧 Tech Stack 
-- Atomico with Shadow DOM.
+- Atomico 2 with Shadow DOM.
 - Vite 7 for development and building (`@atomico/vite`).
-- Vitest browser mode in Chrome (`atomico/test-dom`) for unit tests; Storybook story tests in Chrome with axe.
+- Vitest browser mode in Chrome (`fixture` from `@karinmelissa/config/test-dom`) for unit tests; Storybook story tests in Chrome with axe.
 - ESLint (with `jsx-a11y`) and TypeScript checks, enforced by a Husky pre-commit hook and CI.
 - Storybook as the documentation tool.
 - Style dictionary for token management.
@@ -32,9 +32,53 @@ pnpm install
 pnpm run build-all
 ````
 
-> `lib/`, `types/`, `wrapper/` (in each package) and `public/themes/css/` are **build output**: they are
+> `lib/`, `types/` (in each package) and `public/themes/css/` are **build output**: they are
 > not versioned and must never be edited by hand. Change the files in `src/` (or `packages/ds-tokens/tokens`)
 > and run `pnpm run build-all` again.
+
+## 🧩 Using the components
+
+Each package registers its element on import. The elements work as they are in any framework.
+2.0 publishes no framework wrappers.
+
+```js
+import '@karinmelissa/ds-checkbox';
+
+const checkbox = document.querySelector('ds-checkbox');
+checkbox.addEventListener('ds-change', (e) => console.log(e.detail.checked));
+```
+
+Events are named `ds-<verb>` (`ds-change`, `ds-input`, `ds-click`, `ds-search`, `ds-close`), bubble
+and cross the shadow boundary. The 1.x names (`ChangeCheckbox`, `OnInput`…) are still dispatched
+right after, deprecated, until 3.0.
+
+**React 19** renders custom elements natively. Import the JSX types once to get typed props and events:
+
+```tsx
+import '@karinmelissa/ds-checkbox';
+import type {} from '@karinmelissa/ds-checkbox/jsx';
+
+<ds-checkbox label="Accept" onds-change={(e) => setAccepted(e.detail.checked)} />;
+```
+
+React 18 does not pass properties or custom events to custom elements: use a `ref` and
+`addEventListener`, or upgrade to React 19.
+
+**Vue and Preact:** use the tag directly. In Vue, mark `ds-` tags as custom elements
+(`compilerOptions.isCustomElement: (tag) => tag.startsWith('ds-')`) and listen with `@ds-change`.
+
+**Forms:** `ds-input`, `ds-checkbox` and `ds-select` are form-associated. Give them a `name` and they
+take part in `FormData`, `form.reset()`, a disabled `<fieldset>` and `required` validation like
+native fields:
+
+```html
+<form>
+  <ds-input name="email" type="email" label="Email" required></ds-input>
+  <ds-select name="fruit" label="Fruit">…</ds-select>
+  <ds-checkbox name="terms" label="I accept" required></ds-checkbox>
+  <button>Send</button>
+</form>
+```
 
 ## 🛠️ Development
 
@@ -126,7 +170,7 @@ The repository carries the context and tools an agent needs to build components 
 | `pnpm run check:components` | The component contract CI enforces on any component, written by a person or an agent |
 
 Example prompt: *"Create a ds-badge atom with variants success, warning and error, and a dismiss
-button that emits DismissBadge."*
+button that emits ds-dismiss."*
 
 ## 📦 Add Dependencies to a Package
 Install dependencies from the root, targeting the package. If the dependency is shared by several
@@ -160,7 +204,7 @@ and the release job runs only after all of those pass.
 
 ## ✅ Testing
 Tests run with [Vitest](https://vitest.dev/) browser mode in Chrome (system Chrome through Playwright,
-shared config in `packages/config`), using `fixture` from `atomico/test-dom`. Each package keeps its specs next
+shared config in `packages/config`), using `fixture` from `@karinmelissa/config/test-dom`. Each package keeps its specs next
 to the component (`src/components/*.spec.tsx`) and must reach **70% coverage** (lines, statements,
 functions and branches); below that, `test-all` and CI fail.
 

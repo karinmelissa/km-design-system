@@ -10,7 +10,7 @@
     "start": "vite",
     "build:types": "tsc -p tsconfig.build.json",
     "build:compile": "library \"src/**/*\"",
-    "build:exports": "exports \"lib/**/*\" \"types/**/*\" --wrappers",
+    "build:exports": "exports \"lib/**/*\" \"types/**/*\"",
     "build": "pnpm run build:types && pnpm run build:compile && pnpm run build:exports",
     "test": "vitest run",
     "test:watch": "vitest",
@@ -19,7 +19,6 @@
     "typecheck": "tsc -p tsconfig.build.json --noEmit --emitDeclarationOnly false"
   },
   "dependencies": {
-    "@atomico/hooks": "catalog:",
     "atomico": "catalog:"
   },
   "devDependencies": {
@@ -32,30 +31,10 @@
     "vite": "catalog:",
     "vitest": "catalog:"
   },
-  "peerDependencies": {
-    "@atomico/react": "catalog:",
-    "@atomico/vue": "catalog:"
-  },
-  "peerDependenciesMeta": {
-    "@atomico/react": {
-      "optional": true
-    },
-    "@atomico/vue": {
-      "optional": true
-    }
-  },
   "exports": {
     ".": {
       "types": "./types/index.d.ts",
       "default": "./lib/index.js"
-    },
-    "./preact": {
-      "types": "./wrapper/preact.d.ts",
-      "default": "./wrapper/preact.js"
-    },
-    "./react": {
-      "types": "./wrapper/react.d.ts",
-      "default": "./wrapper/react.js"
     },
     "./components/Alert": {
       "types": "./types/components/Alert.d.ts",
@@ -69,25 +48,12 @@
       "types": "./types/css/alert.style.d.ts",
       "default": "./lib/css/alert.style.js"
     },
-    "./vue": {
-      "types": "./wrapper/vue.d.ts",
-      "default": "./wrapper/vue.js"
+    "./jsx": {
+      "types": "./types/jsx.d.ts"
     }
   },
   "typesVersions": {
     "*": {
-      "index": [
-        "./types/index.d.ts"
-      ],
-      "react": [
-        "wrapper/react.d.ts"
-      ],
-      "preact": [
-        "wrapper/preact.d.ts"
-      ],
-      "Alert": [
-        "./types/components/Alert.d.ts"
-      ],
       "components/Alert": [
         "types/components/Alert.d.ts"
       ],
@@ -97,8 +63,8 @@
       "css/alert.style": [
         "types/css/alert.style.d.ts"
       ],
-      "vue": [
-        "wrapper/vue.d.ts"
+      "jsx": [
+        "types/jsx.d.ts"
       ]
     }
   },
@@ -107,7 +73,6 @@
   "files": [
     "lib",
     "types",
-    "wrapper",
     "custom-elements.json"
   ]
 }

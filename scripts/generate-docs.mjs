@@ -51,7 +51,7 @@ function apiSection(elements) {
     const props = (el.members ?? []).filter((m) => m.kind === "field");
     const sections = [
       ["Properties", ["Property", "Attribute", "Type", "Default", "Reflects"], props.map((m) => [code(m.name), code(m.attribute), code(m.type?.text), code(m.default), m.reflects ? "yes" : ""])],
-      ["Events", ["Event", "Type", "Description"], (el.events ?? []).map((e) => [code(e.name), code(e.type?.text), esc(e.description)])],
+      ["Events", ["Event", "Type", "Description"], (el.events ?? []).map((e) => [code(e.name), code(e.type?.text), esc(e.deprecated ? `Deprecated: ${e.deprecated}` : e.description)])],
       ["Slots", ["Slot", "Description"], (el.slots ?? []).map((s) => [s.name ? code(s.name) : "(default)", esc(s.description)])],
       ["CSS custom properties", ["Property", "Description"], (el.cssProperties ?? []).map((c) => [code(c.name), esc(c.description)])],
       ["CSS parts", ["Part", "Description"], (el.cssParts ?? []).map((c) => [code(c.name), esc(c.description)])],
@@ -79,9 +79,9 @@ function llms(all) {
   const lines = [
     "# @karinmelissa/uikit",
     "",
-    "> Design system of framework-agnostic Web Components built with Atomico (functional components + JSX, Shadow DOM, CSS-in-TS). Every component is its own npm package `@karinmelissa/ds-<name>` that registers the custom element `<ds-<name>>`; React, Preact and Vue wrappers are generated with @atomico/exports. Styling comes from design tokens (CSS custom properties `--ds-*`) with 4 brand themes (`data-brand`) and light/dark mode (`data-mode`).",
+    "> Design system of framework-agnostic Web Components built with Atomico (functional components + JSX, Shadow DOM, CSS-in-TS). Every component is its own npm package `@karinmelissa/ds-<name>` that registers the custom element `<ds-<name>>` and ships React 19 JSX types (`@karinmelissa/ds-<name>/jsx`); there are no framework wrappers: React 19, Vue and Preact render the custom elements directly. `ds-input`, `ds-checkbox` and `ds-select` are form-associated (they submit, reset and validate with their `<form>`). Styling comes from design tokens (CSS custom properties `--ds-*`) with 4 brand themes (`data-brand`) and light/dark mode (`data-mode`).",
     "",
-    "Usage: `import '@karinmelissa/ds-button';` then `<ds-button variant=\"primary\">Save</ds-button>`. Custom events are dispatched with the names listed below (`addEventListener('ChangeCheckbox', ...)`).",
+    "Usage: `import '@karinmelissa/ds-button';` then `<ds-button variant=\"primary\">Save</ds-button>`. Custom events are named `ds-<verb>` (`addEventListener('ds-change', ...)`); the 1.x names (`ChangeCheckbox`, `ClickChip`…) are still dispatched during 2.x and removed in 3.0.",
     "",
     "## Components",
     "",
@@ -89,7 +89,7 @@ function llms(all) {
   for (const p of all) {
     for (const el of p.elements) {
       const attrs = (el.attributes ?? []).map((a) => `${a.name}${a.type?.text ? `: ${flat(a.type.text)}` : ""}`).join("; ");
-      const events = (el.events ?? []).map((e) => e.name).join(", ");
+      const events = (el.events ?? []).map((e) => (e.deprecated ? `${e.name} (deprecated)` : e.name)).join(", ");
       const slots = (el.slots ?? []).map((s) => s.name || "default").join(", ");
       lines.push(
         `- [<${el.tagName}>](${rel(path.join(p.pkgDir, "README.md"))}): ${p.pkg.description ?? ""} Package \`${p.pkg.name}\` (${p.level}).` +

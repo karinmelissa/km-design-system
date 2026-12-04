@@ -63,6 +63,9 @@ jobs:
       - name: Typecheck
         run: pnpm run typecheck
 
+      - name: React JSX types compile
+        run: pnpm run check:jsx-types
+
       - name: Test (with coverage thresholds)
         run: pnpm run test-all
 

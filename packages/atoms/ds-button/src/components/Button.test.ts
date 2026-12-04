@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from "vitest";
-import { html } from "atomico";
-import { fixture } from "atomico/test-dom";
+import { html } from '@karinmelissa/config/html';
+import { fixture } from '@karinmelissa/config/test-dom';
 import { Button } from "../index";
 
 type ButtonElement = InstanceType<typeof Button>;

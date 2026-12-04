@@ -1,5 +1,5 @@
-import { html } from 'atomico';
-import { fixture } from 'atomico/test-dom';
+import { html } from '@karinmelissa/config/html';
+import { fixture } from '@karinmelissa/config/test-dom';
 import { Chip } from '../index';
 
 describe('Test ds-chip ', () => {
@@ -143,5 +143,38 @@ describe('Test ds-chip ', () => {
 			await el.mounted;
 			expect(el.shadowRoot.querySelector(".ds-chip-x-button").getAttribute("aria-hidden")).toBe("true");
 		});
+	});
+});
+
+describe('ds-chip eventos 2.0', () => {
+	it('emite ds-click con { selected } y después ClickChip (deprecado) con el mismo detail', async () => {
+		const el: any = fixture(html`<${Chip}>Diseño</${Chip}>`);
+		await el.mounted;
+		const order: string[] = [];
+		const details: unknown[] = [];
+		const onEvent = (e: Event) => {
+			order.push(e.type);
+			details.push((e as CustomEvent).detail);
+		};
+		document.addEventListener('ds-click', onEvent);
+		document.addEventListener('ClickChip', onEvent);
+		el.shadowRoot.querySelector('[role="button"]').click();
+		await el.updated;
+		document.removeEventListener('ds-click', onEvent);
+		document.removeEventListener('ClickChip', onEvent);
+		expect(order).toEqual(['ds-click', 'ClickChip']);
+		expect(details).toEqual([{ selected: true }, { selected: true }]);
+	});
+
+	it('deshabilitado no emite eventos', async () => {
+		const el: any = fixture(html`<${Chip} disabled>Diseño</${Chip}>`);
+		await el.mounted;
+		let count = 0;
+		el.addEventListener('ds-click', () => count++);
+		el.addEventListener('ClickChip', () => count++);
+		el.shadowRoot.querySelector('[role="button"]').click();
+		await el.updated;
+		expect(count).toBe(0);
+		expect(el.selected).toBe(false);
 	});
 });

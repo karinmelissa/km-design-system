@@ -1,25 +1,23 @@
-import { c, useProp, Props, useEvent, Host } from 'atomico';
+import { c, useProp, useEvent, type InferProps } from 'atomico';
 import { chipStyle } from '../css/chip.style';
 import { ChipPropsType } from './Chip.type';
 
-function ChipComponent({
-	selected,
-	disabled,
-	ariaLabel,
-}: Props<typeof ChipComponent.props>): Host<{
-	onClick: Event;
-}> {
-	const [, setSelected] = useProp('selected');
-	const dispatchEventClick = useEvent('ClickChip', {
-		bubbles: !disabled,
-		composed: true,
-	});
+export type ChipClickDetail = { selected: boolean };
+
+/** Toggleable chip for filters and selections; dispatches `ds-click` with the new state. */
+function ChipView({ selected, disabled, ariaLabel }: InferProps<typeof ChipPropsType>) {
+	const [, setSelected] = useProp<boolean>('selected');
+	const dispatchClick = useEvent<ChipClickDetail>('ds-click', { bubbles: true, composed: true });
+	/** @deprecated 1.x name, dispatched until 3.0 */
+	const dispatchLegacyClick = useEvent<ChipClickDetail>('ClickChip', { bubbles: true, composed: true });
 
 	const toggle = (e: Event) => {
 		e.stopPropagation();
 		if (disabled) return;
-		setSelected(!selected);
-		dispatchEventClick();
+		const next = !selected;
+		setSelected(next);
+		dispatchClick({ selected: next });
+		dispatchLegacyClick({ selected: next });
 	};
 
 	const handleKeyDown = (e: KeyboardEvent) => {
@@ -76,9 +74,4 @@ function ChipComponent({
 	);
 }
 
-ChipComponent.props = ChipPropsType;
-
-/* Acá manejamos los estilos que no dependen de una variable para realizar al */
-ChipComponent.styles = [chipStyle];
-
-export const Chip = c(ChipComponent);
+export const Chip = c(ChipView, { props: ChipPropsType, styles: [chipStyle] });

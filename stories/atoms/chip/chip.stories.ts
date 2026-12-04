@@ -1,6 +1,6 @@
 import { define } from '@atomico/storybook';
 import { Chip } from '@karinmelissa/ds-chip';
-import { html } from 'atomico';
+import { html } from '@karinmelissa/config/html';
 import { expect, fn, waitFor } from 'storybook/test';
 import { part, shadowOf } from '../../shadow';
 
@@ -14,19 +14,19 @@ const { args, argTypes } = define(Chip, {
 	},
 });
 
-type ChipArgs = typeof Chip.props & { label: string; withIcon: boolean; onClickChip: () => void };
+type ChipArgs = typeof Chip.props & { label: string; withIcon: boolean; onDsClick: () => void };
 
 export default {
 	title: 'Atoms/Chip',
 	component: 'ds-chip',
-	args: { ...args, label: 'Design', withIcon: true, onClickChip: fn() },
+	args: { ...args, label: 'Design', withIcon: true, onDsClick: fn() },
 	argTypes,
 	render: (props: ChipArgs) =>
 		html`<ds-chip
 			selected=${props.selected}
 			disabled=${props.disabled}
 			ariaLabel=${props.ariaLabel}
-			onClickChip=${props.onClickChip}
+			onds-click=${props.onDsClick}
 			>${props.withIcon
 				? html`<svg slot="icon" aria-hidden="true" viewBox="0 0 16 16" width="16" height="16">
 						<circle cx="8" cy="5" r="3" fill="currentColor" />
@@ -48,7 +48,7 @@ export const Playground = {
 		await expect(chip).toHaveAttribute('aria-pressed', 'false');
 		await userEvent.click(chip);
 		await waitFor(() => expect(chip).toHaveAttribute('aria-pressed', 'true'));
-		await expect(args.onClickChip).toHaveBeenCalledTimes(1);
+		await expect(args.onDsClick).toHaveBeenCalledTimes(1);
 	},
 };
 
@@ -61,7 +61,7 @@ export const Selected = {
 		chip.focus();
 		await userEvent.keyboard('{Enter}');
 		await waitFor(() => expect(chip).toHaveAttribute('aria-pressed', 'false'));
-		await expect(args.onClickChip).toHaveBeenCalledTimes(1);
+		await expect(args.onDsClick).toHaveBeenCalledTimes(1);
 	},
 };
 

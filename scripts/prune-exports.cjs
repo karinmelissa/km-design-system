@@ -3,10 +3,9 @@
 // `@atomico/exports` adds package.json export entries but never removes stale
 // ones. This script removes export/typesVersions entries whose targets do not
 // exist (checked case-sensitively, as on Linux), drops test/spec entries and a
-// stale "module" field, and ensures a "files" whitelist. Run by `build-all`.
-//
-// `@atomico/exports --wrappers` also resets the wrapper peer dependencies to "*" on
-// every build; this script puts back the ranges kept in the pnpm catalog.
+// stale "module" field, and ensures a "files" whitelist. It also adds the `./jsx`
+// export (React JSX types written by scripts/generate-jsx-types.mjs). Run last by
+// `build-all`.
 const fs = require("fs");
 const path = require("path");
 
@@ -23,7 +22,6 @@ function existsExact(pkgDir, rel) {
   }
   return fs.existsSync(cur);
 }
-const WRAPPER_PEERS = ["@atomico/react", "@atomico/vue"];
 const isTest = (s) => /\.(spec|test)(\.d)?(\.[cm]?[jt]sx?)?$|\.(spec|test)$/.test(s);
 
 const dirs = ["atoms", "molecules"].flatMap((g) =>
@@ -56,11 +54,29 @@ for (const dir of dirs) {
     else tv[key] = keep;
   }
 
-  if (!pkg.files) { pkg.files = ["lib", "types", "wrapper"]; log.push("+files"); }
+  if (!pkg.files) { pkg.files = ["lib", "types", "custom-elements.json"]; log.push("+files"); }
 
-  for (const peer of WRAPPER_PEERS) {
-    if (pkg.peerDependencies?.[peer] === "*") pkg.peerDependencies[peer] = "catalog:";
+  // 2.0 ships no framework wrappers: drop wrapper peers a `--wrappers` build left behind
+  for (const peer of ["@atomico/react", "@atomico/vue"]) {
+    if (pkg.peerDependencies?.[peer]) { log.push(`peer ${peer}`); delete pkg.peerDependencies[peer]; }
+    if (pkg.peerDependenciesMeta?.[peer]) delete pkg.peerDependenciesMeta[peer];
   }
+  for (const field of ["peerDependencies", "peerDependenciesMeta"]) {
+    if (pkg[field] && Object.keys(pkg[field]).length === 0) delete pkg[field];
+  }
+
+  if (existsExact(dir, "types/jsx.d.ts")) {
+    pkg.exports = { ...pkg.exports, "./jsx": { types: "./types/jsx.d.ts" } };
+    if (tv) tv.jsx = ["types/jsx.d.ts"];
+  }
+
+  // `@atomico/exports` writes entries in build-completion order, which varies between
+  // runs: sort them (".", then alphabetical, "./jsx" last) so the build is idempotent.
+  const rank = (k) => (k === "." ? 0 : /^\.?\/?jsx$/.test(k) ? 2 : 1);
+  const sorted = (obj) =>
+    Object.fromEntries(Object.entries(obj).sort(([a], [b]) => rank(a) - rank(b) || a.localeCompare(b)));
+  if (pkg.exports) pkg.exports = sorted(pkg.exports);
+  if (tv) pkg.typesVersions["*"] = sorted(tv);
 
   // Always write the canonical format: `@atomico/exports` rewrites package.json
   // with an extra blank line and no final newline, which left the tree dirty after

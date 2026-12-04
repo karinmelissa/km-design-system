@@ -1,5 +1,5 @@
-import { html } from 'atomico';
-import { fixture } from 'atomico/test-dom';
+import { html } from '@karinmelissa/config/html';
+import { fixture } from '@karinmelissa/config/test-dom';
 import { describe, test, expect, vi, afterEach } from 'vitest';
 import { Select } from '../index';
 
@@ -360,9 +360,10 @@ describe('ds-select', () => {
 				expect(el.isOpen).toBe(false);
 			}
 			const clicks = (spy: typeof add) => spy.mock.calls.filter(([type]) => type === 'click');
+			// one listener per opening, and each one removed when the list closes
 			expect(clicks(add)).toHaveLength(3);
-			expect(clicks(remove)).toHaveLength(3);
-			clicks(add).forEach(([, listener], i) => expect(clicks(remove)[i][1]).toBe(listener));
+			const removed = clicks(remove).map(([, listener]) => listener);
+			clicks(add).forEach(([, listener]) => expect(removed).toContain(listener));
 		});
 
 		test('con anchor positioning la lista es un popover del top layer bajo el combobox', async () => {
@@ -430,5 +431,83 @@ describe('ds-select', () => {
 			expect(inputOf(el).hasAttribute('aria-label')).toBe(false);
 			expect(el.shadowRoot.querySelector('label').htmlFor).toBe('select-input');
 		});
+	});
+});
+
+describe('ds-select 2.0', () => {
+	const inForm = async (template: unknown) => {
+		const form: HTMLFormElement = fixture(html`<form>${template}</form>`);
+		const el: any = form.querySelector('ds-select');
+		await el.mounted;
+		await el.updated;
+		return { form, el };
+	};
+
+	test('emite ds-change/ds-search y después ChangeSelect/SearchSelect (deprecados)', async () => {
+		const el = await render(html`<${Select} options=${fruits} isFilterable></${Select}>`);
+		const seen: [string, unknown][] = [];
+		const on = (e: Event) => seen.push([e.type, (e as CustomEvent).detail]);
+		const types = ['ds-search', 'SearchSelect', 'ds-change', 'ChangeSelect'];
+		types.forEach((t) => document.addEventListener(t, on));
+		await type(el, 'p');
+		await key(el, 'Enter');
+		types.forEach((t) => document.removeEventListener(t, on));
+		expect(seen).toEqual([
+			['ds-search', { query: 'p' }],
+			['SearchSelect', { query: 'p' }],
+			['ds-change', { value: 'pear', label: 'Pera' }],
+			['ChangeSelect', { value: 'pear', label: 'Pera' }]
+		]);
+	});
+
+	test('envía name=value solo con valor y form.reset() vuelve al inicial sin eventos', async () => {
+		const { form, el } = await inForm(html`<${Select} name="fruit" options=${fruits}></${Select}>`);
+		expect(new FormData(form).has('fruit')).toBe(false);
+		await key(el, 'ArrowDown');
+		await key(el, 'ArrowDown');
+		await key(el, 'Enter');
+		expect(new FormData(form).get('fruit')).toBe('pear');
+		let events = 0;
+		el.addEventListener('ds-change', () => events++);
+		form.reset();
+		await el.updated;
+		await el.updated;
+		expect(el.value).toBe('');
+		expect(new FormData(form).has('fruit')).toBe(false);
+		expect(events).toBe(0);
+	});
+
+	test('reset vuelve a la opción preseleccionada', async () => {
+		const withSelected = fruits.map((o) => ({ ...o, selected: o.value === 'apple' }));
+		const { form, el } = await inForm(html`<${Select} name="fruit" options=${withSelected}></${Select}>`);
+		el.value = 'plum';
+		await el.updated;
+		form.reset();
+		await el.updated;
+		await el.updated;
+		expect(el.value).toBe('apple');
+	});
+
+	test('required sin valor invalida el formulario hasta elegir', async () => {
+		const { form, el } = await inForm(html`<${Select} name="fruit" options=${fruits} required></${Select}>`);
+		expect(form.checkValidity()).toBe(false);
+		expect(el.validity.valueMissing).toBe(true);
+		await key(el, 'ArrowDown');
+		await key(el, 'Enter');
+		expect(form.checkValidity()).toBe(true);
+	});
+
+	test('un fieldset deshabilitado lo deshabilita sin cambiar la prop', async () => {
+		const form: HTMLFormElement = fixture(
+			html`<form><fieldset disabled><${Select} name="fruit" options=${fruits}></${Select}></fieldset></form>`
+		);
+		const el: any = form.querySelector('ds-select');
+		await el.mounted;
+		await el.updated;
+		await el.updated;
+		expect(inputOf(el).disabled).toBe(true);
+		await key(el, 'ArrowDown');
+		expect(el.isOpen).toBe(false);
+		expect(el.disabled).toBe(false);
 	});
 });

@@ -20,7 +20,8 @@ _Generated from `custom-elements.json` by `pnpm run docs`. Do not edit this sect
 
 | Event | Type | Description |
 |---|---|---|
-| `CloseModal` | `CustomEvent` |  |
+| `ds-close` | `CustomEvent` |  |
+| `CloseModal` | `CustomEvent` | Deprecated: Use `ds-close`; removed in 3.0. |
 
 #### Slots
 

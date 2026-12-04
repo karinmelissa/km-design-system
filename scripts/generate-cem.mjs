@@ -62,6 +62,40 @@ function componentSource(srcDir, exportName) {
 const declaresComponent = (f) => /export const \w+\s*=\s*c\(/.test(fs.readFileSync(f, "utf8"));
 
 const uniq = (list) => [...new Set(list)];
+
+// 1.x event names, still dispatched during 2.x next to their ds-* replacement
+const DEPRECATED_EVENTS = {
+  ChangeCheckbox: "ds-change",
+  ClickChip: "ds-click",
+  OnInput: "ds-input",
+  OnChange: "ds-change",
+  ChangeSelect: "ds-change",
+  SearchSelect: "ds-search",
+  OptionClick: "ds-option-click",
+  CloseAlert: "ds-close",
+  CloseModal: "ds-close",
+};
+
+// Detail type of useEvent<T>: inline, primitive, or a local `type T = {...}` alias,
+// so the manifest (and the ./jsx types) carry its shape.
+function detailType(generic, src) {
+  if (!generic) return undefined;
+  const name = generic.trim();
+  const alias = src.match(new RegExp(`type\\s+${name}\\s*=\\s*(\\{[^}]*\\}|[^;]+);`));
+  return (alias ? alias[1] : name).replace(/\s+/g, " ").trim();
+}
+
+function describeEvents(own) {
+  const found = new Map();
+  for (const m of own.matchAll(/useEvent(?:<([^>]*)>)?\(\s*['"]([A-Za-z-]+)['"]/g)) {
+    if (!found.has(m[2])) found.set(m[2], detailType(m[1], own));
+  }
+  return [...found].map(([name, detail]) => ({
+    name,
+    type: { text: detail ? `CustomEvent<${detail}>` : "CustomEvent" },
+    ...(DEPRECATED_EVENTS[name] && { deprecated: `Use \`${DEPRECATED_EVENTS[name]}\`; removed in 3.0.` }),
+  }));
+}
 const kebab = (s) => s.replace(/([a-z0-9])([A-Z])/g, "$1-$2").toLowerCase();
 const typeName = (t) => (typeof t === "function" ? t.name : "unknown").toLowerCase();
 
@@ -131,9 +165,7 @@ for (const group of ["atoms", "molecules"]) {
         attributes,
         members,
         // events and slots are read from the package sources
-        events: uniq([...own.matchAll(/useEvent(?:<[^>]*>)?\(\s*['"]([A-Za-z]+)['"]/g)].map((m) => m[1])).map(
-          (name) => ({ name, type: { text: "CustomEvent" } })
-        ),
+        events: describeEvents(own),
         slots: uniq(
           [...own.matchAll(/<slot\b([^>]*)>/g)].map((m) => m[1].match(/\bname=["']([^"']+)["']/)?.[1] ?? "")
         ).map((name) => ({ name, description: name ? `Slot "${name}"` : "Default slot" })),

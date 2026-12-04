@@ -6,7 +6,9 @@ context: |
   Packages: packages/ds-tokens (Style Dictionary; v2 semantic roles --ds-color-*,
   4 brand themes via data-brand, dark mode via data-mode), packages/atoms/ds-*,
   packages/molecules/ds-*. Styles are CSS-in-TS (css from atomico), component
-  tokens --ds-<name>--<property> pointing at the semantic roles.
+  tokens --ds-<name>--<property> pointing at the semantic roles. Atomico 2
+  (c(view, { props, styles, form })), events named ds-<verb>, form fields
+  form-associated, no framework wrappers (React 19 JSX types under ./jsx).
   Quality gates (CI): ESLint + jsx-a11y, typecheck, Vitest unit tests (Chrome, 70%
   coverage), every Storybook story as a test in Chrome with axe, component contract
   (scripts/check-components.mjs), generated docs up to date.

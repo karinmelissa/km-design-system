@@ -83,7 +83,7 @@ Where `{layer}` is `atoms` or `molecules`, `{Name}` is PascalCase (e.g. `Badge`)
     "start": "vite",
     "build:types": "tsc -p tsconfig.build.json",
     "build:compile": "library \"src/**/*\"",
-    "build:exports": "exports \"lib/**/*\" \"types/**/*\" --wrappers",
+    "build:exports": "exports \"lib/**/*\" \"types/**/*\"",
     "build": "pnpm run build:types && pnpm run build:compile && pnpm run build:exports",
     "test": "vitest run",
     "test:watch": "vitest",
@@ -91,7 +91,6 @@ Where `{layer}` is `atoms` or `molecules`, `{Name}` is PascalCase (e.g. `Badge`)
     "typecheck": "tsc -p tsconfig.build.json --noEmit --emitDeclarationOnly false"
   },
   "dependencies": {
-    "@atomico/hooks": "catalog:",
     "atomico": "catalog:"
   },
   "devDependencies": {
@@ -104,31 +103,22 @@ Where `{layer}` is `atoms` or `molecules`, `{Name}` is PascalCase (e.g. `Badge`)
     "vite": "catalog:",
     "vitest": "catalog:"
   },
-  "peerDependencies": {
-    "@atomico/react": "catalog:",
-    "@atomico/vue": "catalog:"
-  },
-  "peerDependenciesMeta": {
-    "@atomico/react": { "optional": true },
-    "@atomico/vue": { "optional": true }
-  },
   "exports": {
     ".": {
       "types": "./types/index.d.ts",
       "default": "./lib/index.js"
     },
-    "./react": {
-      "types": "./wrapper/react.d.ts",
-      "default": "./wrapper/react.js"
-    },
-    "./vue": {
-      "types": "./wrapper/vue.d.ts",
-      "default": "./wrapper/vue.js"
+    "./jsx": {
+      "types": "./types/jsx.d.ts"
     }
   },
   "types": "types/index.d.ts"
 }
 ```
+
+`exports` is written by the build (`@atomico/exports`, then `scripts/prune-exports.cjs`, which
+adds `./jsx`). There are **no framework wrappers**: React 19, Vue and Preact render the custom
+element directly, and `./jsx` gives React its typed props and `on<ds-event>` handlers.
 
 > For a **molecule** that imports another DS component (e.g. `ds-button`), add it to `dependencies`:
 > ```json
@@ -189,8 +179,11 @@ export const BadgeT = {
 
 **Prop rules:**
 - `reflect: true` → syncs the prop as an HTML attribute. Always use it, except for objects and arrays.
-- `value` as a function `()=>` → required when the type is a union (`"primary" | "secondary"`), so TypeScript infers the correct literal type.
-- `value` as a direct value → valid for `Boolean` (`value: false`) and plain `String` props.
+- `value` is **always a function** (`value: (): boolean => false`). Atomico 2 calls it to get the
+  default; a literal (`value: false`, `value: ''`) is ignored and the prop starts `undefined`.
+- The return type of `value` is the prop's type: write unions there (`(): 'sm' | 'md' => 'md'`).
+  For a union without a default, use `type: type<'a' | 'b'>(String)` (`type` from `atomico`).
+- A callback prop is `callback<() => void>()`; an event is **not** a prop (see `useEvent` below).
 
 ---
 
@@ -236,28 +229,31 @@ export const getToken = (variant: string) => {
 
 ### `src/components/{Name}.tsx`
 
-The main component. Follows the Atomico pattern: a function with `.props`, `.styles`, and a `c()` export.
+The main component. Atomico 2 pattern: a view typed with `InferProps`, and `c(view, { props, styles })`.
 
 ```tsx
 // src/components/Badge.tsx
-import { c, css, Props } from 'atomico';
+import { c, css, useEvent, type InferProps } from 'atomico';
 import { BadgeT } from './Badge.type';
 import { getToken } from '../css/badge.style';
 
-function BadgeComponent({ variant, size, label }: Props<typeof BadgeComponent>) {
+export type BadgeDismissDetail = { label: string };
+
+function BadgeView({ variant, size, label }: InferProps<typeof BadgeT>) {
+  // events: ds-<verb>, bubbling and composed, with a typed detail (it ends up in ./jsx)
+  const dispatchDismiss = useEvent<BadgeDismissDetail>('ds-dismiss', { bubbles: true, composed: true });
   return (
     <host shadowDom>
-      <style>{getToken(variant)}</style>
+      <style>{getToken(variant ?? 'default')}</style>
       <span class={`badge badge--${size}`}>
         <slot>{label}</slot>
+        <button type="button" aria-label="Dismiss" onclick={() => dispatchDismiss({ label: label ?? '' })}>×</button>
       </span>
     </host>
   );
 }
 
-BadgeComponent.props = BadgeT;
-
-BadgeComponent.styles = [
+const badgeStyles = [
   css`
     :host {
       display: inline-flex;
@@ -277,15 +273,19 @@ BadgeComponent.styles = [
   `,
 ];
 
-export const Badge = c(BadgeComponent);
+export const Badge = c(BadgeView, { props: BadgeT, styles: badgeStyles });
 ```
 
 **Component rules:**
 - Always use `<host shadowDom>` as the root — it enables the shadow DOM.
 - Inject `<style>{getToken(variant)}</style>` inside the host so reactive tokens re-evaluate on every render.
-- Static styles go in `ComponentName.styles = [css`...`]`.
+- Static styles go in the `styles` of the config: `c(View, { props, styles: [css`...`] })`.
+  `View.props = …` / `View.styles = …` are Atomico 1 and are ignored (the contract check fails on them).
 - Use `<slot>` for projected content. Use `name="start"` / `name="end"` for named slots.
-- The final export wraps with Atomico's `c()`: `export const Badge = c(BadgeComponent)`.
+- Events are `useEvent('ds-<verb>', { bubbles: true, composed: true })` with a typed detail.
+- A form field adds `form: true` to the config and uses `useInternals` (`setFormValue`,
+  `setValidity`), `useFormReset` and `useFormDisabled`; copy `ds-checkbox/src/components/form.ts`,
+  which also exposes `form`, `validity`, `checkValidity()`… on the element.
 
 ---
 
@@ -308,13 +308,14 @@ customElements.define('ds-badge', Badge);
 ### `src/components/{Name}.spec.tsx`
 
 Tests run with Vitest in a real Chrome (browser mode, shared config in `packages/config`), so
-Shadow DOM, focus, `<dialog>` and computed styles behave as for users. The canonical pattern
-uses Atomico's `fixture`:
+Shadow DOM, focus, `<dialog>` and computed styles behave as for users. Use `html` and `fixture`
+from `packages/config` (Atomico 2.2.0 has no `html`, and its `atomico/test-dom` fixture renders
+nothing because its `h` drops positional children):
 
 ```tsx
 // src/components/Badge.spec.tsx
-import { html } from 'atomico';
-import { fixture } from 'atomico/test-dom';
+import { html } from '@karinmelissa/config/html';
+import { fixture } from '@karinmelissa/config/test-dom';
 import { Badge } from '../index';
 import { describe, test, expect } from 'vitest';
 
@@ -375,10 +376,10 @@ Before opening a PR with a new component, verify:
 - [ ] Test file as `{Name}.spec.tsx`
 
 ### Code
-- [ ] All props have `type`, `reflect`, and `value`
+- [ ] All props have `type`, `reflect`, and a `value` **function**
 - [ ] Tokens named as `--ds-{name}--{property}`
-- [ ] Component exported via `c()`: `export const {Name} = c({Name}Component)`
-- [ ] Static styles in `.styles = [css\`...\`]`
+- [ ] Component exported via `c()`: `export const {Name} = c({Name}View, { props, styles })`
+- [ ] Events named `ds-<verb>`, `bubbles` and `composed`, with a typed detail
 - [ ] Reactive tokens injected as `<style>{getToken(variant)}</style>` inside `<host>`
 
 ### Tests
@@ -404,8 +405,8 @@ pnpm --filter @karinmelissa/ds-{name} test
 # Run tests with coverage
 pnpm --filter @karinmelissa/ds-{name} test:coverage
 
-# Generate React/Vue/Preact wrappers
-pnpm --filter @karinmelissa/ds-{name} build:exports
+# Manifest, React JSX types (./jsx) and their compile check
+pnpm run cem && pnpm run jsx-types && pnpm run check:jsx-types
 
 # Launch Storybook
 pnpm run storybook
@@ -431,7 +432,7 @@ The generator writes a working story file; this section explains how to extend i
 // stories/atoms/badge/badge.stories.ts
 import { define } from '@atomico/storybook';
 import { Badge } from '@karinmelissa/ds-badge';
-import { html } from 'atomico';
+import { html } from '@karinmelissa/config/html';
 import { expect, fn, waitFor } from 'storybook/test';
 import { part, shadowOf } from '../../shadow';
 
@@ -443,15 +444,15 @@ const { args, argTypes } = define(Badge, {
 	},
 });
 
-type BadgeArgs = typeof Badge.props & { label: string; onDismissBadge: () => void };
+type BadgeArgs = typeof Badge.props & { label: string; onDsDismiss: () => void };
 
 export default {
 	title: 'Atoms/Badge',      // explicit, so the sidebar groups stay "Atoms"/"Molecules"
 	component: 'ds-badge',     // the TAG NAME: links the stories to custom-elements.json
-	args: { ...args, label: 'New', onDismissBadge: fn() },
+	args: { ...args, label: 'New', onDsDismiss: fn() },
 	argTypes,
 	render: (props: BadgeArgs) =>
-		html`<ds-badge variant=${props.variant} onDismissBadge=${props.onDismissBadge}>${props.label}</ds-badge>`,
+		html`<ds-badge variant=${props.variant} onds-dismiss=${props.onDsDismiss}>${props.label}</ds-badge>`,
 	parameters: { docs: { canvas: { sourceState: 'shown' } }, layout: 'centered' },
 	tags: ['autodocs'],
 };
@@ -463,8 +464,8 @@ export default {
   the property, so no kebab-case conversion is needed.
 - **Slots are real markup** in `render` (`<svg slot="icon">`), never `innerHTML` strings.
   Model them with a text or boolean arg (`label`, `withIcon`).
-- **Events are `fn()` args** bound as `on<EventName>=${props.onX}`. Atomico keeps the
-  case, so `onDismissBadge` listens to `DismissBadge`. The calls show in the Actions
+- **Events are `fn()` args** bound as `on<event-name>=${props.onX}`. Atomico keeps the
+  name as written, so `onds-dismiss` listens to `ds-dismiss`. The calls show in the Actions
   panel and play functions can assert them. No `withActions` decorator.
 - Write `render` with `props.x`, not destructuring with `...rest`: the docs snippet
   shown to people and agents is generated from it.
@@ -496,7 +497,7 @@ export const Dismissible = {
 		const { host, root } = await shadowOf(canvasElement, 'ds-badge'); // waits for render
 		await userEvent.click(part(root, 'button.dismiss'));
 		await waitFor(() => expect(host).not.toBeVisible());
-		await expect(args.onDismissBadge).toHaveBeenCalledTimes(1);
+		await expect(args.onDsDismiss).toHaveBeenCalledTimes(1);
 	},
 };
 ```

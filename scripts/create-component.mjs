@@ -53,13 +53,11 @@ const pkg = {
   scripts: reference.scripts,
   dependencies: reference.dependencies,
   devDependencies: reference.devDependencies,
-  peerDependencies: reference.peerDependencies,
-  peerDependenciesMeta: reference.peerDependenciesMeta,
   // filled in by the build (exports) and by scripts/prune-exports.cjs
   exports: {},
   types: "types/index.d.ts",
   customElements: "custom-elements.json",
-  files: ["lib", "types", "wrapper", "custom-elements.json"],
+  files: ["lib", "types", "custom-elements.json"],
 };
 
 const files = {
@@ -68,7 +66,7 @@ const files = {
   [path.join(pkgDir, "tsconfig.build.json")]: `{\n  "extends": "@karinmelissa/config/tsconfig.build.json"\n}\n`,
   [path.join(pkgDir, "vite.config.mts")]: `export { default } from "@karinmelissa/config/vite.config.js";\n`,
   [path.join(pkgDir, "vitest.config.ts")]: `export { default } from "@karinmelissa/config/vitest.config.js";\n`,
-  [path.join(pkgDir, ".gitignore")]: "node_modules\nlib\ntypes\nwrapper\ncoverage\ncustom-elements.json\n",
+  [path.join(pkgDir, ".gitignore")]: "node_modules\nlib\ntypes\ncoverage\ncustom-elements.json\n",
 
   [path.join(pkgDir, "src/index.tsx")]: `import { ${Name} } from './components/${Name}';
 export { ${Name} } from './components/${Name}';
@@ -85,7 +83,7 @@ if (!customElements.get('${tag}')) customElements.define('${tag}', ${Name});
 	disabled: {
 		type: Boolean,
 		reflect: true,
-		value: false,
+		value: (): boolean => false,
 	},
 };
 `,
@@ -122,7 +120,7 @@ export const ${Name.charAt(0).toLowerCase() + Name.slice(1)}Style = css\`
 \`;
 `,
 
-  [path.join(pkgDir, `src/components/${Name}.tsx`)]: `import { c, Props } from 'atomico';
+  [path.join(pkgDir, `src/components/${Name}.tsx`)]: `import { c, type InferProps } from 'atomico';
 import { ${Name}T } from './${Name}.type';
 import { ${Name.charAt(0).toLowerCase() + Name.slice(1)}Style } from '../css/${name}.style';
 
@@ -131,7 +129,7 @@ import { ${Name.charAt(0).toLowerCase() + Name.slice(1)}Style } from '../css/${n
  *
  * @slot - Content of the ${tag}
  */
-function ${Name}Component({ disabled }: Props<typeof ${Name}Component.props>) {
+function ${Name}View({ disabled }: InferProps<typeof ${Name}T>) {
 	return (
 		<host shadowDom>
 			<div className="${tag}" part="base" aria-disabled={disabled ? 'true' : undefined}>
@@ -141,14 +139,15 @@ function ${Name}Component({ disabled }: Props<typeof ${Name}Component.props>) {
 	);
 }
 
-${Name}Component.props = ${Name}T;
-${Name}Component.styles = [${Name.charAt(0).toLowerCase() + Name.slice(1)}Style];
-
-export const ${Name} = c(${Name}Component);
+// Events: useEvent('ds-<verb>', { bubbles: true, composed: true }) inside the view.
+export const ${Name} = c(${Name}View, {
+	props: ${Name}T,
+	styles: [${Name.charAt(0).toLowerCase() + Name.slice(1)}Style],
+});
 `,
 
-  [path.join(pkgDir, `src/components/${Name}.spec.tsx`)]: `import { html } from 'atomico';
-import { fixture } from 'atomico/test-dom';
+  [path.join(pkgDir, `src/components/${Name}.spec.tsx`)]: `import { html } from '@karinmelissa/config/html';
+import { fixture } from '@karinmelissa/config/test-dom';
 import { describe, test, expect, vi } from 'vitest';
 import { ${Name} } from '../index';
 
@@ -216,7 +215,7 @@ properties) is generated from \`custom-elements.json\` by \`pnpm run docs\`.
 
   [path.join(storyDir, `${name}.stories.ts`)]: `import { define } from '@atomico/storybook';
 import { ${Name} } from '${scope}/${tag}';
-import { html } from 'atomico';
+import { html } from '@karinmelissa/config/html';
 import { expect } from 'storybook/test';
 import { part, shadowOf } from '../../shadow';
 

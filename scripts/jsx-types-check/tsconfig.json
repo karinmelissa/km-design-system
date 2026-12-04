@@ -1,0 +1,15 @@
+{
+  "//": "Typechecks a React 19 usage of the generated ./jsx types (pnpm run check:jsx-types).",
+  "compilerOptions": {
+    "strict": true,
+    "noEmit": true,
+    "jsx": "react-jsx",
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "target": "es2022",
+    "lib": ["es2022", "dom"],
+    "types": [],
+    "skipLibCheck": true
+  },
+  "files": ["usage.tsx"]
+}

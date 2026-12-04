@@ -8,7 +8,11 @@
     "tsconfig.base.json",
     "tsconfig.build.json",
     "vite.config.js",
-    "vitest.config.js"
+    "vitest.config.js",
+    "html.js",
+    "html.d.ts",
+    "test-dom.js",
+    "test-dom.d.ts"
   ],
   "dependencies": {
     "@atomico/tsconfig": "catalog:",
@@ -17,6 +21,22 @@
     "@vitest/browser-playwright": "catalog:",
     "playwright": "catalog:",
     "vite": "catalog:",
-    "vitest": "catalog:"
+    "vitest": "catalog:",
+    "atomico": "catalog:",
+    "htm": "catalog:"
+  },
+  "exports": {
+    "./html": {
+      "types": "./html.d.ts",
+      "default": "./html.js"
+    },
+    "./tsconfig.base.json": "./tsconfig.base.json",
+    "./tsconfig.build.json": "./tsconfig.build.json",
+    "./vite.config.js": "./vite.config.js",
+    "./vitest.config.js": "./vitest.config.js",
+    "./test-dom": {
+      "types": "./test-dom.d.ts",
+      "default": "./test-dom.js"
+    }
   }
 }

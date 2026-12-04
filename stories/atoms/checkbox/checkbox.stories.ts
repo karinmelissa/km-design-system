@@ -1,6 +1,6 @@
 import { define } from '@atomico/storybook';
 import { Checkbox } from '@karinmelissa/ds-checkbox';
-import { html } from 'atomico';
+import { html } from '@karinmelissa/config/html';
 import { expect, fn, waitFor } from 'storybook/test';
 import { part, shadowOf } from '../../shadow';
 
@@ -17,12 +17,12 @@ const { args, argTypes } = define(Checkbox, {
 	},
 });
 
-type CheckboxArgs = typeof Checkbox.props & { onChangeCheckbox: (e: CustomEvent) => void };
+type CheckboxArgs = typeof Checkbox.props & { onDsChange: (e: CustomEvent) => void };
 
 export default {
 	title: 'Atoms/Checkbox',
 	component: 'ds-checkbox',
-	args: { ...args, label: 'Accept terms and conditions', onChangeCheckbox: fn() },
+	args: { ...args, label: 'Accept terms and conditions', onDsChange: fn() },
 	argTypes,
 	render: (props: CheckboxArgs) =>
 		html`<ds-checkbox
@@ -34,7 +34,7 @@ export default {
 			labelPosition=${props.labelPosition}
 			name=${props.name}
 			value=${props.value}
-			onChangeCheckbox=${props.onChangeCheckbox}
+			onds-change=${props.onDsChange}
 		></ds-checkbox>`,
 	parameters: {
 		docs: { canvas: { sourceState: 'shown' } },
@@ -55,8 +55,8 @@ export const Unchecked = {
 		await expect(box).toHaveAttribute('aria-checked', 'false');
 		await userEvent.click(box);
 		await waitFor(() => expect(box).toHaveAttribute('aria-checked', 'true'));
-		await expect(args.onChangeCheckbox).toHaveBeenCalledTimes(1);
-		await expect(args.onChangeCheckbox.mock.calls[0][0].detail).toEqual({
+		await expect(args.onDsChange).toHaveBeenCalledTimes(1);
+		await expect(args.onDsChange.mock.calls[0][0].detail).toEqual({
 			checked: true,
 			value: 'yes',
 			name: 'newsletter',
@@ -110,6 +110,31 @@ export const WithHelperText = {
 		box.focus();
 		await userEvent.keyboard(' ');
 		await waitFor(() => expect(box).toHaveAttribute('aria-checked', 'true'));
-		await expect(args.onChangeCheckbox).toHaveBeenCalledTimes(1);
+		await expect(args.onDsChange).toHaveBeenCalledTimes(1);
+	},
+};
+
+export const InDisabledFieldset = {
+	args: { label: 'Subscribe to the newsletter', name: 'newsletter', value: 'yes' },
+	render: (props: CheckboxArgs) =>
+		html`<form aria-label="Preferences">
+			<fieldset disabled>
+				<legend>Preferences (locked)</legend>
+				<ds-checkbox
+					label=${props.label}
+					name=${props.name}
+					value=${props.value}
+					onds-change=${props.onDsChange}
+				></ds-checkbox>
+			</fieldset>
+		</form>`,
+	play: async ({ args, canvasElement, userEvent }) => {
+		// a disabled <fieldset> disables the form-associated checkbox
+		const { root } = await shadowOf(canvasElement, 'ds-checkbox');
+		const box = part(root, '[role="checkbox"]');
+		await waitFor(() => expect(box).toHaveAttribute('aria-disabled', 'true'));
+		await userEvent.click(box);
+		await expect(box).toHaveAttribute('aria-checked', 'false');
+		await expect(args.onDsChange).not.toHaveBeenCalled();
 	},
 };

@@ -1,5 +1,5 @@
-import { html } from 'atomico';
-import { fixture } from 'atomico/test-dom';
+import { html } from '@karinmelissa/config/html';
+import { fixture } from '@karinmelissa/config/test-dom';
 import { describe, test, expect } from 'vitest';
 import { Modal } from '../index';
 
@@ -108,5 +108,23 @@ describe('ds-modal', () => {
 			expect(el.open).toBe(false);
 			expect(events).toBe(1);
 		});
+	});
+});
+
+describe('ds-modal 2.0', () => {
+	test('cerrar emite ds-close y después CloseModal (deprecado)', async () => {
+		const el: any = fixture(html`<${Modal} open></${Modal}>`);
+		await el.mounted;
+		await el.updated;
+		const order: string[] = [];
+		const on = (e: Event) => order.push(e.type);
+		document.addEventListener('ds-close', on);
+		document.addEventListener('CloseModal', on);
+		el.shadowRoot.querySelector('dialog').dispatchEvent(new Event('cancel', { cancelable: true }));
+		await el.updated;
+		document.removeEventListener('ds-close', on);
+		document.removeEventListener('CloseModal', on);
+		expect(order).toEqual(['ds-close', 'CloseModal']);
+		expect(el.open).toBe(false);
 	});
 });

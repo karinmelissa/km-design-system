@@ -1,4 +1,4 @@
-import { Type } from "atomico";
+import { type } from "atomico";
 import { AutocompleteMode ,InputModeType } from "./types";
 
 export const InputT = {
@@ -30,7 +30,7 @@ export const InputT = {
   disabled: {
     type: Boolean,
     reflect: true,
-    value: false,
+    value: (): boolean => false,
   },
   placeholder: {
     type: String,
@@ -63,17 +63,13 @@ export const InputT = {
     type: Boolean,
     reflect: true,
   },
-  autocomplete:{
-     type: String as Type<AutocompleteMode>,
+  autocomplete: {
+    type: String,
     reflect: true,
-    value: () => "on",
+    value: (): AutocompleteMode => "on",
   },
   autofocus: {
     type: Boolean,
-    reflect: true,
-  },
-  form: {
-    type: HTMLFormElement,
     reflect: true,
   },
   maxLength: {
@@ -93,8 +89,8 @@ export const InputT = {
     reflect: true,
     value: (): "none"| "sentence" | "words"| "characters" | "on" | "off"   => "on",
   },
-  inputMode:{
-    type: String as Type<InputModeType>,
+  inputMode: {
+    type: type<InputModeType>(String),
     reflect: true,
   },
   spellcheck:{

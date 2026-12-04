@@ -1,36 +1,19 @@
-import {
-  c,
-  useRef,
-  Host,
-  Props,
-  useEvent,
-  useProp,
-  DOMEvent,
-} from "atomico";
+import { c, useRef, useEvent, useProp, useEffect, type InferProps } from "atomico";
 import { AlertT } from "./Alert.type";
 import { alertStyle, customProperties } from "../css/alert.style";
-import { useSlot } from "@atomico/hooks/use-slot";
 
-function AlertComponent({
-  type,
-  title,
-  closeButton,
-  ...props
-}: Props<typeof AlertComponent>): Host<{
-  onCloseAlert: Event;
-}> {
-  const [open, setOpen] = useProp("show");
+/**
+ * Inline alert (success, error, info, warning) with optional close button and
+ * action buttons. Closing dispatches `ds-close` (and the deprecated `CloseAlert`).
+ */
+function AlertView({ type, title, closeButton }: InferProps<typeof AlertT>) {
+  const [open, setOpen] = useProp<boolean>("show");
 
-  const refSlotButton = useRef();
-  const slotButton = useSlot<HTMLElement>(refSlotButton);
+  const refSlotButton = useRef<HTMLSlotElement>();
 
-  const dispatchEvent = useEvent<DOMEvent>("CloseAlert", {
-    bubbles: true,
-    composed: true,
-    detail: props.show,
-  })
-
-  
+  const dispatchClose = useEvent("ds-close", { bubbles: true, composed: true });
+  /** @deprecated 1.x name, dispatched until 3.0 */
+  const dispatchLegacyClose = useEvent("CloseAlert", { bubbles: true, composed: true });
 
   const Icon_alert = {
     success: () => (
@@ -93,17 +76,22 @@ function AlertComponent({
 
   const handleCloseAlert = (e: Event) => {
     e.preventDefault();
-    dispatchEvent();
+    dispatchClose();
+    dispatchLegacyClose();
     setOpen(false);
   }
 
   // Tint the action buttons placed in the "content-button" slot with the alert
   // type. Works for any number of buttons and for buttons without a variant.
-  if (slotButton.length > 0) {
-    for (const button of Array.from(slotButton[0].children)) {
+  // (The slot is not rendered while the alert is hidden, so it is read on demand.)
+  const tintButtons = () => {
+    const [container] = refSlotButton.current?.assignedElements() ?? [];
+    if (!container || !type) return;
+    for (const button of Array.from(container.children)) {
       if (button.getAttribute("variant") !== "ghost") button.setAttribute("state", type);
     }
-  }
+  };
+  useEffect(tintButtons, [type, open]);
 
   const isUrgent = type === "error" || type === "warning";
 
@@ -140,15 +128,11 @@ function AlertComponent({
         </div>
         <div  className="content">
          <slot name="content"></slot>
-          <slot name="content-button" ref={refSlotButton}></slot>
+          <slot name="content-button" ref={refSlotButton} onslotchange={tintButtons}></slot>
         </div>
       </div> : ''}
     </host>
   );
 }
 
-AlertComponent.props = AlertT;
-
-AlertComponent.styles = [alertStyle];
-
-export const Alert = c(AlertComponent);
+export const Alert = c(AlertView, { props: AlertT, styles: [alertStyle] });

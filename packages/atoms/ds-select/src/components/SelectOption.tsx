@@ -1,19 +1,21 @@
-import { Host, Props, c, css, useEvent } from 'atomico';
+import { c, css, useEvent, type InferProps } from 'atomico';
 
 /**
  * One option of ds-select. Rendered by ds-select from its `options`; `active` marks
  * the option highlighted with the keyboard (referenced by `aria-activedescendant`).
  */
-function SelectOptionComponent({
-	selected,
-	label
-}: Props<typeof SelectOptionComponent.props>): Host<{
-	onOptionClick: Event;
-}> {
-	const dispatchOptionClick = useEvent('OptionClick', {
-		bubbles: true,
-		composed: true
-	});
+const SelectOptionProps = {
+	key: { type: String, reflect: true, value: (): string => '' },
+	value: { type: String, reflect: true, value: (): string => '' },
+	label: { type: String, reflect: true, value: (): string => '' },
+	selected: { type: Boolean, reflect: true, value: (): boolean => false },
+	active: { type: Boolean, reflect: true, value: (): boolean => false }
+};
+
+function SelectOptionView({ selected, label }: InferProps<typeof SelectOptionProps>) {
+	const dispatchOptionClick = useEvent('ds-option-click', { bubbles: true, composed: true });
+	/** @deprecated 1.x name, dispatched until 3.0 */
+	const dispatchLegacyOptionClick = useEvent('OptionClick', { bubbles: true, composed: true });
 	return (
 		<host
 			shadowDom
@@ -24,6 +26,7 @@ function SelectOptionComponent({
 			onclick={(event: Event) => {
 				event.stopPropagation();
 				dispatchOptionClick();
+				dispatchLegacyOptionClick();
 			}}
 		>
 			<slot></slot>
@@ -32,15 +35,7 @@ function SelectOptionComponent({
 	);
 }
 
-SelectOptionComponent.props = {
-	key: { type: String, reflect: true, value: '' },
-	value: { type: String, reflect: true, value: '' },
-	label: { type: String, reflect: true, value: '' },
-	selected: { type: Boolean, reflect: true, value: false },
-	active: { type: Boolean, reflect: true, value: false }
-};
-
-SelectOptionComponent.styles = css`
+const SelectOptionStyles = css`
 	:host {
 		display: block;
 		font: var(--ds-select-options-font);
@@ -60,5 +55,5 @@ SelectOptionComponent.styles = css`
 	}
 `;
 
-export const SelectOption = c(SelectOptionComponent);
+export const SelectOption = c(SelectOptionView, { props: SelectOptionProps, styles: SelectOptionStyles });
 if (!customElements.get('ds-select-option')) customElements.define('ds-select-option', SelectOption);

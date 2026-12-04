@@ -48,13 +48,13 @@ packages/{layer}/ds-{name}/
 │   ├── components/
 │   │   ├── {Name}.tsx          ← Componente (PascalCase)
 │   │   ├── {Name}.type.ts      ← Tipos de props
-│   │   └── {Name}.spec.tsx     ← Tests (Vitest in Chrome, atomico/test-dom)
+│   │   └── {Name}.spec.tsx     ← Tests (Vitest in Chrome, @karinmelissa/config/test-dom)
 │   ├── css/
 │   │   └── {name}.style.ts     ← Estilos en CSS-in-TS (Atomico css``)
 │   └── index.tsx               ← Barrel: export { Name } from './components/{Name}'
 ├── lib/                        ← Output de build
 ├── types/                      ← Declaraciones de tipos generadas
-├── wrapper/                    ← Wrappers de framework (React, Vue, Preact)
+│   └── jsx.d.ts                ← Tipos JSX de React 19 (export ./jsx), generados del manifest
 ├── package.json
 ├── tsconfig.json
 ├── tsconfig.build.json
@@ -72,10 +72,10 @@ packages/{layer}/ds-{name}/
 | Bundler | **Vite** por paquete, builds independientes |
 | Estilos | **CSS-in-TS** con tagged templates de Atomico |
 | Tokens | **Style Dictionary** — JSON → CSS / SCSS / JS |
-| Tests | Vitest browser mode (Chrome) + `atomico/test-dom` |
+| Tests | Vitest browser mode (Chrome) + `@karinmelissa/config/test-dom` |
 | Storybook | `@storybook/web-components-vite` (a nivel raíz) |
-| Package manager | npm workspaces |
-| Wrappers | React, Preact, Vue — generados por `@atomico/exports` |
+| Package manager | pnpm workspaces |
+| Frameworks | Sin wrappers (2.0): el custom element se usa directo; tipos JSX de React 19 en `./jsx` |
 
 > Los estilos usan `css` tagged templates de Atomico, **no SCSS Modules**. Esto es correcto porque los Web Components requieren que los estilos sean objetos `CSSResult` inyectados en el shadow DOM.
 

@@ -184,14 +184,8 @@ settings:
 catalogs:
   default:
     '@atomico/exports':
-      specifier: ^1.13.2
-      version: 1.13.2
-    '@atomico/hooks':
-      specifier: ^4.0.0
-      version: 4.4.1
-    '@atomico/react':
-      specifier: ^2.0.0
-      version: 2.7.9
+      specifier: ^2.1.0
+      version: 2.1.0
     '@atomico/storybook':
       specifier: ^2.5.0
       version: 2.6.3
@@ -201,9 +195,6 @@ catalogs:
     '@atomico/vite':
       specifier: ^3.1.0
       version: 3.1.0
-    '@atomico/vue':
-      specifier: ^0.3.0
-      version: 0.3.1
     '@vitest/browser':
       specifier: ^5.1.2
       version: 5.1.2
@@ -214,8 +205,11 @@ catalogs:
       specifier: ^5.1.2
       version: 5.1.2
     atomico:
-      specifier: ^1.79.2
-      version: 1.79.2
+      specifier: ^2.2.0
+      version: 2.2.0
+    htm:
+      specifier: ^3.1.1
+      version: 3.1.1
     playwright:
       specifier: ^1.65.1
       version: 1.65.1
@@ -235,22 +229,25 @@ importers:
     devDependencies:
       '@atomico/exports':
         specifier: 'catalog:'
-        version: 1.13.2(@atomico/react@2.7.9(@types/react@19.3.3)(atomico@1.79.2)(react@19.3.1))(@atomico/vue@0.3.1(atomico@1.79.2)(vue@3.5.46(typescript@5.9.3)))
+        version: 2.1.0
       '@atomico/storybook':
         specifier: 'catalog:'
-        version: 2.6.3(@atomico/react@2.7.9(@types/react@19.3.3)(atomico@1.79.2)(react@19.3.1))(atomico@1.79.2)
+        version: 2.6.3(atomico@2.2.0)
       '@atomico/tsconfig':
         specifier: 'catalog:'
         version: 1.1.2
       '@atomico/vite':
         specifier: 'catalog:'
-        version: 3.1.0(@atomico/react@2.7.9(@types/react@19.3.3)(atomico@1.79.2)(react@19.3.1))(@atomico/vue@0.3.1(atomico@1.79.2)(vue@3.5.46(typescript@5.9.3)))(atomico@1.79.2)
+        version: 3.1.0(atomico@2.2.0)
       '@changesets/cli':
         specifier: ^3.1.0
         version: 3.1.0
       '@eslint/js':
         specifier: ^10.0.1
         version: 10.0.1(eslint@10.16.0)
+      '@karinmelissa/config':
+        specifier: workspace:*
+        version: link:packages/config
       '@karinmelissa/ds-alert':
         specifier: workspace:*
         version: link:packages/molecules/ds-alert
@@ -293,6 +290,9 @@ importers:
       '@storybook/web-components-vite':
         specifier: 11.0.2
         version: 11.0.2(lit@3.3.3)(storybook@11.0.2(@types/react@19.3.3)(prettier@3.10.1)(react@19.3.1))(typescript@5.9.3)(vite@7.3.8(yaml@2.9.1))
+      '@types/react':
+        specifier: ^19.3.3
+        version: 19.3.3
       '@vitest/browser':
         specifier: 'catalog:'
         version: 5.1.2(vite@7.3.8(yaml@2.9.1))(vitest@5.1.2)
@@ -301,7 +301,7 @@ importers:
         version: 5.1.2(playwright@1.65.1)(vite@7.3.8(yaml@2.9.1))(vitest@5.1.2)
       atomico:
         specifier: 'catalog:'
-        version: 1.79.2
+        version: 2.2.0
       eslint:
         specifier: ^10.16.0
         version: 10.16.0
@@ -314,6 +314,9 @@ importers:
       globals:
         specifier: ^17.15.0
         version: 17.15.0
+      htm:
+        specifier: 'catalog:'
+        version: 3.1.1
       husky:
         specifier: ^9.1.7
         version: 9.1.7
@@ -344,28 +347,19 @@ importers:
 
   packages/atoms/ds-button:
     dependencies:
-      '@atomico/hooks':
-        specifier: 'catalog:'
-        version: 4.4.1(@atomico/react@2.7.9(@types/react@19.3.3)(atomico@1.79.2)(react@19.3.1))(@atomico/vue@0.3.1(atomico@1.79.2)(vue@3.5.46(typescript@5.9.3)))(atomico@1.79.2)(element-internals-polyfill@0.1.55)
-      '@atomico/react':
-        specifier: 'catalog:'
-        version: 2.7.9(@types/react@19.3.3)(atomico@1.79.2)(react@19.3.1)
-      '@atomico/vue':
-        specifier: 'catalog:'
-        version: 0.3.1(atomico@1.79.2)(vue@3.5.46(typescript@5.9.3))
       atomico:
         specifier: 'catalog:'
-        version: 1.79.2
+        version: 2.2.0
     devDependencies:
       '@atomico/exports':
         specifier: 'catalog:'
-        version: 1.13.2(@atomico/react@2.7.9(@types/react@19.3.3)(atomico@1.79.2)(react@19.3.1))(@atomico/vue@0.3.1(atomico@1.79.2)(vue@3.5.46(typescript@5.9.3)))
+        version: 2.1.0
       '@atomico/tsconfig':
         specifier: 'catalog:'
         version: 1.1.2
       '@atomico/vite':
         specifier: 'catalog:'
-        version: 3.1.0(@atomico/react@2.7.9(@types/react@19.3.3)(atomico@1.79.2)(react@19.3.1))(@atomico/vue@0.3.1(atomico@1.79.2)(vue@3.5.46(typescript@5.9.3)))(atomico@1.79.2)
+        version: 3.1.0(atomico@2.2.0)
       '@karinmelissa/config':
         specifier: workspace:*
         version: link:../../config
@@ -384,28 +378,19 @@ importers:
 
   packages/atoms/ds-checkbox:
     dependencies:
-      '@atomico/hooks':
-        specifier: 'catalog:'
-        version: 4.4.1(@atomico/react@2.7.9(@types/react@19.3.3)(atomico@1.79.2)(react@19.3.1))(@atomico/vue@0.3.1(atomico@1.79.2)(vue@3.5.46(typescript@5.9.3)))(atomico@1.79.2)(element-internals-polyfill@0.1.55)
-      '@atomico/react':
-        specifier: 'catalog:'
-        version: 2.7.9(@types/react@19.3.3)(atomico@1.79.2)(react@19.3.1)
-      '@atomico/vue':
-        specifier: 'catalog:'
-        version: 0.3.1(atomico@1.79.2)(vue@3.5.46(typescript@5.9.3))
       atomico:
         specifier: 'catalog:'
-        version: 1.79.2
+        version: 2.2.0
     devDependencies:
       '@atomico/exports':
         specifier: 'catalog:'
-        version: 1.13.2(@atomico/react@2.7.9(@types/react@19.3.3)(atomico@1.79.2)(react@19.3.1))(@atomico/vue@0.3.1(atomico@1.79.2)(vue@3.5.46(typescript@5.9.3)))
+        version: 2.1.0
       '@atomico/tsconfig':
         specifier: 'catalog:'
         version: 1.1.2
       '@atomico/vite':
         specifier: 'catalog:'
-        version: 3.1.0(@atomico/react@2.7.9(@types/react@19.3.3)(atomico@1.79.2)(react@19.3.1))(@atomico/vue@0.3.1(atomico@1.79.2)(vue@3.5.46(typescript@5.9.3)))(atomico@1.79.2)
+        version: 3.1.0(atomico@2.2.0)
       '@karinmelissa/config':
         specifier: workspace:*
         version: link:../../config
@@ -424,28 +409,19 @@ importers:
 
   packages/atoms/ds-chip:
     dependencies:
-      '@atomico/hooks':
-        specifier: 'catalog:'
-        version: 4.4.1(@atomico/react@2.7.9(@types/react@19.3.3)(atomico@1.79.2)(react@19.3.1))(@atomico/vue@0.3.1(atomico@1.79.2)(vue@3.5.46(typescript@5.9.3)))(atomico@1.79.2)(element-internals-polyfill@0.1.55)
-      '@atomico/react':
-        specifier: 'catalog:'
-        version: 2.7.9(@types/react@19.3.3)(atomico@1.79.2)(react@19.3.1)
-      '@atomico/vue':
-        specifier: 'catalog:'
-        version: 0.3.1(atomico@1.79.2)(vue@3.5.46(typescript@5.9.3))
       atomico:
         specifier: 'catalog:'
-        version: 1.79.2
+        version: 2.2.0
     devDependencies:
       '@atomico/exports':
         specifier: 'catalog:'
-        version: 1.13.2(@atomico/react@2.7.9(@types/react@19.3.3)(atomico@1.79.2)(react@19.3.1))(@atomico/vue@0.3.1(atomico@1.79.2)(vue@3.5.46(typescript@5.9.3)))
+        version: 2.1.0
       '@atomico/tsconfig':
         specifier: 'catalog:'
         version: 1.1.2
       '@atomico/vite':
         specifier: 'catalog:'
-        version: 3.1.0(@atomico/react@2.7.9(@types/react@19.3.3)(atomico@1.79.2)(react@19.3.1))(@atomico/vue@0.3.1(atomico@1.79.2)(vue@3.5.46(typescript@5.9.3)))(atomico@1.79.2)
+        version: 3.1.0(atomico@2.2.0)
       '@karinmelissa/config':
         specifier: workspace:*
         version: link:../../config
@@ -464,28 +440,19 @@ importers:
 
   packages/atoms/ds-input:
     dependencies:
-      '@atomico/hooks':
-        specifier: 'catalog:'
-        version: 4.4.1(@atomico/react@2.7.9(@types/react@19.3.3)(atomico@1.79.2)(react@19.3.1))(@atomico/vue@0.3.1(atomico@1.79.2)(vue@3.5.46(typescript@5.9.3)))(atomico@1.79.2)(element-internals-polyfill@0.1.55)
-      '@atomico/react':
-        specifier: 'catalog:'
-        version: 2.7.9(@types/react@19.3.3)(atomico@1.79.2)(react@19.3.1)
-      '@atomico/vue':
-        specifier: 'catalog:'
-        version: 0.3.1(atomico@1.79.2)(vue@3.5.46(typescript@5.9.3))
       atomico:
         specifier: 'catalog:'
-        version: 1.79.2
+        version: 2.2.0
     devDependencies:
       '@atomico/exports':
         specifier: 'catalog:'
-        version: 1.13.2(@atomico/react@2.7.9(@types/react@19.3.3)(atomico@1.79.2)(react@19.3.1))(@atomico/vue@0.3.1(atomico@1.79.2)(vue@3.5.46(typescript@5.9.3)))
+        version: 2.1.0
       '@atomico/tsconfig':
         specifier: 'catalog:'
         version: 1.1.2
       '@atomico/vite':
         specifier: 'catalog:'
-        version: 3.1.0(@atomico/react@2.7.9(@types/react@19.3.3)(atomico@1.79.2)(react@19.3.1))(@atomico/vue@0.3.1(atomico@1.79.2)(vue@3.5.46(typescript@5.9.3)))(atomico@1.79.2)
+        version: 3.1.0(atomico@2.2.0)
       '@karinmelissa/config':
         specifier: workspace:*
         version: link:../../config
@@ -504,28 +471,19 @@ importers:
 
   packages/atoms/ds-select:
     dependencies:
-      '@atomico/hooks':
-        specifier: 'catalog:'
-        version: 4.4.1(@atomico/react@2.7.9(@types/react@19.3.3)(atomico@1.79.2)(react@19.3.1))(@atomico/vue@0.3.1(atomico@1.79.2)(vue@3.5.46(typescript@5.9.3)))(atomico@1.79.2)(element-internals-polyfill@0.1.55)
-      '@atomico/react':
-        specifier: 'catalog:'
-        version: 2.7.9(@types/react@19.3.3)(atomico@1.79.2)(react@19.3.1)
-      '@atomico/vue':
-        specifier: 'catalog:'
-        version: 0.3.1(atomico@1.79.2)(vue@3.5.46(typescript@5.9.3))
       atomico:
         specifier: 'catalog:'
-        version: 1.79.2
+        version: 2.2.0
     devDependencies:
       '@atomico/exports':
         specifier: 'catalog:'
-        version: 1.13.2(@atomico/react@2.7.9(@types/react@19.3.3)(atomico@1.79.2)(react@19.3.1))(@atomico/vue@0.3.1(atomico@1.79.2)(vue@3.5.46(typescript@5.9.3)))
+        version: 2.1.0
       '@atomico/tsconfig':
         specifier: 'catalog:'
         version: 1.1.2
       '@atomico/vite':
         specifier: 'catalog:'
-        version: 3.1.0(@atomico/react@2.7.9(@types/react@19.3.3)(atomico@1.79.2)(react@19.3.1))(@atomico/vue@0.3.1(atomico@1.79.2)(vue@3.5.46(typescript@5.9.3)))(atomico@1.79.2)
+        version: 3.1.0(atomico@2.2.0)
       '@karinmelissa/config':
         specifier: workspace:*
         version: link:../../config
@@ -549,13 +507,19 @@ importers:
         version: 1.1.2
       '@atomico/vite':
         specifier: 'catalog:'
-        version: 3.1.0(@atomico/react@2.7.9(@types/react@19.3.3)(atomico@1.79.2)(react@19.3.1))(@atomico/vue@0.3.1(atomico@1.79.2)(vue@3.5.46(typescript@5.9.3)))(atomico@1.79.2)
+        version: 3.1.0(atomico@2.2.0)
       '@vitest/browser':
         specifier: 'catalog:'
         version: 5.1.2(vite@7.3.8(yaml@2.9.1))(vitest@5.1.2)
       '@vitest/browser-playwright':
         specifier: 'catalog:'
         version: 5.1.2(playwright@1.65.1)(vite@7.3.8(yaml@2.9.1))(vitest@5.1.2)
+      atomico:
+        specifier: 'catalog:'
+        version: 2.2.0
+      htm:
+        specifier: 'catalog:'
+        version: 3.1.1
       playwright:
         specifier: 'catalog:'
         version: 1.65.1
@@ -574,28 +538,19 @@ importers:
 
   packages/molecules/ds-alert:
     dependencies:
-      '@atomico/hooks':
-        specifier: 'catalog:'
-        version: 4.4.1(@atomico/react@2.7.9(@types/react@19.3.3)(atomico@1.79.2)(react@19.3.1))(@atomico/vue@0.3.1(atomico@1.79.2)(vue@3.5.46(typescript@5.9.3)))(atomico@1.79.2)(element-internals-polyfill@0.1.55)
-      '@atomico/react':
-        specifier: 'catalog:'
-        version: 2.7.9(@types/react@19.3.3)(atomico@1.79.2)(react@19.3.1)
-      '@atomico/vue':
-        specifier: 'catalog:'
-        version: 0.3.1(atomico@1.79.2)(vue@3.5.46(typescript@5.9.3))
       atomico:
         specifier: 'catalog:'
-        version: 1.79.2
+        version: 2.2.0
     devDependencies:
       '@atomico/exports':
         specifier: 'catalog:'
-        version: 1.13.2(@atomico/react@2.7.9(@types/react@19.3.3)(atomico@1.79.2)(react@19.3.1))(@atomico/vue@0.3.1(atomico@1.79.2)(vue@3.5.46(typescript@5.9.3)))
+        version: 2.1.0
       '@atomico/tsconfig':
         specifier: 'catalog:'
         version: 1.1.2
       '@atomico/vite':
         specifier: 'catalog:'
-        version: 3.1.0(@atomico/react@2.7.9(@types/react@19.3.3)(atomico@1.79.2)(react@19.3.1))(@atomico/vue@0.3.1(atomico@1.79.2)(vue@3.5.46(typescript@5.9.3)))(atomico@1.79.2)
+        version: 3.1.0(atomico@2.2.0)
       '@karinmelissa/config':
         specifier: workspace:*
         version: link:../../config
@@ -614,31 +569,22 @@ importers:
 
   packages/molecules/ds-modal:
     dependencies:
-      '@atomico/hooks':
-        specifier: 'catalog:'
-        version: 4.4.1(@atomico/react@2.7.9(@types/react@19.3.3)(atomico@1.79.2)(react@19.3.1))(@atomico/vue@0.3.1(atomico@1.79.2)(vue@3.5.46(typescript@5.9.3)))(atomico@1.79.2)(element-internals-polyfill@0.1.55)
-      '@atomico/react':
-        specifier: 'catalog:'
-        version: 2.7.9(@types/react@19.3.3)(atomico@1.79.2)(react@19.3.1)
-      '@atomico/vue':
-        specifier: 'catalog:'
-        version: 0.3.1(atomico@1.79.2)(vue@3.5.46(typescript@5.9.3))
       '@karinmelissa/ds-button':
         specifier: workspace:^
         version: link:../../atoms/ds-button
       atomico:
         specifier: 'catalog:'
-        version: 1.79.2
+        version: 2.2.0
     devDependencies:
       '@atomico/exports':
         specifier: 'catalog:'
-        version: 1.13.2(@atomico/react@2.7.9(@types/react@19.3.3)(atomico@1.79.2)(react@19.3.1))(@atomico/vue@0.3.1(atomico@1.79.2)(vue@3.5.46(typescript@5.9.3)))
+        version: 2.1.0
       '@atomico/tsconfig':
         specifier: 'catalog:'
         version: 1.1.2
       '@atomico/vite':
         specifier: 'catalog:'
-        version: 3.1.0(@atomico/react@2.7.9(@types/react@19.3.3)(atomico@1.79.2)(react@19.3.1))(@atomico/vue@0.3.1(atomico@1.79.2)(vue@3.5.46(typescript@5.9.3)))(atomico@1.79.2)
+        version: 3.1.0(atomico@2.2.0)
       '@karinmelissa/config':
         specifier: workspace:*
         version: link:../../config
@@ -657,32 +603,9 @@ importers:
 
 packages:
 
-  '@atomico/exports@1.13.2':
-    resolution: {integrity: sha512-ePJy/e4Q6BeOI0PQ+XYvQ/YL6wOl0qp9fHuUiFwxWtvL/3qIZXbgwOtSl3jh+V2EhDUiZz+bjjXbmlgH3O+z6w==}
-    hasBin: true
-    peerDependencies:
-      '@atomico/react': '*'
-      '@atomico/vue': '*'
-    peerDependenciesMeta:
-      '@atomico/react':
-        optional: true
-      '@atomico/vue':
-        optional: true
-
   '@atomico/exports@2.1.0':
     resolution: {integrity: sha512-toVShdg4tB0TRGV+oBD7SQgqoJx3esbp2H39HMwdBjuyLqvn4bWVxByznSGFxIfxETJ2+okmP01vVUXqWHhDmw==}
     hasBin: true
-    peerDependencies:
-      '@atomico/react': '*'
-      '@atomico/vue': '*'
-    peerDependenciesMeta:
-      '@atomico/react':
-        optional: true
-      '@atomico/vue':
-        optional: true
-
-  '@atomico/hooks@4.4.1':
-    resolution: {integrity: sha512-Q5q7X6tdCoqov75mAIAeTXUqHJGx/alfBCmYSwdEsWmAdGeDWmikB2UkWJwtJ32n13MMY5Ny+VNiiaEHLafdoA==}
     peerDependencies:
       '@atomico/react': '*'
       '@atomico/vue': '*'
@@ -697,21 +620,6 @@ packages:
     peerDependencies:
       postcss: latest
 
-  '@atomico/react@2.7.9':
-    resolution: {integrity: sha512-cCzdJFGPpTGF4jjJhFilGlelo1WCmN8Pzp9BZaBfHzKUsFY6gedXf4ZAjoC8KMRAywJDw4u8F1b5TPD5+ZWPUA==}
-    peerDependencies:
-      '@types/react': latest
-      atomico: ^1.71.0
-      preact: latest
-      react: latest
-    peerDependenciesMeta:
-      '@types/react':
-        optional: true
-      preact:
-        optional: true
-      react:
-        optional: true
-
   '@atomico/storybook@2.6.3':
     resolution: {integrity: sha512-9nmBjcrag8UcrRVGfdDWLvzBWPhOLVv6gHR1FCrG6oQTcXtAptZHFqMjuN6A6Zx4pjw+nUxVEtzYKqyjLGQA6g==}
     peerDependencies:
@@ -724,175 +632,11 @@ packages:
   '@atomico/tsconfig@1.1.2':
     resolution: {integrity: sha512-sfZJtTrD9Sw8oL8XEV3m+at9KzNA8NUNjn509Crw1EadYVTUxPGetEjwyVoNm2BS3hMXN3kM+/cga9RO9yVh2g==}
 
-  '@atomico/use-attributes@2.0.1':
-    resolution: {integrity: sha512-YmnUYJAoQsNmY0zK55E7DijvvSl5EilWirHVzyeRVacphKAWYiphj5S0lz+8d2ZQDebw/noWG8PdSLsk84z3wA==}
-    peerDependencies:
-      atomico: ^1.75.1
-
-  '@atomico/use-child-nodes@1.0.1':
-    resolution: {integrity: sha512-Mjz0al79bh2TrLB6wuNImylhePtVQ5PpGYrVazGwzzmlBSRh1LYJq0QcvcvlUw2DKPkd697yFVaNgMwtQMrkjQ==}
-    peerDependencies:
-      atomico: ^1.75.1
-
-  '@atomico/use-click-coordinates@1.0.1':
-    resolution: {integrity: sha512-u+6DpSDsFyby5+krDF4a+8xhDibFmCNPUTMRElYey9/D+khgBiw9anuYniKJyplXMkI5ns3ev7dxMQPMfMj5lA==}
-    peerDependencies:
-      atomico: ^1.75.1
-
-  '@atomico/use-click-press@1.0.1':
-    resolution: {integrity: sha512-vLhoStp1RXX0AysqolS8RYd1vSDKhOJU9QK45D/vtu4uqb1pZoT7sWMcQUIR7XgM4xoUkEI8Z/8ej1UrLpZhyA==}
-    peerDependencies:
-      atomico: ^1.75.1
-
-  '@atomico/use-copy@1.0.1':
-    resolution: {integrity: sha512-ces7MxytvCpDuGHHpeap2uZ+CJeKi++tWMKK5uwQ8LjsyuFAi7EP/JkBmaSoQzYp4N9uWlNkJnL9zJfoi+CaQQ==}
-    peerDependencies:
-      atomico: ^1.75.1
-
-  '@atomico/use-css-light-dom@1.0.1':
-    resolution: {integrity: sha512-sClSNYbrnTTUqW9LiJrSi5BjVyPP1bxWWvWT+kiYIU+e6UX6gaR7wCoZ8m7B/ezTukMXjcQdOLlq4RsqxUGnXQ==}
-    peerDependencies:
-      atomico: ^1.75.1
-
-  '@atomico/use-current-value@1.0.1':
-    resolution: {integrity: sha512-d59warzhAmWyOi2VSWzXH1hw3Pafnao30y5h0D6IFs+NMPibLLybeupdwHqtsjTQlAov7Ak7Q940tzKdgGasDw==}
-    peerDependencies:
-      atomico: ^1.75.1
-
-  '@atomico/use-debounce-state@1.0.1':
-    resolution: {integrity: sha512-vCBGP0nDxxU+RTJ4yHI0JeGeWawEf/6UMj5X0tt0Gk5XKLE/kqKBgWG0uFUh33bbhW1eXuGboeB+/qcm2b8FYw==}
-    peerDependencies:
-      atomico: ^1.75.1
-
-  '@atomico/use-disabled@2.0.1':
-    resolution: {integrity: sha512-73IcqP2Rpd41j5TVjB823J/J5q6i1F2ZEs2BZuDRy0YRbUYAkDsi+agsuqWWiWNAxezI4zc+wYWj8GOeqilXNA==}
-    peerDependencies:
-      atomico: ^1.75.1
-
-  '@atomico/use-drag-resize@1.0.0':
-    resolution: {integrity: sha512-+wSCARzFmOrURQKbqS0ki+fyQdNnQQosg3/Ov/PJMFLkdkCyHw9lgNjIhyHRo71AqN2hudiLC1Gtfgs5oQe/fA==}
-    peerDependencies:
-      atomico: ^1.75.1
-
-  '@atomico/use-form@1.0.1':
-    resolution: {integrity: sha512-N3RTdUHQlJsJNF4fPV3qj1fK9HPYRrKIYyq410PGICfm4VrTsU2Dbl/eBBnWXIH3MT4VXpUsy3jRk3EFJ8wYDA==}
-    peerDependencies:
-      atomico: ^1.75.1
-      element-internals-polyfill: ^0.1.49
-
-  '@atomico/use-internals@1.0.1':
-    resolution: {integrity: sha512-qLHWzW/lsq9KyoC6v8HM+WiVsbGd2oUy7rl4x/dsouEW/E9qcTsTVeB8tMGL6O+ixYq5fj9BxCuGl49sU2zqIQ==}
-    peerDependencies:
-      atomico: ^1.75.1
-
-  '@atomico/use-intersection-observer@1.1.0':
-    resolution: {integrity: sha512-0p1X6PSpoztM1wcL0wcO//g2fODSwqWETS4cL+X+3nW5Yjc5d++kjvHq0q2GvhN4VvCAZX9jod3I8iM2eXWWZg==}
-    peerDependencies:
-      atomico: ^1.76.4
-
-  '@atomico/use-keyboard@1.1.0':
-    resolution: {integrity: sha512-VGA2jDh5nD361IColbRztN4/Wcydhx0MhLZ9emIPtvPsfzUyOdI7mm47OvlnzliaCUnu96G2DuMih9AnR+XzeA==}
-    peerDependencies:
-      atomico: ^1.76.4
-
-  '@atomico/use-listener@1.1.0':
-    resolution: {integrity: sha512-d7LcW/Rvokfpb/FBBDaBedLygNJmIaznIgDc2xkUxfQFiXyzMAzsNAAHzY0ZEddiYKtxdbkwrZotDDWkhC6/ug==}
-    peerDependencies:
-      atomico: ^1.76.4
-
-  '@atomico/use-media-query@1.0.1':
-    resolution: {integrity: sha512-7mWFsfs1PzoFXjpa08SZuAN5Ut9UXGNSc/5U9odAJgGvSRnbAoVTguDpHsHVyEAKVt6lRGJPGIytWaVpuzyyWg==}
-    peerDependencies:
-      atomico: ^1.75.1
-
-  '@atomico/use-mutation-observer@2.0.2':
-    resolution: {integrity: sha512-l5upQLTMSDvwCEq0oXL56vKtmg4SykKSMcNJsgA503hZ35AXmB0LJMz4+dfBCVcahxV7kT0RUnAb9ZE0Q+8rwA==}
-    peerDependencies:
-      atomico: ^1.75.1
-
-  '@atomico/use-parallax@1.0.1':
-    resolution: {integrity: sha512-0swK5Wr6ZD19gCql9iDSE8FlhJ67Ji+odVzhu4CdmU909e1B4Ob16rU5UuHnbDphAh2NZQ780O9CRhuxOUqWRw==}
-    peerDependencies:
-      atomico: ^1.75.1
-
-  '@atomico/use-parent@1.1.1':
-    resolution: {integrity: sha512-a/gaEH9lVUgoc/ufyLCTjAZiOjRLBtZQLTV4V2DD9MKHQQsL6PColeDk9Qbf6RONo77cfJ60MN+ctjhu98Y8Ow==}
-    peerDependencies:
-      atomico: ^1.75.1
-
-  '@atomico/use-prop-proxy@1.0.1':
-    resolution: {integrity: sha512-20j1nn8HL52iSo6Y0v210/I90+usm3N7VNcHOYQIjRhiB7YwOqAJhKlbWQwXSEV5pFBhwUGu+Ks9FQdvJG3Esg==}
-    peerDependencies:
-      atomico: ^1.75.1
-
-  '@atomico/use-ref-values@1.0.1':
-    resolution: {integrity: sha512-IFuwav8IkZ9uSFGscPiubYZnfSbdz2yV4xXdEClBq6IiViP0j8cBisE6YB7eAATJ/EHf7uhIBQGL5LOCk8Vi7A==}
-    peerDependencies:
-      atomico: ^1.75.1
-
-  '@atomico/use-reflect-event@1.0.1':
-    resolution: {integrity: sha512-HFAREdUlGp48PlhQ9UNfPX7DNI6GgqfmK61yoq3/F9KJow/48ZYnEPlyYy1/GxAeHOTnCK4C8OhclHH2jg8Gzw==}
-    peerDependencies:
-      atomico: ^1.75.1
-
-  '@atomico/use-render@1.1.1':
-    resolution: {integrity: sha512-SkXTapKVDU/8PzP2z3psOPi3hoKWckSo0T/Q/HSxeu7TGbIpLTsn9jugWZG/rqzTOToOnhLaZ8s0qEEXCsL7ag==}
-    peerDependencies:
-      atomico: ^1.75.1
-
-  '@atomico/use-resize-observer@1.1.0':
-    resolution: {integrity: sha512-NcFs6G4dFwckO4IPrCzEpPEn1btuHZlHrrvaJnDCW+mf0UuEynwpCUD/264rkVIp5jfdAq4WTE3CBmBm7Nk89g==}
-    peerDependencies:
-      atomico: ^1.76.4
-
-  '@atomico/use-resize-state@1.0.1':
-    resolution: {integrity: sha512-4gAklY6MxluHCPvC+4oM1c4ArqzDhPRMoSx1egM4OopEew9MwPJymKCCKbKpMe0SIjayAZv9Y2ZdYopn0xrwhQ==}
-    peerDependencies:
-      atomico: ^1.75.1
-
-  '@atomico/use-responsive-state@1.0.1':
-    resolution: {integrity: sha512-OXjVEBtZRAO5S+mEHe7Lb0r3eDonzGhDCLK1slQwc0N09oxUbz18lSrOPvWB05ezL9fitrxfY+auAIB7AIAUPA==}
-    peerDependencies:
-      atomico: ^1.75.1
-
-  '@atomico/use-router@1.2.0':
-    resolution: {integrity: sha512-FgrS4g/4usVZFw+rukVUnlHdV6oNUPXW/+2syB0Tbe+XlrXZQlCpu2yw79B3TNazlky5uAnXLEdRbrPtkWzjxA==}
-    peerDependencies:
-      atomico: ^1.76.4
-
-  '@atomico/use-script@1.0.1':
-    resolution: {integrity: sha512-FXVlQrXVfkbqHzgOkkoE9RmuTlZ2m6Kp64JgM1+jsHL+LpHFtAI7vIRnzyfGA0XvLXESgU8391qPY5z8lxpY7Q==}
-    peerDependencies:
-      atomico: ^1.75.1
-
-  '@atomico/use-slot@1.0.2':
-    resolution: {integrity: sha512-FLtqpbG1p4c3HSOWiNiGlj6cRbzZks+Nmu04uOZE1gZWqUgun024rqHKLsYcsNlumjPvr4Z/XtioUoFEZuowtQ==}
-    peerDependencies:
-      atomico: ^1.76.4
-
-  '@atomico/use-value-history@1.0.1':
-    resolution: {integrity: sha512-a0mtNNQ7AXOtJF93ySqp0sw1AQg6GiAEtoThpePEH/CCU07tyW2lKsAINU4/SYxZKYhyMbqBTuziK4D7gixFXg==}
-    peerDependencies:
-      atomico: ^1.75.1
-
   '@atomico/vite@3.1.0':
     resolution: {integrity: sha512-DBWI0Loirnd54RJ/ic1T2StCSHKEQnqYqXVSFHbrSOt/XrsxHwQPiCEhkmsrC/5DcOloJhRy7ZKv/99QXkXfVg==}
     hasBin: true
     peerDependencies:
       atomico: '*'
-
-  '@atomico/vue@0.3.1':
-    resolution: {integrity: sha512-r9HRZ+l1XKqbkJ8o3uiNmLr9m/PC/kpTROj8yDRi39s/AGDGxm6Rt+HtvncXPWf/MEBSPQVnP8SL2WkhranMHA==}
-    peerDependencies:
-      atomico: latest
-      vue: '*'
-
-  '@atomico/wrapper@1.5.0':
-    resolution: {integrity: sha512-iCrGtiHkol6u6besLylfN0KUXAyYKRl9jlcpLGrDdF6oKIJyrEmI0SerBeLOR1cseU997a+2a9OzCyVlrTtgCg==}
-
-  '@babel/helper-string-parser@7.29.15':
-    resolution: {integrity: sha512-C2FuapQ2Kh1OnVHAoLi5rD3GBJ8COb9Q609T6HEpLqaBAo560PDP5OxBE5dCI/h951MBO/+bCUYU5SZ+8ZlV+w==}
-    engines: {node: '>=6.9.0'}
 
   '@babel/helper-string-parser@7.29.7':
     resolution: {integrity: sha512-Pb5ijPrZ89GDH8223L4UP8i6QApWxs04RbPQJTeWDV0/keR2E36MeKnyr6LYmUUvqRRI+Iv87SuF1W6ErINzYw==}
@@ -902,19 +646,10 @@ packages:
     resolution: {integrity: sha512-qehxGkRj55h/ff8EMaJ+cYhyaKlHIxqYDn682wQD7RNp9UujOQsHog2uS0r2vzr4pW+sXf90NeeayjcNaX3fFg==}
     engines: {node: '>=6.9.0'}
 
-  '@babel/parser@7.29.15':
-    resolution: {integrity: sha512-RpKWyisHoP81twtSCgmE02iU0RnPcq1DN5bBEbpUePrjA9Q3wXhufnCJrrayPpoZieqFh3zyZQqwtSK0gGccRA==}
-    engines: {node: '>=6.0.0'}
-    hasBin: true
-
   '@babel/parser@7.29.7':
     resolution: {integrity: sha512-hnORnjP/1P/zFEndoeX+n+t1RwWRJiJpM/jO7FW32Kn9r5+sJB2JWOdYo4L6k78j15eCwY3Gm/7364B1EMwtNg==}
     engines: {node: '>=6.0.0'}
     hasBin: true
-
-  '@babel/types@7.29.15':
-    resolution: {integrity: sha512-/XKpKDakL//LZ66bq1XsZOswuqeI5MZqPLDu18o3XdkU1fNJ7bdPtzgnc4ZNS+bBGHV0FJG8jjb8SwcC3nNVQQ==}
-    engines: {node: '>=6.9.0'}
 
   '@babel/types@7.29.7':
     resolution: {integrity: sha512-4zBIxpPzowiZpusoFkyGVwakdRJUyuH5PxQ/PrqghfdFWWasvnCdPfQXHrenDai+gyLARulZjZowCOj6fjT4pA==}
@@ -2012,12 +1747,6 @@ packages:
   '@uppercod/clean-terminal@1.0.1':
     resolution: {integrity: sha512-tM7PjVkxURH0dUz4OQt8l23iwSrJsNJSmtjJUUeyauTXe9s8XRkzDSEuDjJRn37GCJj9bU8XNjxIkcgJTeO4VQ==}
 
-  '@uppercod/exp-route@1.4.2':
-    resolution: {integrity: sha512-rRljihqBd3fBdWSKi4F+ev7OVJfjQyXSfwAxtjaA6PUcpBPbT0GjlJrXKa3wcFAMqE5brAjW0rMxTpXwbKv0pQ==}
-
-  '@uppercod/match-media@1.1.1':
-    resolution: {integrity: sha512-ITGhdyxadb1ypwow3TkXGdF6vWAmRZWxxfUysZz2kvsGjgaCNSuJzbfLTeWEC+BeL651U18RwZlgpX93ZCRTFg==}
-
   '@uppercod/template-literals@1.1.3':
     resolution: {integrity: sha512-InphSGb1Oxr+M0MtcnxbXaSQfhjUwHkOg/CHvQ/3nJjxiG2Hb7r6XKqS55Y8+EXAxQFvuS/rXKqRiX2m4zL2gQ==}
 
@@ -2078,33 +1807,6 @@ packages:
 
   '@vitest/utils@5.1.2':
     resolution: {integrity: sha512-SledZ6XVTrtJlEs3ecDbuFWddjmc4QFCs1biOOaLjZGn6EHRwZuTJxgRN8KjHEb6a79XRIEdH9BtbFFXVelQKQ==}
-
-  '@vue/compiler-core@3.5.46':
-    resolution: {integrity: sha512-yb+N8/mgBcoeqCJPVyJI/D3OphLrSMXnB3ZQUNmRLU/1fsMW4bFfdJWNi9oIj7+EA3ULKKkP7b/VCpcYQYeiuQ==}
-
-  '@vue/compiler-dom@3.5.46':
-    resolution: {integrity: sha512-Bj3lCSw3DQnDRDxw115XqdLDd0+18Nftlgd8OXSGG+ud74hxJIE17eYrM+VWgQrTMsvJbLh9Hzf2MkwAzru36Q==}
-
-  '@vue/compiler-sfc@3.5.46':
-    resolution: {integrity: sha512-hjUvMxGh+QIgegwksfp6BRBYleE/a8veZHvTR6sa+o+bM4HU+WnrUZlhN0X+pDcsl8Lhwmbu72xPvLMk3XUwog==}
-
-  '@vue/compiler-ssr@3.5.46':
-    resolution: {integrity: sha512-qebChL3aP0m1k+TlSf+fZWvOwAf3flBCi5o+n01ykR3DX4mTIWheFltmoiQ12+z66/4cGeXqbB2P7sPWkGhQNQ==}
-
-  '@vue/reactivity@3.5.46':
-    resolution: {integrity: sha512-+FHtYTvGxgFoX3oRs7soz6JHizGv50Q26WJN6PWtXuTLXRfkfUpDUTRuoTA/kiZVVt8NMeMpsPQLh9h++ReUjQ==}
-
-  '@vue/runtime-core@3.5.46':
-    resolution: {integrity: sha512-eJUzKAUaHAmtnys/l9qduPzUnBrYMkmsCU7TN+vbSOSpm8kcETT7nacKxIO4MBej/XiOraVzq+lSeZv7o1//jQ==}
-
-  '@vue/runtime-dom@3.5.46':
-    resolution: {integrity: sha512-6L7lbBvXTYBFFjIt25a0pgdpmn3Ns8RqUnNVibRzF4bgyiWJvqOhKEV5MXYWKlCttZE3aGeJN8mveo+6IrIKXA==}
-
-  '@vue/server-renderer@3.5.46':
-    resolution: {integrity: sha512-4mc0YWREc6OZ5pDCigvKPDzIUV+aciiH92yvyTS6xaHHxW/80rMceQQn11pYe7OEEBt2YQgYWR9zF8QF30GJUQ==}
-
-  '@vue/shared@3.5.46':
-    resolution: {integrity: sha512-P1WePbdzHrcIciWtmY2Im9EFhdakd3rZxYqvalOa3SfoxtF35Q8Uhmj1tKn6bWP4utcOpN8ao6BoJUItq0Uf+g==}
 
   '@wc-toolkit/cem-generator-lit@0.1.27':
     resolution: {integrity: sha512-Nf8fZjy7lXXM3UkpIkDgCUksvcAnE1/plagl1UW5sj/Gq2K9S4kebdd405hMuQSLZGhoTJBAZr6IKsXOOJKbsA==}
@@ -2184,8 +1886,9 @@ packages:
     resolution: {integrity: sha512-hsU18Ae8CDTR6Kgu9DYf0EbCr/a5iGL0rytQDobUcdpYOKokk8LEjVphnXkDkgpi0wYVsqrXuP0bZxJaTqdgoA==}
     engines: {node: '>= 0.4'}
 
-  atomico@1.79.2:
-    resolution: {integrity: sha512-mshhLRMeIltNYbnQnqgnrvJ/uDa8XDfTQcjw3ymOygQqwHIQ4Sp0LcNYMCbACkV3DtV+eDXb9szwU4qMUuGwYQ==}
+  atomico@2.2.0:
+    resolution: {integrity: sha512-JrJQU2e2brn48JLgXiGIoGIlwzRgMKZYG7Uo3Wzwf6nat+QmVwoSurMMvwcFuYEZFO0IHWvH1DYwHWIAyUxaPg==}
+    hasBin: true
 
   available-typed-arrays@1.0.7:
     resolution: {integrity: sha512-wvUjBtSGN7+7SjNpq/9M2Tg350UZD3q62IFZLbRAR1bSMlCo1ZaeW+BJ+D090e4hIIZLBcTDWe4Mh4jvUDajzQ==}
@@ -2348,15 +2051,8 @@ packages:
     resolution: {integrity: sha512-KIN/nDJBQRcXw0MLVhZE9iQHmG68qAVIBg9CqmUYjmQIhgij9U5MFvrqkUL5FbtyyzZuOeOt0zdeRe4UY7ct+A==}
     engines: {node: '>= 0.4'}
 
-  element-internals-polyfill@0.1.55:
-    resolution: {integrity: sha512-clsNGQoOsCs8zlkT3q8Sgk9JcFZgYT0cDuXPEmD7ca8bthrYjhXQ19cIz5JGmo8CfQ+g7+SXJkfqBVw5mWB64w==}
-
   emoji-regex@9.2.2:
     resolution: {integrity: sha512-L18DaJsXSUk2+42pv8mLs5jJT2hqFkFE4j21wOmgbUqsZ2hL72NsUU785g9RXgo3s0ZNgVl42TiHp3ZtOv/Vyg==}
-
-  entities@7.0.1:
-    resolution: {integrity: sha512-TWrgLOFUQTH994YUyl1yT4uyavY5nNB5muff+RtWaqNVCAK408b5ZnnbNAUEWLTCpum9w6arT70i1XdQ4UeOPA==}
-    engines: {node: '>=0.12'}
 
   entities@9.0.0:
     resolution: {integrity: sha512-oJFNDJg3kTPwAD1cNn2+WmUq4wFoo09npc3Ydf1D7ED4smRiWrsKnaLxykrTWgyGEcusc87P5dxlAleol9kpkg==}
@@ -2457,9 +2153,6 @@ packages:
   estraverse@5.3.0:
     resolution: {integrity: sha512-MMdARuVEQziNTeJD8DgMqmhwR11BRQ/cBP+pLtYdSTnf3MIO8fFeiINEbX36ZdNlfU/7A9f3gUw49B3oQsvwBA==}
     engines: {node: '>=4.0'}
-
-  estree-walker@2.0.2:
-    resolution: {integrity: sha512-Rfkk/Mp/DL7JVje3u18FxFujQlTNR2q6QfMSMB7AvCBx91NGj/ba3kCfza0f6dVDbw7YlRf/nDrn7pQrCCyQ/w==}
 
   estree-walker@3.0.3:
     resolution: {integrity: sha512-7RUKfXgSMMkzt6ZuXmqapOurLGPPfgj6l9uRZ7lRGolvk0y2yocc35LdcxKC5PQZdn2DMqioAQ2NoWcrTKmm6g==}
@@ -2630,6 +2323,9 @@ packages:
 
   hookified@2.2.0:
     resolution: {integrity: sha512-p/LgFzRN5FeoD3DLS6bkUapeye6E4SI6yJs6KetENd18S+FBthqYq2amJUWpt5z0EQwwHemidjY5OqJGEKm5uA==}
+
+  htm@3.1.1:
+    resolution: {integrity: sha512-983Vyg8NwUE7JkZ6NmOqpCZ+sh1bKv2iYTlUkzlWmA5JD2acKoxd4KVxbMmxX/85mtfdnDmTFoNKcg5DGAvxNQ==}
 
   html-encoding-sniffer@7.0.0:
     resolution: {integrity: sha512-UikN5yr7xsCDAq87Or5or0PAlD3HJJOKVzM05az588WnpDJ4Ux7a2A53Qi6gofGg2/EtvF/H4hCi/TXfCW4Y6w==}
@@ -3502,14 +3198,6 @@ packages:
       jsdom:
         optional: true
 
-  vue@3.5.46:
-    resolution: {integrity: sha512-0kW5CgfjMPBqmH158049SaE1muufp+K/ZyrwvSEwrwYky6QB7zL2y8kXfruneKb9O12eh0xAJL6CVSpzb9o0Kg==}
-    peerDependencies:
-      typescript: '*'
-    peerDependenciesMeta:
-      typescript:
-        optional: true
-
   w3c-xmlserializer@6.0.0:
     resolution: {integrity: sha512-4Nsy8K5Tr6SPDH9jhKJOHf7ChDrc1zufZTVSF7x72hwuEXBqxqk9G6cK+K2NRUtB3iELRJqjXb4JPDMBjMTl2Q==}
     engines: {node: ^22.22.2 || ^24.15.0 || >=26.0.0}
@@ -3589,7 +3277,7 @@ packages:
 
 snapshots:
 
-  '@atomico/exports@1.13.2(@atomico/react@2.7.9(@types/react@19.3.3)(atomico@1.79.2)(react@19.3.1))(@atomico/vue@0.3.1(atomico@1.79.2)(vue@3.5.46(typescript@5.9.3)))':
+  '@atomico/exports@2.1.0':
     dependencies:
       '@uppercod/clean-terminal': 1.0.1
       acorn: 8.17.0
@@ -3597,238 +3285,25 @@ snapshots:
       cac: 6.7.14
       chokidar: 3.6.0
       fast-glob: 3.3.3
-    optionalDependencies:
-      '@atomico/react': 2.7.9(@types/react@19.3.3)(atomico@1.79.2)(react@19.3.1)
-      '@atomico/vue': 0.3.1(atomico@1.79.2)(vue@3.5.46(typescript@5.9.3))
-
-  '@atomico/exports@2.1.0(@atomico/react@2.7.9(@types/react@19.3.3)(atomico@1.79.2)(react@19.3.1))(@atomico/vue@0.3.1(atomico@1.79.2)(vue@3.5.46(typescript@5.9.3)))':
-    dependencies:
-      '@uppercod/clean-terminal': 1.0.1
-      acorn: 8.17.0
-      acorn-walk: 8.3.5
-      cac: 6.7.14
-      chokidar: 3.6.0
-      fast-glob: 3.3.3
-    optionalDependencies:
-      '@atomico/react': 2.7.9(@types/react@19.3.3)(atomico@1.79.2)(react@19.3.1)
-      '@atomico/vue': 0.3.1(atomico@1.79.2)(vue@3.5.46(typescript@5.9.3))
-
-  '@atomico/hooks@4.4.1(@atomico/react@2.7.9(@types/react@19.3.3)(atomico@1.79.2)(react@19.3.1))(@atomico/vue@0.3.1(atomico@1.79.2)(vue@3.5.46(typescript@5.9.3)))(atomico@1.79.2)(element-internals-polyfill@0.1.55)':
-    dependencies:
-      '@atomico/use-attributes': 2.0.1(atomico@1.79.2)
-      '@atomico/use-child-nodes': 1.0.1(atomico@1.79.2)
-      '@atomico/use-click-coordinates': 1.0.1(atomico@1.79.2)
-      '@atomico/use-click-press': 1.0.1(atomico@1.79.2)
-      '@atomico/use-copy': 1.0.1(atomico@1.79.2)
-      '@atomico/use-css-light-dom': 1.0.1(atomico@1.79.2)
-      '@atomico/use-current-value': 1.0.1(atomico@1.79.2)
-      '@atomico/use-debounce-state': 1.0.1(atomico@1.79.2)
-      '@atomico/use-disabled': 2.0.1(atomico@1.79.2)
-      '@atomico/use-drag-resize': 1.0.0(atomico@1.79.2)
-      '@atomico/use-form': 1.0.1(atomico@1.79.2)(element-internals-polyfill@0.1.55)
-      '@atomico/use-internals': 1.0.1(atomico@1.79.2)
-      '@atomico/use-intersection-observer': 1.1.0(atomico@1.79.2)
-      '@atomico/use-keyboard': 1.1.0(atomico@1.79.2)
-      '@atomico/use-listener': 1.1.0(atomico@1.79.2)
-      '@atomico/use-media-query': 1.0.1(atomico@1.79.2)
-      '@atomico/use-mutation-observer': 2.0.2(atomico@1.79.2)
-      '@atomico/use-parallax': 1.0.1(atomico@1.79.2)
-      '@atomico/use-parent': 1.1.1(atomico@1.79.2)
-      '@atomico/use-prop-proxy': 1.0.1(atomico@1.79.2)
-      '@atomico/use-reflect-event': 1.0.1(atomico@1.79.2)
-      '@atomico/use-render': 1.1.1(atomico@1.79.2)
-      '@atomico/use-resize-observer': 1.1.0(atomico@1.79.2)
-      '@atomico/use-resize-state': 1.0.1(atomico@1.79.2)
-      '@atomico/use-responsive-state': 1.0.1(atomico@1.79.2)
-      '@atomico/use-router': 1.2.0(atomico@1.79.2)
-      '@atomico/use-script': 1.0.1(atomico@1.79.2)
-      '@atomico/use-slot': 1.0.2(atomico@1.79.2)
-      '@atomico/use-value-history': 1.0.1(atomico@1.79.2)
-    optionalDependencies:
-      '@atomico/react': 2.7.9(@types/react@19.3.3)(atomico@1.79.2)(react@19.3.1)
-      '@atomico/vue': 0.3.1(atomico@1.79.2)(vue@3.5.46(typescript@5.9.3))
-    transitivePeerDependencies:
-      - atomico
-      - element-internals-polyfill
 
   '@atomico/postcss-imported@1.2.2(postcss@8.5.34)':
     dependencies:
       postcss: 8.5.34
 
-  '@atomico/react@2.7.9(@types/react@19.3.3)(atomico@1.79.2)(react@19.3.1)':
+  '@atomico/storybook@2.6.3(atomico@2.2.0)':
     dependencies:
-      '@atomico/wrapper': 1.5.0
-      atomico: 1.79.2
-    optionalDependencies:
-      '@types/react': 19.3.3
-      react: 19.3.1
-
-  '@atomico/storybook@2.6.3(@atomico/react@2.7.9(@types/react@19.3.3)(atomico@1.79.2)(react@19.3.1))(atomico@1.79.2)':
-    dependencies:
-      atomico: 1.79.2
-    optionalDependencies:
-      '@atomico/react': 2.7.9(@types/react@19.3.3)(atomico@1.79.2)(react@19.3.1)
+      atomico: 2.2.0
 
   '@atomico/tsconfig@1.1.2': {}
 
-  '@atomico/use-attributes@2.0.1(atomico@1.79.2)':
+  '@atomico/vite@3.1.0(atomico@2.2.0)':
     dependencies:
-      '@atomico/use-mutation-observer': 2.0.2(atomico@1.79.2)
-      atomico: 1.79.2
-
-  '@atomico/use-child-nodes@1.0.1(atomico@1.79.2)':
-    dependencies:
-      atomico: 1.79.2
-
-  '@atomico/use-click-coordinates@1.0.1(atomico@1.79.2)':
-    dependencies:
-      '@atomico/use-current-value': 1.0.1(atomico@1.79.2)
-      '@atomico/use-listener': 1.1.0(atomico@1.79.2)
-      atomico: 1.79.2
-
-  '@atomico/use-click-press@1.0.1(atomico@1.79.2)':
-    dependencies:
-      '@atomico/use-listener': 1.1.0(atomico@1.79.2)
-      atomico: 1.79.2
-
-  '@atomico/use-copy@1.0.1(atomico@1.79.2)':
-    dependencies:
-      atomico: 1.79.2
-
-  '@atomico/use-css-light-dom@1.0.1(atomico@1.79.2)':
-    dependencies:
-      atomico: 1.79.2
-
-  '@atomico/use-current-value@1.0.1(atomico@1.79.2)':
-    dependencies:
-      atomico: 1.79.2
-
-  '@atomico/use-debounce-state@1.0.1(atomico@1.79.2)':
-    dependencies:
-      atomico: 1.79.2
-
-  '@atomico/use-disabled@2.0.1(atomico@1.79.2)':
-    dependencies:
-      '@atomico/use-mutation-observer': 2.0.2(atomico@1.79.2)
-      '@atomico/use-parent': 1.1.1(atomico@1.79.2)
-      atomico: 1.79.2
-
-  '@atomico/use-drag-resize@1.0.0(atomico@1.79.2)':
-    dependencies:
-      '@atomico/use-debounce-state': 1.0.1(atomico@1.79.2)
-      '@atomico/use-listener': 1.1.0(atomico@1.79.2)
-      atomico: 1.79.2
-
-  '@atomico/use-form@1.0.1(atomico@1.79.2)(element-internals-polyfill@0.1.55)':
-    dependencies:
-      '@atomico/use-listener': 1.1.0(atomico@1.79.2)
-      '@atomico/use-parent': 1.1.1(atomico@1.79.2)
-      '@atomico/use-render': 1.1.1(atomico@1.79.2)
-      atomico: 1.79.2
-      element-internals-polyfill: 0.1.55
-
-  '@atomico/use-internals@1.0.1(atomico@1.79.2)':
-    dependencies:
-      atomico: 1.79.2
-
-  '@atomico/use-intersection-observer@1.1.0(atomico@1.79.2)':
-    dependencies:
-      atomico: 1.79.2
-
-  '@atomico/use-keyboard@1.1.0(atomico@1.79.2)':
-    dependencies:
-      '@atomico/use-current-value': 1.0.1(atomico@1.79.2)
-      '@atomico/use-listener': 1.1.0(atomico@1.79.2)
-      atomico: 1.79.2
-
-  '@atomico/use-listener@1.1.0(atomico@1.79.2)':
-    dependencies:
-      '@atomico/use-current-value': 1.0.1(atomico@1.79.2)
-      atomico: 1.79.2
-
-  '@atomico/use-media-query@1.0.1(atomico@1.79.2)':
-    dependencies:
-      atomico: 1.79.2
-
-  '@atomico/use-mutation-observer@2.0.2(atomico@1.79.2)':
-    dependencies:
-      '@atomico/use-current-value': 1.0.1(atomico@1.79.2)
-      '@atomico/use-ref-values': 1.0.1(atomico@1.79.2)
-      atomico: 1.79.2
-
-  '@atomico/use-parallax@1.0.1(atomico@1.79.2)':
-    dependencies:
-      '@atomico/use-debounce-state': 1.0.1(atomico@1.79.2)
-      '@atomico/use-intersection-observer': 1.1.0(atomico@1.79.2)
-      '@atomico/use-listener': 1.1.0(atomico@1.79.2)
-      atomico: 1.79.2
-
-  '@atomico/use-parent@1.1.1(atomico@1.79.2)':
-    dependencies:
-      atomico: 1.79.2
-
-  '@atomico/use-prop-proxy@1.0.1(atomico@1.79.2)':
-    dependencies:
-      '@atomico/use-current-value': 1.0.1(atomico@1.79.2)
-      atomico: 1.79.2
-
-  '@atomico/use-ref-values@1.0.1(atomico@1.79.2)':
-    dependencies:
-      atomico: 1.79.2
-
-  '@atomico/use-reflect-event@1.0.1(atomico@1.79.2)':
-    dependencies:
-      '@atomico/use-listener': 1.1.0(atomico@1.79.2)
-      atomico: 1.79.2
-
-  '@atomico/use-render@1.1.1(atomico@1.79.2)':
-    dependencies:
-      atomico: 1.79.2
-
-  '@atomico/use-resize-observer@1.1.0(atomico@1.79.2)':
-    dependencies:
-      '@atomico/use-current-value': 1.0.1(atomico@1.79.2)
-      atomico: 1.79.2
-
-  '@atomico/use-resize-state@1.0.1(atomico@1.79.2)':
-    dependencies:
-      '@atomico/use-resize-observer': 1.1.0(atomico@1.79.2)
-      '@uppercod/match-media': 1.1.1
-      atomico: 1.79.2
-
-  '@atomico/use-responsive-state@1.0.1(atomico@1.79.2)':
-    dependencies:
-      '@uppercod/match-media': 1.1.1
-      atomico: 1.79.2
-
-  '@atomico/use-router@1.2.0(atomico@1.79.2)':
-    dependencies:
-      '@atomico/use-current-value': 1.0.1(atomico@1.79.2)
-      '@atomico/use-listener': 1.1.0(atomico@1.79.2)
-      '@uppercod/exp-route': 1.4.2
-      atomico: 1.79.2
-
-  '@atomico/use-script@1.0.1(atomico@1.79.2)':
-    dependencies:
-      atomico: 1.79.2
-
-  '@atomico/use-slot@1.0.2(atomico@1.79.2)':
-    dependencies:
-      '@atomico/use-listener': 1.1.0(atomico@1.79.2)
-      atomico: 1.79.2
-
-  '@atomico/use-value-history@1.0.1(atomico@1.79.2)':
-    dependencies:
-      atomico: 1.79.2
-
-  '@atomico/vite@3.1.0(@atomico/react@2.7.9(@types/react@19.3.3)(atomico@1.79.2)(react@19.3.1))(@atomico/vue@0.3.1(atomico@1.79.2)(vue@3.5.46(typescript@5.9.3)))(atomico@1.79.2)':
-    dependencies:
-      '@atomico/exports': 2.1.0(@atomico/react@2.7.9(@types/react@19.3.3)(atomico@1.79.2)(react@19.3.1))(@atomico/vue@0.3.1(atomico@1.79.2)(vue@3.5.46(typescript@5.9.3)))
+      '@atomico/exports': 2.1.0
       '@atomico/postcss-imported': 1.2.2(postcss@8.5.34)
       '@uppercod/clean-terminal': 1.0.1
       '@uppercod/template-literals': 1.1.3
       acorn-walk: 8.3.5
-      atomico: 1.79.2
+      atomico: 2.2.0
       cac: 6.7.14
       es-module-lexer: 2.3.2
       esbuild: 0.28.2
@@ -3841,32 +3316,13 @@ snapshots:
       - '@atomico/vue'
       - ts-node
 
-  '@atomico/vue@0.3.1(atomico@1.79.2)(vue@3.5.46(typescript@5.9.3))':
-    dependencies:
-      '@atomico/wrapper': 1.5.0
-      atomico: 1.79.2
-      vue: 3.5.46(typescript@5.9.3)
-
-  '@atomico/wrapper@1.5.0': {}
-
-  '@babel/helper-string-parser@7.29.15': {}
-
   '@babel/helper-string-parser@7.29.7': {}
 
   '@babel/helper-validator-identifier@7.29.7': {}
 
-  '@babel/parser@7.29.15':
-    dependencies:
-      '@babel/types': 7.29.15
-
   '@babel/parser@7.29.7':
     dependencies:
       '@babel/types': 7.29.7
-
-  '@babel/types@7.29.15':
-    dependencies:
-      '@babel/helper-string-parser': 7.29.15
-      '@babel/helper-validator-identifier': 7.29.7
 
   '@babel/types@7.29.7':
     dependencies:
@@ -4810,10 +4266,6 @@ snapshots:
 
   '@uppercod/clean-terminal@1.0.1': {}
 
-  '@uppercod/exp-route@1.4.2': {}
-
-  '@uppercod/match-media@1.1.1': {}
-
   '@uppercod/template-literals@1.1.3': {}
 
   '@valibot/to-json-schema@1.8.0(valibot@1.5.0(typescript@5.9.3))':
@@ -4901,60 +4353,6 @@ snapshots:
       '@vitest/pretty-format': 5.1.2
       convert-source-map: 2.0.0
       tinyrainbow: 3.2.0
-
-  '@vue/compiler-core@3.5.46':
-    dependencies:
-      '@babel/parser': 7.29.15
-      '@vue/shared': 3.5.46
-      entities: 7.0.1
-      estree-walker: 2.0.2
-      source-map-js: 1.3.0
-
-  '@vue/compiler-dom@3.5.46':
-    dependencies:
-      '@vue/compiler-core': 3.5.46
-      '@vue/shared': 3.5.46
-
-  '@vue/compiler-sfc@3.5.46':
-    dependencies:
-      '@babel/parser': 7.29.15
-      '@vue/compiler-core': 3.5.46
-      '@vue/compiler-dom': 3.5.46
-      '@vue/compiler-ssr': 3.5.46
-      '@vue/shared': 3.5.46
-      estree-walker: 2.0.2
-      magic-string: 0.30.21
-      postcss: 8.5.34
-      source-map-js: 1.3.0
-
-  '@vue/compiler-ssr@3.5.46':
-    dependencies:
-      '@vue/compiler-dom': 3.5.46
-      '@vue/shared': 3.5.46
-
-  '@vue/reactivity@3.5.46':
-    dependencies:
-      '@vue/shared': 3.5.46
-
-  '@vue/runtime-core@3.5.46':
-    dependencies:
-      '@vue/reactivity': 3.5.46
-      '@vue/shared': 3.5.46
-
-  '@vue/runtime-dom@3.5.46':
-    dependencies:
-      '@vue/reactivity': 3.5.46
-      '@vue/runtime-core': 3.5.46
-      '@vue/shared': 3.5.46
-      csstype: 3.2.4
-
-  '@vue/server-renderer@3.5.46':
-    dependencies:
-      '@vue/compiler-ssr': 3.5.46
-      '@vue/runtime-dom': 3.5.46
-      '@vue/shared': 3.5.46
-
-  '@vue/shared@3.5.46': {}
 
   '@wc-toolkit/cem-generator-lit@0.1.27':
     dependencies:
@@ -5060,7 +4458,7 @@ snapshots:
 
   async-function@1.0.0: {}
 
-  atomico@1.79.2: {}
+  atomico@2.2.0: {}
 
   available-typed-arrays@1.0.7:
     dependencies:
@@ -5226,11 +4624,7 @@ snapshots:
       es-errors: 1.3.0
       gopd: 1.2.0
 
-  element-internals-polyfill@0.1.55: {}
-
   emoji-regex@9.2.2: {}
-
-  entities@7.0.1: {}
 
   entities@9.0.0: {}
 
@@ -5452,8 +4846,6 @@ snapshots:
 
   estraverse@5.3.0: {}
 
-  estree-walker@2.0.2: {}
-
   estree-walker@3.0.3:
     dependencies:
       '@types/estree': 1.0.11
@@ -5624,6 +5016,8 @@ snapshots:
   hookified@1.15.1: {}
 
   hookified@2.2.0: {}
+
+  htm@3.1.1: {}
 
   html-encoding-sniffer@7.0.0:
     dependencies:
@@ -6581,16 +5975,6 @@ snapshots:
       jsdom: 31.0.1
     transitivePeerDependencies:
       - msw
-
-  vue@3.5.46(typescript@5.9.3):
-    dependencies:
-      '@vue/compiler-dom': 3.5.46
-      '@vue/compiler-sfc': 3.5.46
-      '@vue/runtime-dom': 3.5.46
-      '@vue/server-renderer': 3.5.46
-      '@vue/shared': 3.5.46
-    optionalDependencies:
-      typescript: 5.9.3
 
   w3c-xmlserializer@6.0.0:
     dependencies:

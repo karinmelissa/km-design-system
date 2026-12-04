@@ -7,19 +7,16 @@ packages:
 # One version per shared dependency: package.json files reference it as "catalog:".
 # pnpm replaces "catalog:" and "workspace:" with real versions when publishing.
 catalog:
-  "@atomico/exports": "^1.13.2"
-  "@atomico/hooks": "^4.0.0"
-  # optional peer dependency of every component (React and Preact wrappers)
-  "@atomico/react": "^2.0.0"
+  "@atomico/exports": "^2.1.0"
   "@atomico/storybook": "^2.5.0"
   "@atomico/tsconfig": "^1.1.2"
   "@atomico/vite": "^3.1.0"
-  # optional peer dependency of every component (Vue wrapper)
-  "@atomico/vue": "^0.3.0"
   "@vitest/browser": "^5.1.2"
   "@vitest/browser-playwright": "^5.1.2"
   "@vitest/coverage-v8": "^5.1.2"
-  "atomico": "^1.79.2"
+  "atomico": "^2.2.0"
+  # tagged templates for specs and stories (Atomico 1 exported it as html; Atomico 2 does not)
+  "htm": "^3.1.1"
   "playwright": "^1.65.1"
   "typescript": "^5.9.3"
   "vite": "^7.3.8"

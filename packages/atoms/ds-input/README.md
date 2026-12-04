@@ -24,9 +24,8 @@ _Generated from `custom-elements.json` by `pnpm run docs`. Do not edit this sect
 | `pattern` | `pattern` | `string` |  | yes |
 | `required` | `required` | `boolean` |  | yes |
 | `readOnly` | `read-only` | `boolean` |  | yes |
-| `autocomplete` | `autocomplete` | `string` | `"on"` | yes |
+| `autocomplete` | `autocomplete` | `AutocompleteMode` | `"on"` | yes |
 | `autofocus` | `autofocus` | `boolean` |  | yes |
-| `form` | `form` | `htmlformelement` |  | yes |
 | `maxLength` | `max-length` | `number` |  | yes |
 | `minLength` | `min-length` | `number` |  | yes |
 | `size` | `size` | `number` |  | yes |
@@ -38,8 +37,10 @@ _Generated from `custom-elements.json` by `pnpm run docs`. Do not edit this sect
 
 | Event | Type | Description |
 |---|---|---|
-| `OnInput` | `CustomEvent` |  |
-| `OnChange` | `CustomEvent` |  |
+| `ds-input` | `CustomEvent<string>` |  |
+| `ds-change` | `CustomEvent<string>` |  |
+| `OnInput` | `CustomEvent<string>` | Deprecated: Use `ds-input`; removed in 3.0. |
+| `OnChange` | `CustomEvent<string>` | Deprecated: Use `ds-change`; removed in 3.0. |
 
 #### Slots
 
