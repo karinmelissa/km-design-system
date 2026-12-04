@@ -1,83 +1,87 @@
-import { c, css, type InferProps } from "atomico";
+import { c, css, useFormDisabled, useInternals, useState, type InferProps } from "atomico";
 import { customProperties } from "../button.style";
+import { ButtonT } from "./Button.type";
 
-const ButtonProps = {
-  ariaLabel: String,
-  name: String,
-  variant: {
-    type: String,
-    reflect: true,
-    value: (): "primary" | "secondary" | "tertiary" => "primary",
-  },
-  size: {
-    type: String,
-    reflect: true,
-    value: (): "lg" | "md" | "sm" => "md",
-  },
-  state: {
-    type: String,
-    reflect: true,
-    value: (): "default" | "error" | "warning" | "success" | "info" => "default",
-  },
-  disabled: {
-    type: Boolean,
-    reflect: true,
-    value: (): boolean => false,
-  },
-  href: {
-    type: String,
-    reflect: true,
-    value: (): string => "",
-  },
-  loading: {
-    type: Boolean,
-    reflect: true,
-    value: (): boolean => false,
-  },
-  icon: { type: Boolean, reflect: true, value: (): boolean => false },
-};
+/**
+ * Button or link (with `href`) in three variants, five states and three sizes.
+ * Form-associated: `type="submit"` submits its form (running validation) and
+ * `type="reset"` resets it; a disabled `<fieldset>` disables it.
+ */
+function ButtonView({
+  type,
+  variant,
+  size,
+  state,
+  disabled,
+  href,
+  loading,
+  icon,
+  ariaLabel,
+  name,
+}: InferProps<typeof ButtonT>) {
+  const internals = useInternals();
+  const [fieldsetDisabled, setFieldsetDisabled] = useState(false);
+  useFormDisabled((value: boolean) => setFieldsetDisabled(Boolean(value)));
 
-/** Button or link (with `href`) in three variants, five states and three sizes. */
-function ButtonView({ variant, size, state, disabled, href, loading, icon, ariaLabel, name }: InferProps<typeof ButtonProps>) {
-  const Tag = href ? "a" : "button";
-  const isDisabled = disabled || loading;
+  const isLink = Boolean(href);
+  const isDisabled = Boolean(disabled || loading || fieldsetDisabled);
+
+  // Enter and Space on the inner <button> also produce a click
+  const handleClick = () => {
+    if (isDisabled) return;
+    if (type === "submit") internals.form?.requestSubmit();
+    else if (type === "reset") internals.form?.reset();
+  };
+
+  const className = `button-size__${size} ${loading ? "is-loading" : ""} ${icon ? "button--icon" : ""}`;
+  const content = (
+    <>
+      {loading && <span className="spinner" aria-hidden="true"></span>}
+      {!loading && <slot name="start"></slot>}
+      {!icon && (
+        // while loading the label stays in the accessibility tree, visually hidden
+        <span className="label">
+          <slot></slot>
+        </span>
+      )}
+      {!loading && <slot name="end"></slot>}
+    </>
+  );
 
   return (
     <host shadowDom>
       <style>{customProperties(variant ?? "primary", state ?? "default")}</style>
-      <Tag
-        className={`button-size__${size} ${loading ? "is-loading" : ""} ${icon ? "button--icon" : ""}`} disabled={!href ? isDisabled : undefined}
-        href={href || undefined}
-        name={!href && name ? name : undefined}
-        aria-label={ariaLabel || undefined}
-        aria-busy={loading ? "true" : undefined}
-      >
-        {loading ? (
-          <span className="spinner"></span>
-        ) : (
-          <>
-            {icon ? (
-              <>
-                <slot name="start"></slot>
-                <slot name="end"></slot>
-              </>
-            ) : (
-              <>
-                <slot name="start"></slot>
-                <span className="label">
-                  <slot></slot>
-                </span>
-                <slot name="end"></slot>
-              </>
-            )}
-          </>
-        )}
-      </Tag>
+      {isLink ? (
+        // disabled link pattern: no href (not operable), role="link" + aria-disabled keep it announced
+        // eslint-disable-next-line jsx-a11y/anchor-is-valid
+        <a
+          className={className}
+          href={isDisabled ? undefined : href}
+          role={isDisabled ? "link" : undefined}
+          aria-disabled={isDisabled ? "true" : undefined}
+          tabindex={isDisabled ? "-1" : undefined}
+          aria-label={ariaLabel || undefined}
+          aria-busy={loading ? "true" : undefined}
+        >
+          {content}
+        </a>
+      ) : (
+        <button
+          className={className}
+          type="button"
+          disabled={isDisabled}
+          name={name || undefined}
+          aria-label={ariaLabel || undefined}
+          aria-busy={loading ? "true" : undefined}
+          onclick={handleClick}
+        >
+          {content}
+        </button>
+      )}
     </host>
   );
 }
 
-/* Estilos */
 const ButtonStyles = [
   css`
     button,
@@ -108,12 +112,12 @@ const ButtonStyles = [
     }
 
     button:enabled,
-    a:enabled {
+    a[href] {
       cursor: pointer;
     }
 
     button:active,
-    a:active {
+    a[href]:active {
       color: var(--color-active);
       background: var(--background-active);
       border-color: var(--border-color-active);
@@ -128,7 +132,7 @@ const ButtonStyles = [
     }
 
     button:disabled,
-    a[aria-busy="true"] {
+    a[aria-disabled="true"] {
       background-color: var(--background-disabled);
       color: var(--color-disabled);
       border-color: var(--border-color-disabled);
@@ -138,7 +142,7 @@ const ButtonStyles = [
     }
 
     button:hover:enabled:not(:active),
-    a:hover:not([aria-busy="true"]) {
+    a[href]:hover:not(:active) {
       background-color: var(--background-hover);
       color: var(--color-hover);
       border-color: var(--border-color-hover);
@@ -148,17 +152,26 @@ const ButtonStyles = [
       pointer-events: none;
     }
 
+    /* loading: the label keeps naming the button but only the spinner is visible */
+    .is-loading .label {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+
     ::slotted([slot="start"]),
     ::slotted([slot="end"]) {
-    display: block;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 16px ;
-    height: 16px;
-    flex-shrink: 0;
-    color: inherit;
-    fill: currentColor; 
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+      color: inherit;
+      fill: currentColor;
     }
     .button-size__sm {
       padding: 8px 16px;
@@ -172,16 +185,16 @@ const ButtonStyles = [
       padding: 16px 32px;
     }
 
-     .button--icon.button-size__sm {
-     padding: 8px;
-   }
-   .button--icon.button-size__md {
-     padding: 12px;
-   }
+    .button--icon.button-size__sm {
+      padding: 8px;
+    }
+    .button--icon.button-size__md {
+      padding: 12px;
+    }
 
-   .button--icon.button-size__lg {
-     padding: 16px;
-   }
+    .button--icon.button-size__lg {
+      padding: 16px;
+    }
 
     .spinner {
       border: 2px solid var(--color-disabled, currentColor);
@@ -193,10 +206,14 @@ const ButtonStyles = [
     }
 
     @keyframes spin {
-      0% { transform: rotate(0deg); }
-      100% { transform: rotate(360deg); }
+      0% {
+        transform: rotate(0deg);
+      }
+      100% {
+        transform: rotate(360deg);
+      }
     }
   `,
 ];
 
-export const Button = c(ButtonView, { props: ButtonProps, styles: ButtonStyles });
+export const Button = c(ButtonView, { props: ButtonT, styles: ButtonStyles, form: true });

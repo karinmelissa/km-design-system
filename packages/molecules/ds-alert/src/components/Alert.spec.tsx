@@ -1,5 +1,5 @@
-import { html } from '@karinmelissa/config/html';
-import { fixture } from '@karinmelissa/config/test-dom';
+import { html } from "@karinmelissa/config/html";
+import { fixture } from "@karinmelissa/config/test-dom";
 import { Alert } from "../index";
 
 describe("Alert test", () => {
@@ -83,7 +83,12 @@ describe("Alert test", () => {
 
   describe("accesibilidad", () => {
     test("las alertas de error y advertencia usan role=alert; las demás role=status", async () => {
-      for (const [type, role] of [["error", "alert"], ["warning", "alert"], ["success", "status"], ["info", "status"]]) {
+      for (const [type, role] of [
+        ["error", "alert"],
+        ["warning", "alert"],
+        ["success", "status"],
+        ["info", "status"],
+      ]) {
         const el = await fixture(html`<${Alert} type="${type}" title="Aviso"></${Alert}>`);
         await el.mounted;
         expect(el.shadowRoot.querySelector(".alert-wrapper").getAttribute("role")).toBe(role);
@@ -140,35 +145,54 @@ describe("Alert test", () => {
   });
 });
 
-describe('ds-alert 2.0', () => {
-	test('cerrar emite ds-close y después CloseAlert (deprecado)', async () => {
-		const el: any = fixture(html`<${Alert} closeButton title="Hecho"></${Alert}>`);
-		await el.mounted;
-		await el.updated;
-		const order: string[] = [];
-		const on = (e: Event) => order.push(e.type);
-		document.addEventListener('ds-close', on);
-		document.addEventListener('CloseAlert', on);
-		el.shadowRoot.querySelector('button.close-icon').click();
-		await el.updated;
-		document.removeEventListener('ds-close', on);
-		document.removeEventListener('CloseAlert', on);
-		expect(order).toEqual(['ds-close', 'CloseAlert']);
-		expect(el.show).toBe(false);
-	});
+describe("ds-alert 2.0", () => {
+  test("cerrar emite ds-close y después CloseAlert (deprecado)", async () => {
+    const el: any = fixture(html`<${Alert} closeButton title="Hecho"></${Alert}>`);
+    await el.mounted;
+    await el.updated;
+    const order: string[] = [];
+    const on = (e: Event) => order.push(e.type);
+    document.addEventListener("ds-close", on);
+    document.addEventListener("CloseAlert", on);
+    el.shadowRoot.querySelector("button.close-icon").click();
+    await el.updated;
+    document.removeEventListener("ds-close", on);
+    document.removeEventListener("CloseAlert", on);
+    expect(order).toEqual(["ds-close", "CloseAlert"]);
+    expect(el.show).toBe(false);
+  });
 });
 
-describe('ds-alert botones de acción', () => {
-	test('oculta con botones en content-button no falla y los tiñe al mostrarse', async () => {
-		const el: any = fixture(html`<${Alert} type="error" show=${false}>
+describe("ds-alert botones de acción", () => {
+  test("oculta con botones en content-button no falla y los tiñe al mostrarse", async () => {
+    const el: any = fixture(html`<${Alert} type="error" show=${false}>
 			<div slot="content-button"><button>Reintentar</button></div>
 		</${Alert}>`);
-		await el.mounted;
-		await el.updated;
-		expect(el.shadowRoot.querySelector('.alert-wrapper')).toBeNull();
-		el.show = true;
-		await el.updated;
-		await el.updated;
-		expect(el.querySelector('button').getAttribute('state')).toBe('error');
-	});
+    await el.mounted;
+    await el.updated;
+    expect(el.shadowRoot.querySelector(".alert-wrapper")).toBeNull();
+    el.show = true;
+    await el.updated;
+    await el.updated;
+    expect(el.querySelector("button").getAttribute("state")).toBe("error");
+  });
+});
+
+describe("Alert: closeLabel y type desconocido", () => {
+  test("closeLabel cambia el nombre accesible del botón de cierre", async () => {
+    const el: any = fixture(html`<${Alert} closeButton closeLabel="Dismiss alert"></${Alert}>`);
+    await el.mounted;
+    expect(el.closeLabel).toBe("Dismiss alert");
+    expect(el.shadowRoot.querySelector("button.close-icon").getAttribute("aria-label")).toBe(
+      "Dismiss alert",
+    );
+  });
+
+  test("un type desconocido se muestra como info", async () => {
+    const el: any = fixture(html`<${Alert} type="danger" title="Aviso"></${Alert}>`);
+    await el.mounted;
+    const root = el.shadowRoot;
+    expect((root.querySelector(".title-icon ds-icon") as any).name).toBe("info");
+    expect(root.querySelector(".alert-wrapper").getAttribute("role")).toBe("status");
+  });
 });

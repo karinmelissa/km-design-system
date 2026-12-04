@@ -49,6 +49,10 @@
       "types": "./types/components/Button.d.ts",
       "default": "./lib/components/Button.js"
     },
+    "./components/Button.type": {
+      "types": "./types/components/Button.type.d.ts",
+      "default": "./lib/components/Button.type.js"
+    },
     "./css/button.state.tokens": {
       "types": "./types/css/button.state.tokens.d.ts",
       "default": "./lib/css/button.state.tokens.js"
@@ -68,6 +72,9 @@
       ],
       "components/Button": [
         "types/components/Button.d.ts"
+      ],
+      "components/Button.type": [
+        "types/components/Button.type.d.ts"
       ],
       "css/button.state.tokens": [
         "types/css/button.state.tokens.d.ts"

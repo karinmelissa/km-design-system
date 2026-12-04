@@ -46,7 +46,9 @@ for (const group of ["atoms", "molecules"]) {
     const dir = path.join(root, "packages", group, pkgName);
     const manifestFile = path.join(dir, "custom-elements.json");
     if (!fs.existsSync(manifestFile)) throw new Error(`${pkgName}: run generate-cem.mjs first`);
-    const declarations = JSON.parse(fs.readFileSync(manifestFile, "utf8")).modules.flatMap((m) => m.declarations);
+    const declarations = JSON.parse(fs.readFileSync(manifestFile, "utf8")).modules.flatMap(
+      (m) => m.declarations,
+    );
 
     const interfaces = declarations.map(elementType).join("\n\n");
     const entries = declarations

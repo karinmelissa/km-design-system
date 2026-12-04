@@ -11,6 +11,7 @@ npx changeset add
 ```
 
 You will be prompted to:
+
 1. Select which packages changed
 2. Choose the bump type: `patch` (bug fix), `minor` (new feature), or `major` (breaking change)
 3. Write a short description of the change
@@ -25,8 +26,8 @@ This creates a markdown file in `.changeset/`. Commit it alongside your code cha
 
 ## Bump type guide
 
-| Type | When to use | Example |
-|------|-------------|---------|
-| `patch` | Bug fix, style tweak, internal refactor | `1.0.0` → `1.0.1` |
+| Type    | When to use                                         | Example           |
+| ------- | --------------------------------------------------- | ----------------- |
+| `patch` | Bug fix, style tweak, internal refactor             | `1.0.0` → `1.0.1` |
 | `minor` | New prop, new variant, backwards-compatible feature | `1.0.0` → `1.1.0` |
-| `major` | Breaking change to public API | `1.0.0` → `2.0.0` |
+| `major` | Breaking change to public API                       | `1.0.0` → `2.0.0` |

@@ -1,7 +1,6 @@
 import { css } from "atomico";
 
 export const customProperties = (type: string) => {
-
   return [
     ` :host {
         width: 100%;
@@ -44,86 +43,86 @@ export const customProperties = (type: string) => {
         --ds-alert--min-width-mobile: 280px; 
       }
     `,
-  ]
-}
+  ];
+};
 
 export const alertStyle = css`
-.alert-wrapper {
-  width: 100%;
-  display: flex;
-  flex-direction:column;
-  height: auto;
-  background: var(--ds-alert--background-color);
-  border-radius: var(--ds-alert--spacing-8);
-  padding: var(--ds-alert--spacing-8) var(--ds-alert--spacing-16);
-  box-sizing: border-box;
-  margin-bottom:var(--ds-alert--spacing-4);
-}
-
-.header {
-  width: 100%;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.title-wrapper {
-  display: flex;
-  align-items: center;
-}
-
-.title-icon {
-  display: flex;
-  color: var(--ds-icon--start-color);
-  margin-right: var(--ds-alert--spacing-8);
-}
-
-.close-icon {
-  all: unset;
-  display: flex;
-  margin-left: var(--ds-alert--spacing-8);
-  cursor:pointer;
-  border-radius: 4px;
-  color: var(--ds-icon--close-color);
-}
-
-.close-icon:focus-visible {
-  outline: 2px solid currentColor;
-  outline-offset: 2px;
-}
-
-.title{
-   margin: 0;
-   font:var(--ds-alert--title-font);
-   color:var(--ds-alert--font-color);
-}
-
-::slotted(*) {
-  display: flex;
-  text-decoration-line: unset !important;
-  text-decoration: unset !important;
-}
-
-::slotted([slot="content"]) {
-  font:var(--ds-alert--content-font);
-  color:var(--ds-alert--font-color);
-  padding-top:var(--ds-alert--spacing-8);
-}
-
-::slotted([slot="content-button"]){
-  width:auto;
-  display: flex;
-  justify-content: space-around;
-  float: right;
-  padding-top:var(--ds-alert--spacing-8);
-  gap: var(--ds-alert--spacing-8);
-}
-
-@media only screen and (width <= 576px) {
-  ::slotted([slot="content-button"]){
+  .alert-wrapper {
     width: 100%;
     display: flex;
-    flex-direction: column-reverse;
+    flex-direction: column;
+    height: auto;
+    background: var(--ds-alert--background-color);
+    border-radius: var(--ds-alert--spacing-8);
+    padding: var(--ds-alert--spacing-8) var(--ds-alert--spacing-16);
+    box-sizing: border-box;
+    margin-bottom: var(--ds-alert--spacing-4);
   }
-}
+
+  .header {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .title-wrapper {
+    display: flex;
+    align-items: center;
+  }
+
+  .title-icon {
+    display: flex;
+    color: var(--ds-icon--start-color);
+    margin-right: var(--ds-alert--spacing-8);
+  }
+
+  .close-icon {
+    all: unset;
+    display: flex;
+    margin-left: var(--ds-alert--spacing-8);
+    cursor: pointer;
+    border-radius: 4px;
+    color: var(--ds-icon--close-color);
+  }
+
+  .close-icon:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+  }
+
+  .title {
+    margin: 0;
+    font: var(--ds-alert--title-font);
+    color: var(--ds-alert--font-color);
+  }
+
+  ::slotted(*) {
+    display: flex;
+    text-decoration-line: unset !important;
+    text-decoration: unset !important;
+  }
+
+  ::slotted([slot="content"]) {
+    font: var(--ds-alert--content-font);
+    color: var(--ds-alert--font-color);
+    padding-top: var(--ds-alert--spacing-8);
+  }
+
+  ::slotted([slot="content-button"]) {
+    width: auto;
+    display: flex;
+    justify-content: space-around;
+    float: right;
+    padding-top: var(--ds-alert--spacing-8);
+    gap: var(--ds-alert--spacing-8);
+  }
+
+  @media only screen and (width <= 576px) {
+    ::slotted([slot="content-button"]) {
+      width: 100%;
+      display: flex;
+      flex-direction: column-reverse;
+    }
+  }
 `;

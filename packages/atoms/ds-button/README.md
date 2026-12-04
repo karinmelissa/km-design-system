@@ -84,6 +84,7 @@ _Generated from `custom-elements.json` by `pnpm run docs`. Do not edit this sect
 |---|---|---|---|---|
 | `ariaLabel` | `aria-label` | `string` |  |  |
 | `name` | `name` | `string` |  |  |
+| `type` | `type` | `"button" \| "submit" \| "reset"` | `"button"` | yes |
 | `variant` | `variant` | `"primary" \| "secondary" \| "tertiary"` | `"primary"` | yes |
 | `size` | `size` | `"lg" \| "md" \| "sm"` | `"md"` | yes |
 | `state` | `state` | `"default" \| "error" \| "warning" \| "success" \| "info"` | `"default"` | yes |
@@ -97,8 +98,8 @@ _Generated from `custom-elements.json` by `pnpm run docs`. Do not edit this sect
 | Slot | Description |
 |---|---|
 | `start` | Slot "start" |
-| `end` | Slot "end" |
 | (default) | Default slot |
+| `end` | Slot "end" |
 
 #### CSS custom properties
 

@@ -25,7 +25,7 @@ function existsExact(pkgDir, rel) {
 const isTest = (s) => /\.(spec|test)(\.d)?(\.[cm]?[jt]sx?)?$|\.(spec|test)$/.test(s);
 
 const dirs = ["atoms", "molecules"].flatMap((g) =>
-  fs.readdirSync(path.join(root, "packages", g)).map((d) => path.join(root, "packages", g, d))
+  fs.readdirSync(path.join(root, "packages", g)).map((d) => path.join(root, "packages", g, d)),
 );
 
 for (const dir of dirs) {
@@ -34,31 +34,48 @@ for (const dir of dirs) {
   const pkg = JSON.parse(original);
   const log = [];
 
-  if (pkg.module && !existsExact(dir, pkg.module)) { log.push(`module ${pkg.module}`); delete pkg.module; }
+  if (pkg.module && !existsExact(dir, pkg.module)) {
+    log.push(`module ${pkg.module}`);
+    delete pkg.module;
+  }
   if (pkg.types && !existsExact(dir, pkg.types)) log.push(`WARN types missing ${pkg.types}`);
 
   for (const [key, val] of Object.entries(pkg.exports || {})) {
     const targets = typeof val === "string" ? [val] : Object.values(val);
     const missing = targets.filter((t) => !existsExact(dir, t));
     if (isTest(key) || missing.length === targets.length) {
-      log.push(`export ${key}`); delete pkg.exports[key];
+      log.push(`export ${key}`);
+      delete pkg.exports[key];
     } else if (missing.length && typeof val === "object") {
-      for (const [cond, t] of Object.entries(val)) if (missing.includes(t)) { log.push(`export ${key}.${cond}`); delete val[cond]; }
+      for (const [cond, t] of Object.entries(val))
+        if (missing.includes(t)) {
+          log.push(`export ${key}.${cond}`);
+          delete val[cond];
+        }
     }
   }
 
   const tv = pkg.typesVersions && pkg.typesVersions["*"];
-  if (tv) for (const [key, arr] of Object.entries(tv)) {
-    const keep = arr.filter((t) => existsExact(dir, t));
-    if (isTest(key) || keep.length === 0) { log.push(`typesVersions ${key}`); delete tv[key]; }
-    else tv[key] = keep;
-  }
+  if (tv)
+    for (const [key, arr] of Object.entries(tv)) {
+      const keep = arr.filter((t) => existsExact(dir, t));
+      if (isTest(key) || keep.length === 0) {
+        log.push(`typesVersions ${key}`);
+        delete tv[key];
+      } else tv[key] = keep;
+    }
 
-  if (!pkg.files) { pkg.files = ["lib", "types", "custom-elements.json"]; log.push("+files"); }
+  if (!pkg.files) {
+    pkg.files = ["lib", "types", "custom-elements.json"];
+    log.push("+files");
+  }
 
   // 2.0 ships no framework wrappers: drop wrapper peers a `--wrappers` build left behind
   for (const peer of ["@atomico/react", "@atomico/vue"]) {
-    if (pkg.peerDependencies?.[peer]) { log.push(`peer ${peer}`); delete pkg.peerDependencies[peer]; }
+    if (pkg.peerDependencies?.[peer]) {
+      log.push(`peer ${peer}`);
+      delete pkg.peerDependencies[peer];
+    }
     if (pkg.peerDependenciesMeta?.[peer]) delete pkg.peerDependenciesMeta[peer];
   }
   for (const field of ["peerDependencies", "peerDependenciesMeta"]) {
@@ -74,7 +91,9 @@ for (const dir of dirs) {
   // runs: sort them (".", then alphabetical, "./jsx" last) so the build is idempotent.
   const rank = (k) => (k === "." ? 0 : /^\.?\/?jsx$/.test(k) ? 2 : 1);
   const sorted = (obj) =>
-    Object.fromEntries(Object.entries(obj).sort(([a], [b]) => rank(a) - rank(b) || a.localeCompare(b)));
+    Object.fromEntries(
+      Object.entries(obj).sort(([a], [b]) => rank(a) - rank(b) || a.localeCompare(b)),
+    );
   if (pkg.exports) pkg.exports = sorted(pkg.exports);
   if (tv) pkg.typesVersions["*"] = sorted(tv);
 

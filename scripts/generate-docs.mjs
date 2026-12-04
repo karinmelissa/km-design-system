@@ -25,7 +25,11 @@ const code = (text) => (text === undefined || text === "" ? "" : `\`${esc(text)}
 
 function table(headers, rows) {
   if (rows.length === 0) return "";
-  return [`| ${headers.join(" | ")} |`, `|${headers.map(() => "---").join("|")}|`, ...rows.map((r) => `| ${r.join(" | ")} |`)].join("\n");
+  return [
+    `| ${headers.join(" | ")} |`,
+    `|${headers.map(() => "---").join("|")}|`,
+    ...rows.map((r) => `| ${r.join(" | ")} |`),
+  ].join("\n");
 }
 
 function packages() {
@@ -36,25 +40,63 @@ function packages() {
       const pkgDir = path.join(dir, name);
       const manifestFile = path.join(pkgDir, "custom-elements.json");
       const pkg = JSON.parse(fs.readFileSync(path.join(pkgDir, "package.json"), "utf8"));
-      const manifest = fs.existsSync(manifestFile) ? JSON.parse(fs.readFileSync(manifestFile, "utf8")) : null;
-      const elements = (manifest?.modules ?? []).flatMap((m) => m.declarations ?? []).filter((d) => d.customElement);
+      const manifest = fs.existsSync(manifestFile)
+        ? JSON.parse(fs.readFileSync(manifestFile, "utf8"))
+        : null;
+      const elements = (manifest?.modules ?? [])
+        .flatMap((m) => m.declarations ?? [])
+        .filter((d) => d.customElement);
       return { level, name, pkgDir, pkg, manifestFile, elements };
     });
   });
 }
 
 function apiSection(elements) {
-  const parts = ["## API", "", "_Generated from `custom-elements.json` by `pnpm run docs`. Do not edit this section by hand._"];
+  const parts = [
+    "## API",
+    "",
+    "_Generated from `custom-elements.json` by `pnpm run docs`. Do not edit this section by hand._",
+  ];
   for (const el of elements) {
     parts.push("", `### \`<${el.tagName}>\``);
     if (el.description) parts.push("", el.description);
     const props = (el.members ?? []).filter((m) => m.kind === "field");
     const sections = [
-      ["Properties", ["Property", "Attribute", "Type", "Default", "Reflects"], props.map((m) => [code(m.name), code(m.attribute), code(m.type?.text), code(m.default), m.reflects ? "yes" : ""])],
-      ["Events", ["Event", "Type", "Description"], (el.events ?? []).map((e) => [code(e.name), code(e.type?.text), esc(e.deprecated ? `Deprecated: ${e.deprecated}` : e.description)])],
-      ["Slots", ["Slot", "Description"], (el.slots ?? []).map((s) => [s.name ? code(s.name) : "(default)", esc(s.description)])],
-      ["CSS custom properties", ["Property", "Description"], (el.cssProperties ?? []).map((c) => [code(c.name), esc(c.description)])],
-      ["CSS parts", ["Part", "Description"], (el.cssParts ?? []).map((c) => [code(c.name), esc(c.description)])],
+      [
+        "Properties",
+        ["Property", "Attribute", "Type", "Default", "Reflects"],
+        props.map((m) => [
+          code(m.name),
+          code(m.attribute),
+          code(m.type?.text),
+          code(m.default),
+          m.reflects ? "yes" : "",
+        ]),
+      ],
+      [
+        "Events",
+        ["Event", "Type", "Description"],
+        (el.events ?? []).map((e) => [
+          code(e.name),
+          code(e.type?.text),
+          esc(e.deprecated ? `Deprecated: ${e.deprecated}` : e.description),
+        ]),
+      ],
+      [
+        "Slots",
+        ["Slot", "Description"],
+        (el.slots ?? []).map((s) => [s.name ? code(s.name) : "(default)", esc(s.description)]),
+      ],
+      [
+        "CSS custom properties",
+        ["Property", "Description"],
+        (el.cssProperties ?? []).map((c) => [code(c.name), esc(c.description)]),
+      ],
+      [
+        "CSS parts",
+        ["Part", "Description"],
+        (el.cssParts ?? []).map((c) => [code(c.name), esc(c.description)]),
+      ],
     ];
     for (const [title, headers, rows] of sections) {
       if (rows.length) parts.push("", `#### ${title}`, "", table(headers, rows));
@@ -67,11 +109,17 @@ function readme(p) {
   const file = path.join(p.pkgDir, "README.md");
   const existing = fs.existsSync(file) ? fs.readFileSync(file, "utf8") : null;
   // hand-written READMEs may mix CRLF and LF: the generated file is always LF
-  const current = (existing ?? `# ${p.pkg.name}\n\n${p.pkg.description ?? ""}\n`).replaceAll("\r\n", "\n");
+  const current = (existing ?? `# ${p.pkg.name}\n\n${p.pkg.description ?? ""}\n`).replaceAll(
+    "\r\n",
+    "\n",
+  );
   const block = `${START}\n${apiSection(p.elements)}\n${END}`;
-  const next = current.includes(START) && current.includes(END)
-    ? current.slice(0, current.indexOf(START)) + block + current.slice(current.indexOf(END) + END.length)
-    : `${current.trimEnd()}\n\n${block}\n`;
+  const next =
+    current.includes(START) && current.includes(END)
+      ? current.slice(0, current.indexOf(START)) +
+        block +
+        current.slice(current.indexOf(END) + END.length)
+      : `${current.trimEnd()}\n\n${block}\n`;
   return { file, current: existing, next };
 }
 
@@ -88,14 +136,18 @@ function llms(all) {
   ];
   for (const p of all) {
     for (const el of p.elements) {
-      const attrs = (el.attributes ?? []).map((a) => `${a.name}${a.type?.text ? `: ${flat(a.type.text)}` : ""}`).join("; ");
-      const events = (el.events ?? []).map((e) => (e.deprecated ? `${e.name} (deprecated)` : e.name)).join(", ");
+      const attrs = (el.attributes ?? [])
+        .map((a) => `${a.name}${a.type?.text ? `: ${flat(a.type.text)}` : ""}`)
+        .join("; ");
+      const events = (el.events ?? [])
+        .map((e) => (e.deprecated ? `${e.name} (deprecated)` : e.name))
+        .join(", ");
       const slots = (el.slots ?? []).map((s) => s.name || "default").join(", ");
       lines.push(
         `- [<${el.tagName}>](${rel(path.join(p.pkgDir, "README.md"))}): ${p.pkg.description ?? ""} Package \`${p.pkg.name}\` (${p.level}).` +
           (attrs ? ` Attributes: ${attrs}.` : "") +
           (events ? ` Events: ${events}.` : "") +
-          (slots ? ` Slots: ${slots}.` : "")
+          (slots ? ` Slots: ${slots}.` : ""),
       );
     }
   }
@@ -111,7 +163,7 @@ function llms(all) {
     "## Optional",
     "",
     "- Each package also ships `custom-elements.json` (Custom Elements Manifest 2.1) with the full API.",
-    ""
+    "",
   );
   return lines.join("\n");
 }
@@ -119,17 +171,30 @@ function llms(all) {
 const all = packages();
 const missing = all.filter((p) => p.elements.length === 0).map((p) => rel(p.manifestFile));
 if (missing.length) {
-  console.error(`generate-docs: no custom elements in ${missing.join(", ")}. Run \`pnpm run build-all\` first.`);
+  console.error(
+    `generate-docs: no custom elements in ${missing.join(", ")}. Run \`pnpm run build-all\` first.`,
+  );
   process.exit(1);
 }
 
-const outputs = [...all.map(readme), { file: path.join(root, "llms.txt"), current: fs.existsSync(path.join(root, "llms.txt")) ? fs.readFileSync(path.join(root, "llms.txt"), "utf8") : null, next: llms(all) }];
+const outputs = [
+  ...all.map(readme),
+  {
+    file: path.join(root, "llms.txt"),
+    current: fs.existsSync(path.join(root, "llms.txt"))
+      ? fs.readFileSync(path.join(root, "llms.txt"), "utf8")
+      : null,
+    next: llms(all),
+  },
+];
 const normalize = (text) => text?.replaceAll("\r\n", "\n");
 const stale = outputs.filter((o) => normalize(o.current) !== o.next);
 
 if (check) {
   if (stale.length) {
-    console.error(`generate-docs: out of date: ${stale.map((o) => rel(o.file)).join(", ")}.\nRun \`pnpm run docs\` and commit the result.`);
+    console.error(
+      `generate-docs: out of date: ${stale.map((o) => rel(o.file)).join(", ")}.\nRun \`pnpm run docs\` and commit the result.`,
+    );
     process.exit(1);
   }
   console.log("generate-docs: docs are up to date");

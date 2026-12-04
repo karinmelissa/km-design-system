@@ -1,20 +1,20 @@
 import {
-	c,
-	useRef,
-	useProp,
-	useEvent,
-	useState,
-	useEffect,
-	useHost,
-	useFormReset,
-	useFormDisabled,
-	type InferProps
-} from 'atomico';
-import { useFormField } from './form';
-import { selectHostVartStyle, selectStyle } from '../css/select.style';
-import { SelectT, type SelectOptionData } from './Select.type';
-import { useClickListenerEffect } from './hooks';
-import { SelectOption } from './SelectOption';
+  c,
+  useRef,
+  useProp,
+  useEvent,
+  useState,
+  useEffect,
+  useHost,
+  useFormReset,
+  useFormDisabled,
+  type InferProps,
+} from "atomico";
+import { useFormField } from "./form";
+import { selectHostVartStyle, selectStyle } from "../css/select.style";
+import { SelectT, type SelectOptionData } from "./Select.type";
+import { useClickListenerEffect } from "./hooks";
+import { SelectOption } from "./SelectOption";
 
 export type SelectChangeDetail = { value: string; label: string };
 export type SelectSearchDetail = { query: string };
@@ -25,11 +25,11 @@ export type SelectSearchDetail = { query: string };
  * the list renders absolutely positioned under the combobox.
  */
 export const canAnchor = (): boolean =>
-	typeof CSS !== 'undefined' &&
-	typeof CSS.supports === 'function' &&
-	CSS.supports('anchor-name', '--ds-select-anchor') &&
-	typeof HTMLElement !== 'undefined' &&
-	'showPopover' in HTMLElement.prototype;
+  typeof CSS !== "undefined" &&
+  typeof CSS.supports === "function" &&
+  CSS.supports("anchor-name", "--ds-select-anchor") &&
+  typeof HTMLElement !== "undefined" &&
+  "showPopover" in HTMLElement.prototype;
 
 /**
  * Select / combobox following the ARIA APG combobox pattern: the chosen option is
@@ -39,271 +39,279 @@ export const canAnchor = (): boolean =>
  * form reset, follows a disabled fieldset and reports `required`.
  */
 function SelectView({
-	disabled,
-	ariaLabel,
-	helperText,
-	value,
-	label,
-	isOpen,
-	required,
-	error,
-	options,
-	isFilterable,
-	placeholder,
-	variant
+  disabled,
+  ariaLabel,
+  helperText,
+  value,
+  label,
+  isOpen,
+  required,
+  error,
+  options,
+  isFilterable,
+  placeholder,
+  variant,
+  requiredMessage,
 }: InferProps<typeof SelectT>) {
-	const host = useHost();
-	const internals = useFormField();
-	const inputRef = useRef<HTMLInputElement>();
-	const listRef = useRef<HTMLUListElement>();
-	const [, setValue] = useProp<string>('value');
-	const [, setIsOpen] = useProp<boolean>('isOpen');
-	const [query, setQuery] = useState('');
-	const [activeIndex, setActiveIndex] = useState(-1);
-	const [anchored] = useState(canAnchor);
-	const [fieldsetDisabled, setFieldsetDisabled] = useState(false);
-	const isDisabled = Boolean(disabled || fieldsetDisabled);
+  const host = useHost();
+  const internals = useFormField();
+  const inputRef = useRef<HTMLInputElement>();
+  const listRef = useRef<HTMLUListElement>();
+  const [, setValue] = useProp<string>("value");
+  const [, setIsOpen] = useProp<boolean>("isOpen");
+  const [query, setQuery] = useState("");
+  const [activeIndex, setActiveIndex] = useState(-1);
+  const [anchored] = useState(canAnchor);
+  const [fieldsetDisabled, setFieldsetDisabled] = useState(false);
+  const isDisabled = Boolean(disabled || fieldsetDisabled);
 
-	const eventInit = { bubbles: true, composed: true };
-	const dispatchChange = useEvent<SelectChangeDetail>('ds-change', eventInit);
-	const dispatchSearch = useEvent<SelectSearchDetail>('ds-search', eventInit);
-	/** @deprecated 1.x names, dispatched until 3.0 */
-	const dispatchLegacyChange = useEvent<SelectChangeDetail>('ChangeSelect', eventInit);
-	const dispatchLegacySearch = useEvent<SelectSearchDetail>('SearchSelect', eventInit);
+  const eventInit = { bubbles: true, composed: true };
+  const dispatchChange = useEvent<SelectChangeDetail>("ds-change", eventInit);
+  const dispatchSearch = useEvent<SelectSearchDetail>("ds-search", eventInit);
+  /** @deprecated 1.x names, dispatched until 3.0 */
+  const dispatchLegacyChange = useEvent<SelectChangeDetail>("ChangeSelect", eventInit);
+  const dispatchLegacySearch = useEvent<SelectSearchDetail>("SearchSelect", eventInit);
 
-	const all: SelectOptionData[] = Array.isArray(options) ? options : [];
-	const isNumber = variant === 'number';
-	const chosen = all.find((option) => option.value === value);
-	const needle = query.toLowerCase();
-	const visible =
-		isFilterable && needle
-			? all.filter((option) => {
-					const text = option.label.toLowerCase();
-					return isNumber ? text.startsWith(needle) : text.includes(needle);
-				})
-			: all;
-	const active = activeIndex >= 0 && activeIndex < visible.length ? activeIndex : -1;
-	const chosenIndex = visible.findIndex((option) => option.value === value);
-	// select-only: opening highlights the chosen option or the first one; filterable waits for typing
-	const startIndex = chosenIndex >= 0 ? chosenIndex : isFilterable ? -1 : 0;
+  const all: SelectOptionData[] = Array.isArray(options) ? options : [];
+  const isNumber = variant === "number";
+  const chosen = all.find((option) => option.value === value);
+  const needle = query.toLowerCase();
+  const visible =
+    isFilterable && needle
+      ? all.filter((option) => {
+          const text = option.label.toLowerCase();
+          return isNumber ? text.startsWith(needle) : text.includes(needle);
+        })
+      : all;
+  const active = activeIndex >= 0 && activeIndex < visible.length ? activeIndex : -1;
+  const chosenIndex = visible.findIndex((option) => option.value === value);
+  // select-only: opening highlights the chosen option or the first one; filterable waits for typing
+  const startIndex = chosenIndex >= 0 ? chosenIndex : isFilterable ? -1 : 0;
 
-	const open = (index: number) => {
-		if (isDisabled) return;
-		setIsOpen(true);
-		setActiveIndex(index);
-	};
+  const open = (index: number) => {
+    if (isDisabled) return;
+    setIsOpen(true);
+    setActiveIndex(index);
+  };
 
-	const close = () => {
-		setIsOpen(false);
-		setActiveIndex(-1);
-		setQuery('');
-	};
+  const close = () => {
+    setIsOpen(false);
+    setActiveIndex(-1);
+    setQuery("");
+  };
 
-	const pick = (option: SelectOptionData) => {
-		const changed = option.value !== value;
-		setValue(option.value);
-		close();
-		if (!changed) return;
-		const detail = { value: option.value, label: option.label };
-		dispatchChange(detail);
-		dispatchLegacyChange(detail);
-	};
+  const pick = (option: SelectOptionData) => {
+    const changed = option.value !== value;
+    setValue(option.value);
+    close();
+    if (!changed) return;
+    const detail = { value: option.value, label: option.label };
+    dispatchChange(detail);
+    dispatchLegacyChange(detail);
+  };
 
-	// Value to restore on form reset: the first value, set or preselected
-	const [initialValue] = useState(
-		() => value || (Array.isArray(options) ? options.find((option) => option.selected)?.value : '') || ''
-	);
-	useFormReset(() => {
-		setValue(initialValue);
-		close();
-	});
-	useFormDisabled((state: boolean) => setFieldsetDisabled(Boolean(state)));
+  // Value to restore on form reset: the first value, set or preselected
+  const [initialValue] = useState(
+    () =>
+      value ||
+      (Array.isArray(options) ? options.find((option) => option.selected)?.value : "") ||
+      "",
+  );
+  useFormReset(() => {
+    setValue(initialValue);
+    close();
+  });
+  useFormDisabled((state: boolean) => setFieldsetDisabled(Boolean(state)));
 
-	useEffect(() => {
-		internals.setFormValue(value || null);
-		if (required && !value) {
-			internals.setValidity({ valueMissing: true }, 'Selecciona una opción.', inputRef.current);
-		} else {
-			internals.setValidity({});
-		}
-	}, [value, required]);
+  useEffect(() => {
+    internals.setFormValue(value || null);
+    if (required && !value) {
+      internals.setValidity(
+        { valueMissing: true },
+        requiredMessage || "Selecciona una opción.",
+        inputRef.current,
+      );
+    } else {
+      internals.setValidity({});
+    }
+  }, [value, required, requiredMessage]);
 
-	// An option marked `selected` sets the initial value, as a default, without an event
-	useEffect(() => {
-		if (value) return;
-		const preselected = all.find((option) => option.selected);
-		if (preselected) setValue(preselected.value);
-	}, [options]);
+  // An option marked `selected` sets the initial value, as a default, without an event
+  useEffect(() => {
+    if (value) return;
+    const preselected = all.find((option) => option.selected);
+    if (preselected) setValue(preselected.value);
+  }, [options]);
 
-	// Top-layer popover follows `isOpen` (also when the consumer sets it)
-	useEffect(() => {
-		const list = listRef.current;
-		if (!anchored || !list) return;
-		const shown = list.matches(':popover-open');
-		if (isOpen && !shown) list.showPopover();
-		else if (!isOpen && shown) list.hidePopover();
-	}, [isOpen]);
+  // Top-layer popover follows `isOpen` (also when the consumer sets it)
+  useEffect(() => {
+    const list = listRef.current;
+    if (!anchored || !list) return;
+    const shown = list.matches(":popover-open");
+    if (isOpen && !shown) list.showPopover();
+    else if (!isOpen && shown) list.hidePopover();
+  }, [isOpen]);
 
-	// Keep the active option visible when moving with the keyboard
-	useEffect(() => {
-		if (!isOpen || active < 0) return;
-		listRef.current?.querySelector('[active]')?.scrollIntoView({ block: 'nearest' });
-	}, [active, isOpen]);
+  // Keep the active option visible when moving with the keyboard
+  useEffect(() => {
+    if (!isOpen || active < 0) return;
+    listRef.current?.querySelector("[active]")?.scrollIntoView({ block: "nearest" });
+  }, [active, isOpen]);
 
-	useClickListenerEffect({
-		isOpen: Boolean(isOpen),
-		callback: (event) => {
-			if (host.current && !event.composedPath().includes(host.current)) close();
-		}
-	});
+  useClickListenerEffect({
+    isOpen: Boolean(isOpen),
+    callback: (event) => {
+      if (host.current && !event.composedPath().includes(host.current)) close();
+    },
+  });
 
-	const toggle = () => {
-		if (isDisabled) return;
-		if (isOpen) {
-			if (!isFilterable) close();
-		} else open(startIndex);
-	};
+  const toggle = () => {
+    if (isDisabled) return;
+    if (isOpen) {
+      if (!isFilterable) close();
+    } else open(startIndex);
+  };
 
-	const onKeyDown = (event: KeyboardEvent) => {
-		if (isDisabled) return;
-		const last = visible.length - 1;
-		switch (event.key) {
-			case 'ArrowDown':
-				event.preventDefault();
-				if (!isOpen) open(chosenIndex >= 0 ? chosenIndex : 0);
-				else setActiveIndex(Math.min(active + 1, last));
-				break;
-			case 'ArrowUp':
-				event.preventDefault();
-				if (!isOpen) open(chosenIndex >= 0 ? chosenIndex : last);
-				else setActiveIndex(active <= 0 ? 0 : active - 1);
-				break;
-			case 'Home':
-			case 'End':
-				if (!isOpen || isFilterable) return;
-				event.preventDefault();
-				setActiveIndex(event.key === 'Home' ? 0 : last);
-				break;
-			case ' ':
-				if (isFilterable) return;
-				event.preventDefault();
-				if (isOpen && active >= 0) pick(visible[active]);
-				else if (!isOpen) open(startIndex);
-				break;
-			case 'Enter':
-				event.preventDefault();
-				if (!isOpen) open(startIndex);
-				else if (active >= 0) pick(visible[active]);
-				break;
-			case 'Escape':
-				if (!isOpen) return;
-				event.preventDefault();
-				close();
-				break;
-			case 'Tab':
-				if (isOpen) close();
-				break;
-		}
-	};
+  const onKeyDown = (event: KeyboardEvent) => {
+    if (isDisabled) return;
+    const last = visible.length - 1;
+    switch (event.key) {
+      case "ArrowDown":
+        event.preventDefault();
+        if (!isOpen) open(chosenIndex >= 0 ? chosenIndex : 0);
+        else setActiveIndex(Math.min(active + 1, last));
+        break;
+      case "ArrowUp":
+        event.preventDefault();
+        if (!isOpen) open(chosenIndex >= 0 ? chosenIndex : last);
+        else setActiveIndex(active <= 0 ? 0 : active - 1);
+        break;
+      case "Home":
+      case "End":
+        if (!isOpen || isFilterable) return;
+        event.preventDefault();
+        setActiveIndex(event.key === "Home" ? 0 : last);
+        break;
+      case " ":
+        if (isFilterable) return;
+        event.preventDefault();
+        if (isOpen && active >= 0) pick(visible[active]);
+        else if (!isOpen) open(startIndex);
+        break;
+      case "Enter":
+        event.preventDefault();
+        if (!isOpen) open(startIndex);
+        else if (active >= 0) pick(visible[active]);
+        break;
+      case "Escape":
+        if (!isOpen) return;
+        event.preventDefault();
+        close();
+        break;
+      case "Tab":
+        if (isOpen) close();
+        break;
+    }
+  };
 
-	const onInput = (event: Event) => {
-		const next = (event.target as HTMLInputElement).value;
-		setQuery(next);
-		if (!isOpen) setIsOpen(true);
-		// list autocomplete with automatic selection: Enter picks the first match
-		setActiveIndex(next ? 0 : -1);
-		dispatchSearch({ query: next });
-		dispatchLegacySearch({ query: next });
-	};
+  const onInput = (event: Event) => {
+    const next = (event.target as HTMLInputElement).value;
+    setQuery(next);
+    if (!isOpen) setIsOpen(true);
+    // list autocomplete with automatic selection: Enter picks the first match
+    setActiveIndex(next ? 0 : -1);
+    dispatchSearch({ query: next });
+    dispatchLegacySearch({ query: next });
+  };
 
-	// Numeric variant: digits only, and never above the largest option
-	const onBeforeInput = (event: InputEvent) => {
-		if (!isNumber || !event.data) return;
-		if (!/^\d+$/.test(event.data)) {
-			event.preventDefault();
-			return;
-		}
-		const numbers = all.map((option) => Number(option.label)).filter((n) => !Number.isNaN(n));
-		if (numbers.length === 0) return;
-		const input = event.target as HTMLInputElement;
-		const start = input.selectionStart ?? input.value.length;
-		const end = input.selectionEnd ?? input.value.length;
-		const next = input.value.slice(0, start) + event.data + input.value.slice(end);
-		if (Number(next) > Math.max(...numbers)) event.preventDefault();
-	};
+  // Numeric variant: digits only, and never above the largest option
+  const onBeforeInput = (event: InputEvent) => {
+    if (!isNumber || !event.data) return;
+    if (!/^\d+$/.test(event.data)) {
+      event.preventDefault();
+      return;
+    }
+    const numbers = all.map((option) => Number(option.label)).filter((n) => !Number.isNaN(n));
+    if (numbers.length === 0) return;
+    const input = event.target as HTMLInputElement;
+    const start = input.selectionStart ?? input.value.length;
+    const end = input.selectionEnd ?? input.value.length;
+    const next = input.value.slice(0, start) + event.data + input.value.slice(end);
+    if (Number(next) > Math.max(...numbers)) event.preventDefault();
+  };
 
-	const shownText = chosen?.label ?? placeholder;
-	const listId = 'select-options';
+  const shownText = chosen?.label ?? placeholder;
+  const listId = "select-options";
 
-	return (
-		<host shadowDom>
-			<div className="input-wrapper">
-				{label && label.length > 0 && <label htmlFor="select-input">{label}</label>}
-				<input
-					ref={inputRef}
-					id="select-input"
-					role="combobox"
-					aria-label={label ? undefined : ariaLabel}
-					aria-expanded={isOpen ? 'true' : 'false'}
-					aria-controls={listId}
-					aria-haspopup="listbox"
-					aria-autocomplete={isFilterable ? 'list' : undefined}
-					aria-activedescendant={isOpen && active >= 0 ? `ds-select-option-${active}` : undefined}
-					aria-describedby={helperText ? 'select-helper' : undefined}
-					aria-required={required ? 'true' : undefined}
-					aria-invalid={error ? 'true' : undefined}
-					disabled={isDisabled}
-					className={`${isOpen ? 'isOpen ' : ''}${chosen ? 'has-value' : ''}`}
-					type={isFilterable ? 'text' : 'button'}
-					inputmode={isNumber ? 'numeric' : 'text'}
-					pattern={isNumber && isFilterable ? '[0-9]*' : undefined}
-					autocomplete="off"
-					onbeforeinput={onBeforeInput}
-					onkeydown={onKeyDown}
-					oninput={onInput}
-					onclick={toggle}
-					placeholder={isFilterable ? shownText : placeholder}
-					value={isFilterable ? query : shownText}
-					required={required}
-				/>
-				<ds-icon
-					class="icon"
-					name="chevron-down"
-					style={isOpen ? 'transform: rotate(180deg)' : ''}
-					onclick={toggle}
-				></ds-icon>
-				<ul
-					ref={listRef}
-					id={listId}
-					role="listbox"
-					aria-label={label || ariaLabel}
-					popover={anchored ? 'manual' : undefined}
-					className={`options-list ${anchored ? 'anchored' : 'fallback'}${isOpen ? ' open' : ''}`}
-				>
-					{visible.map((option, index) => (
-						<SelectOption
-							id={`ds-select-option-${index}`}
-							value={option.value}
-							selected={option.value === value}
-							active={index === active}
-							onds-option-click={() => pick(option)}
-						>
-							{option.label}
-						</SelectOption>
-					))}
-				</ul>
-			</div>
-			{helperText && helperText.length > 0 && (
-				<span id="select-helper" className="helper-text">
-					{helperText}
-				</span>
-			)}
-		</host>
-	);
+  return (
+    <host shadowDom>
+      <div className="input-wrapper">
+        {label && label.length > 0 && <label htmlFor="select-input">{label}</label>}
+        <input
+          ref={inputRef}
+          id="select-input"
+          role="combobox"
+          aria-label={label ? undefined : ariaLabel}
+          aria-expanded={isOpen ? "true" : "false"}
+          aria-controls={listId}
+          aria-haspopup="listbox"
+          aria-autocomplete={isFilterable ? "list" : undefined}
+          aria-activedescendant={isOpen && active >= 0 ? `ds-select-option-${active}` : undefined}
+          aria-describedby={helperText ? "select-helper" : undefined}
+          aria-required={required ? "true" : undefined}
+          aria-invalid={error ? "true" : undefined}
+          disabled={isDisabled}
+          className={`${isOpen ? "isOpen " : ""}${chosen ? "has-value" : ""}`}
+          type={isFilterable ? "text" : "button"}
+          inputmode={isNumber ? "numeric" : "text"}
+          pattern={isNumber && isFilterable ? "[0-9]*" : undefined}
+          autocomplete="off"
+          onbeforeinput={onBeforeInput}
+          onkeydown={onKeyDown}
+          oninput={onInput}
+          onclick={toggle}
+          placeholder={isFilterable ? shownText : placeholder}
+          value={isFilterable ? query : shownText}
+          required={required}
+        />
+        <ds-icon
+          class="icon"
+          name="chevron-down"
+          style={isOpen ? "transform: rotate(180deg)" : ""}
+          onclick={toggle}
+        ></ds-icon>
+        <ul
+          ref={listRef}
+          id={listId}
+          role="listbox"
+          aria-label={label || ariaLabel}
+          popover={anchored ? "manual" : undefined}
+          className={`options-list ${anchored ? "anchored" : "fallback"}${isOpen ? " open" : ""}`}
+        >
+          {visible.map((option, index) => (
+            <SelectOption
+              id={`ds-select-option-${index}`}
+              value={option.value}
+              selected={option.value === value}
+              active={index === active}
+              onds-option-click={() => pick(option)}
+            >
+              {option.label}
+            </SelectOption>
+          ))}
+        </ul>
+      </div>
+      {helperText && helperText.length > 0 && (
+        <span id="select-helper" className="helper-text">
+          {helperText}
+        </span>
+      )}
+    </host>
+  );
 }
 
 export const Select = c(SelectView, {
-	props: SelectT,
-	styles: [selectHostVartStyle, selectStyle],
-	form: true
+  props: SelectT,
+  styles: [selectHostVartStyle, selectStyle],
+  form: true,
 });

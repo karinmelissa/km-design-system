@@ -11,7 +11,18 @@ import type {} from "@karinmelissa/ds-modal/jsx";
 export function Form() {
   return (
     <form>
-      <ds-input name="email" label="Email" required onds-input={(e) => e.detail.toUpperCase()} />
+      <ds-input
+        name="email"
+        type="email"
+        inputMode="email"
+        autocomplete="email"
+        autocapitalize="none"
+        label="Email"
+        required
+        onds-input={(e) => e.detail.toUpperCase()}
+      />
+      <ds-input name="age" type="number" inputMode="numeric" autocapitalize="sentences" />
+      <ds-button type="submit">Send</ds-button>
       <ds-checkbox name="terms" value="yes" onds-change={(e) => e.detail.checked === true} />
       <ds-select
         name="fruit"
@@ -19,8 +30,12 @@ export function Form() {
         onds-change={(e) => e.detail.label.length}
         onds-search={(e) => e.detail.query}
       />
-      <ds-chip selected onds-click={(e) => !e.detail.selected}>Design</ds-chip>
-      <ds-button variant="primary" size="md">Send</ds-button>
+      <ds-chip selected onds-click={(e) => !e.detail.selected}>
+        Design
+      </ds-chip>
+      <ds-button variant="primary" size="md">
+        Send
+      </ds-button>
       <ds-alert type="success" title="Saved" closeButton onds-close={() => undefined} />
       <ds-modal title="Delete" open={false} onClose={() => undefined} />
     </form>
@@ -34,6 +49,10 @@ export function Errors() {
       <ds-select optionz={[]} />
       {/* @ts-expect-error: wrong union value */}
       <ds-button variant="ghost" />
+      {/* @ts-expect-error: "latin" is not an HTML inputmode */}
+      <ds-input inputMode="latin" />
+      {/* @ts-expect-error: "image" is not a supported input type */}
+      <ds-input type="image" />
       {/* @ts-expect-error: the detail of ds-change on ds-checkbox has no "label" */}
       <ds-checkbox onds-change={(e) => e.detail.label} />
     </>

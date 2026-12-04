@@ -8,15 +8,15 @@ repository. People: the same rules apply; start with [README.md](README.md).
 A design system of **Web Components built with [Atomico](https://atomico.gitbook.io/doc/)**
 (functional components + JSX + Shadow DOM, **not React**). pnpm monorepo:
 
-| Path | Content |
-|---|---|
-| `packages/ds-tokens` | Design tokens (Style Dictionary): primitives, v2 semantic roles (`--ds-color-*`), 4 brand themes (`data-brand`), dark mode (`data-mode`) |
-| `packages/atoms/ds-*` | Atoms: no dependency on other DS components, except `ds-icon` (the icon set) |
-| `packages/molecules/ds-*` | Molecules: compose atoms (`workspace:*` dependency + import in `src/index.tsx`) |
-| `packages/config` | Shared tsconfig/vite/vitest configs (private) |
-| `stories/` | Storybook 11 stories (CSF3) and token docs (MDX) for every package |
-| `scripts/` | Generator, Custom Elements Manifest, docs, component contract |
-| `openspec/` | Specs (`specs/`) and change proposals (`changes/`) |
+| Path                      | Content                                                                                                                                  |
+| ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| `packages/ds-tokens`      | Design tokens (Style Dictionary): primitives, v2 semantic roles (`--ds-color-*`), 4 brand themes (`data-brand`), dark mode (`data-mode`) |
+| `packages/atoms/ds-*`     | Atoms: no dependency on other DS components, except `ds-icon` (the icon set)                                                             |
+| `packages/molecules/ds-*` | Molecules: compose atoms (`workspace:*` dependency + import in `src/index.tsx`)                                                          |
+| `packages/config`         | Shared tsconfig/vite/vitest configs (private)                                                                                            |
+| `stories/`                | Storybook 11 stories (CSF3) and token docs (MDX) for every package                                                                       |
+| `scripts/`                | Generator, Custom Elements Manifest, docs, component contract                                                                            |
+| `openspec/`               | Specs (`specs/`) and change proposals (`changes/`)                                                                                       |
 
 ## Where to find things (read these, do not guess)
 
@@ -88,6 +88,9 @@ before running story tests or docs after changing a component.
   `ds-input`, `ds-click`, `ds-close`, `ds-search`…), with a typed `detail`. The 1.x names
   (`ChangeCheckbox`, `ClickChip`, `OnInput`…) are dispatched right after, as `@deprecated`
   aliases, until 3.0; never add a new non-`ds-` name (the contract check fails).
+- **Built-in texts are props:** every text a component renders or announces on its own
+  (accessible names, validation messages) is a string prop (`closeLabel`, `requiredMessage`…)
+  so apps can translate it. In 2.x the defaults are Spanish; never hard-code a new one.
 - **Accessibility is a gate:** roles, `aria-*` and keyboard support in the component;
   axe runs on every story in CI, `color-contrast` included, in the 4 themes × 2 modes.
 - **Changesets:** every change to a published package needs one (`.changeset/*.md`).
@@ -113,7 +116,6 @@ before running story tests or docs after changing a component.
 
 ## Known debt (do not "fix" silently; raise it)
 
-- `ds-button` in `loading` loses its accessible name unless `ariaLabel` is set.
 - Component token names are not uniform (`--ds-chips-*`, `--ds-select-*`, `--ds-input-*`
   next to `--ds-<name>--*`); renaming them is a breaking change for a later major.
 - Atomico 2.2.0 defects worked around locally: `h()` drops positional children (helpers in

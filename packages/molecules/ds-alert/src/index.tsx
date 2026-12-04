@@ -1,4 +1,4 @@
-import '@karinmelissa/ds-icon';
+import "@karinmelissa/ds-icon";
 import { Alert } from "./components/Alert";
 export { Alert } from "./components/Alert";
 

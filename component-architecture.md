@@ -15,12 +15,15 @@ Cada componente es un **paquete npm independiente** dentro de un monorepo de wor
 ## Estructura de capas
 
 ### Tokens (`packages/ds-tokens/`)
+
 Fuente de verdad de todos los valores visuales del sistema: colores, tipografía, espaciado. Generados desde JSON mediante **Style Dictionary** hacia salidas CSS, SCSS y JS. Los componentes los consumen como propiedades CSS custom (`var(--ds-*)`) en tiempo de ejecución.
 
 ### Atoms (`packages/atoms/`)
+
 Componentes primitivos de una sola responsabilidad. No dependen de otros componentes del sistema, con una excepción: `ds-icon`, el set de íconos, que cualquier átomo puede usar.
 
 **Ejemplos:**
+
 - `ds-icon` — ícono del set (close, eye, eye-off, chevron-down, success, error, warning, info), pintado con `currentColor`
 - `ds-button` — botón base con variantes de estilo, tamaño y estado
 - `ds-chip` — etiqueta compacta, generalmente usada para filtros o tags
@@ -28,13 +31,16 @@ Componentes primitivos de una sola responsabilidad. No dependen de otros compone
 - `ds-select` — selector con dropdown posicionado dinámicamente
 
 ### Molecules (`packages/molecules/`)
+
 Componentes que componen uno o más átomos para cubrir un patrón de UI más complejo.
 
 **Ejemplos:**
+
 - `ds-alert` — notificación contextual (éxito, error, warning, info) que acepta un `ds-button` mediante slot
 - `ds-modal` — diálogo con overlay que importa `ds-button` directamente como dependencia
 
 ### Organisms (`packages/organisms/`)
+
 Capa declarada pero aún sin paquetes. Está destinada a secciones de página que componen moléculas y átomos. Requiere definir su estructura canónica antes de agregar el primer organism.
 
 ---
@@ -66,17 +72,17 @@ packages/{layer}/ds-{name}/
 
 ## Stack tecnológico
 
-| Concern | Herramienta |
-|---------|-------------|
-| Framework | **Atomico** — Web Components via JSX |
-| Lenguaje | TypeScript (fuentes) + JS (configs) |
-| Bundler | **Vite** por paquete, builds independientes |
-| Estilos | **CSS-in-TS** con tagged templates de Atomico |
-| Tokens | **Style Dictionary** — JSON → CSS / SCSS / JS |
-| Tests | Vitest browser mode (Chrome) + `@karinmelissa/config/test-dom` |
-| Storybook | `@storybook/web-components-vite` (a nivel raíz) |
-| Package manager | pnpm workspaces |
-| Frameworks | Sin wrappers (2.0): el custom element se usa directo; tipos JSX de React 19 en `./jsx` |
+| Concern         | Herramienta                                                                            |
+| --------------- | -------------------------------------------------------------------------------------- |
+| Framework       | **Atomico** — Web Components via JSX                                                   |
+| Lenguaje        | TypeScript (fuentes) + JS (configs)                                                    |
+| Bundler         | **Vite** por paquete, builds independientes                                            |
+| Estilos         | **CSS-in-TS** con tagged templates de Atomico                                          |
+| Tokens          | **Style Dictionary** — JSON → CSS / SCSS / JS                                          |
+| Tests           | Vitest browser mode (Chrome) + `@karinmelissa/config/test-dom`                         |
+| Storybook       | `@storybook/web-components-vite` (a nivel raíz)                                        |
+| Package manager | pnpm workspaces                                                                        |
+| Frameworks      | Sin wrappers (2.0): el custom element se usa directo; tipos JSX de React 19 en `./jsx` |
 
 > Los estilos usan `css` tagged templates de Atomico, **no SCSS Modules**. Esto es correcto porque los Web Components requieren que los estilos sean objetos `CSSResult` inyectados en el shadow DOM.
 
@@ -101,11 +107,11 @@ Las dependencias de import entre paquetes son `ds-modal → ds-button` y `ds-ico
 
 ## Convenciones de nomenclatura
 
-| Elemento | Convención | Ejemplo |
-|----------|-----------|---------|
-| Paquetes npm | `@karinmelissa/ds-{name}` | `@karinmelissa/ds-button` |
-| Archivos de componente | PascalCase | `Button.tsx` |
-| Archivos de tipos | `{Name}.type.ts` | `Button.type.ts` |
-| Archivos de estilos | `{name}.style.ts` en `src/css/` | `button.style.ts` |
-| Archivos de tests | `{Name}.spec.tsx` | `Alert.spec.tsx` |
-| Hooks | prefijo `use*` | `useSelectDropdown` |
+| Elemento               | Convención                      | Ejemplo                   |
+| ---------------------- | ------------------------------- | ------------------------- |
+| Paquetes npm           | `@karinmelissa/ds-{name}`       | `@karinmelissa/ds-button` |
+| Archivos de componente | PascalCase                      | `Button.tsx`              |
+| Archivos de tipos      | `{Name}.type.ts`                | `Button.type.ts`          |
+| Archivos de estilos    | `{name}.style.ts` en `src/css/` | `button.style.ts`         |
+| Archivos de tests      | `{Name}.spec.tsx`               | `Alert.spec.tsx`          |
+| Hooks                  | prefijo `use*`                  | `useSelectDropdown`       |

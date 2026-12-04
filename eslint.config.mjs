@@ -79,5 +79,5 @@ export default tseslint.config(
   },
 
   // Stories
-  ...storybook.configs["flat/recommended"]
+  ...storybook.configs["flat/recommended"],
 );

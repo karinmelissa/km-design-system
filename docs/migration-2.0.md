@@ -46,20 +46,20 @@ Every event is now `ds-<verb>`, bubbles, crosses the shadow boundary and carries
 The 1.x names are still dispatched right after the new one, so nothing breaks today, but they are
 deprecated and **removed in 3.0**.
 
-| Component | 1.x event | 2.0 event | `detail` |
-|---|---|---|---|
-| ds-alert | `CloseAlert` | `ds-close` | — |
-| ds-checkbox | `ChangeCheckbox` | `ds-change` | `{ checked, value, name }` |
-| ds-chip | `ClickChip` | `ds-click` | `{ selected }` |
-| ds-input | `OnInput` | `ds-input` | the text |
-| ds-input | `OnChange` | `ds-change` | the text |
-| ds-modal | `CloseModal` | `ds-close` | — (the `onClose` property still works) |
-| ds-select | `ChangeSelect` | `ds-change` | `{ value, label }` |
-| ds-select | `SearchSelect` | `ds-search` | `{ query }` |
-| ds-select-option | `OptionClick` | `ds-option-click` | — |
+| Component        | 1.x event        | 2.0 event         | `detail`                               |
+| ---------------- | ---------------- | ----------------- | -------------------------------------- |
+| ds-alert         | `CloseAlert`     | `ds-close`        | —                                      |
+| ds-checkbox      | `ChangeCheckbox` | `ds-change`       | `{ checked, value, name }`             |
+| ds-chip          | `ClickChip`      | `ds-click`        | `{ selected }`                         |
+| ds-input         | `OnInput`        | `ds-input`        | the text                               |
+| ds-input         | `OnChange`       | `ds-change`       | the text                               |
+| ds-modal         | `CloseModal`     | `ds-close`        | — (the `onClose` property still works) |
+| ds-select        | `ChangeSelect`   | `ds-change`       | `{ value, label }`                     |
+| ds-select        | `SearchSelect`   | `ds-search`       | `{ query }`                            |
+| ds-select-option | `OptionClick`    | `ds-option-click` | —                                      |
 
 ds-select's events now fire only on user action: they no longer fire on mount, and the change
-event fires only when a *different* option is picked.
+event fires only when a _different_ option is picked.
 
 ## 4. Form fields work inside `<form>`
 
@@ -75,8 +75,9 @@ Specific changes:
 - **ds-checkbox:** `value` defaults to `"on"`, like a native checkbox; new `required` prop.
 - **ds-select:** new `name` prop; `label` defaults to `""` instead of `null`.
 
-`ds-button` is **not** form-associated yet: a `<ds-button>` does not submit or reset its form.
-Call `form.requestSubmit()` from its click handler until it is.
+In 2.0 `ds-button` did not submit or reset its form. Since 2.1 it takes `type="submit"` or
+`type="reset"` (default `"button"`, which does nothing in a form), so a `form.requestSubmit()` in
+its click handler can go.
 
 ## 5. ds-modal is closed by default
 
@@ -97,7 +98,7 @@ mode apply to them, and every text/background pair meets WCAG AA. Load one theme
 ancestor, or the system preference):
 
 ```js
-import '@karinmelissa/ds-tokens/theme1Css'; // or theme2Css … theme4Css, through your bundler's CSS support
+import "@karinmelissa/ds-tokens/theme1Css"; // or theme2Css … theme4Css, through your bundler's CSS support
 ```
 
 Visible differences: primary buttons, links and focus rings are darker (`--ds-color-action` moved

@@ -1,4 +1,4 @@
-import '@karinmelissa/ds-icon';
+import "@karinmelissa/ds-icon";
 import { Input } from "./components/Input";
 export { Input } from "./components/Input";
 

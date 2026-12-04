@@ -45,7 +45,9 @@ const parse = (c) => {
   throw new Error(`unsupported colour "${c}"`);
 };
 const luminance = (rgb) => {
-  const [r, g, b] = rgb.map((v) => v / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+  const [r, g, b] = rgb
+    .map((v) => v / 255)
+    .map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
   return 0.2126 * r + 0.7152 * g + 0.0722 * b;
 };
 const ratio = (a, b) => {
@@ -103,7 +105,10 @@ function splitArgs(s) {
 }
 
 // --- run -----------------------------------------------------------------------
-const themes = fs.readdirSync(dir).filter((f) => /^theme\d+\.css$/.test(f)).sort();
+const themes = fs
+  .readdirSync(dir)
+  .filter((f) => /^theme\d+\.css$/.test(f))
+  .sort();
 if (!themes.length) {
   console.error(`check-contrast: no themes in ${path.relative(root, dir)}: run pnpm run build-all`);
   process.exit(1);
@@ -114,17 +119,27 @@ for (const file of themes) {
   const css = fs.readFileSync(path.join(dir, file), "utf8");
   const light = declarations(css, (s) => s === ":root");
   const dark = { ...light, ...declarations(css, (s) => s.includes('[data-mode="dark"]')) };
-  for (const [mode, vars] of [["light", light], ["dark", dark]]) {
+  for (const [mode, vars] of [
+    ["light", light],
+    ["dark", dark],
+  ]) {
     const role = resolver(vars);
     for (const [fg, bg, min] of PAIRS) {
       checks++;
       const r = ratio(role(fg), role(bg));
-      if (r < min) failures.push(`${file} ${mode}: --ds-color-${fg} on --ds-color-${bg} = ${r.toFixed(2)}:1 (needs ${min}:1)`);
+      if (r < min)
+        failures.push(
+          `${file} ${mode}: --ds-color-${fg} on --ds-color-${bg} = ${r.toFixed(2)}:1 (needs ${min}:1)`,
+        );
     }
   }
 }
 if (failures.length) {
-  console.error(`check-contrast: ${failures.length} role pair(s) below WCAG AA\n${failures.map((f) => `  - ${f}`).join("\n")}`);
+  console.error(
+    `check-contrast: ${failures.length} role pair(s) below WCAG AA\n${failures.map((f) => `  - ${f}`).join("\n")}`,
+  );
   process.exit(1);
 }
-console.log(`check-contrast: ${checks} role pairs meet WCAG AA (${themes.length} themes x light/dark)`);
+console.log(
+  `check-contrast: ${checks} role pairs meet WCAG AA (${themes.length} themes x light/dark)`,
+);

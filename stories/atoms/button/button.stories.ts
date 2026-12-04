@@ -1,112 +1,168 @@
-import { define } from '@atomico/storybook';
-import { Button } from '@karinmelissa/ds-button';
-import { html } from '@karinmelissa/config/html';
-import { expect, fn, waitFor } from 'storybook/test';
-import { part, shadowOf } from '../../shadow';
+import { define } from "@atomico/storybook";
+import { Button } from "@karinmelissa/ds-button";
+import { html } from "@karinmelissa/config/html";
+import { expect, fn, waitFor } from "storybook/test";
+import { part, shadowOf } from "../../shadow";
 
 const { args, argTypes } = define(Button, {
-	argTypes: {
-		variant: { control: 'select', options: ['primary', 'secondary', 'tertiary'] },
-		size: { control: 'select', options: ['sm', 'md', 'lg'] },
-		state: { control: 'select', options: ['default', 'success', 'warning', 'info', 'error'] },
-		disabled: { control: 'boolean' },
-		loading: { control: 'boolean' },
-		icon: { control: 'boolean', description: 'Icon-only button: renders only the start/end slots.' },
-		href: { control: 'text', description: 'If provided, the button renders as an anchor.' },
-		label: { control: 'text', description: 'Default slot content.' },
-	},
+  argTypes: {
+    type: {
+      control: "select",
+      options: ["button", "submit", "reset"],
+      description: "In a form: submit runs validation and submits it, reset resets it.",
+    },
+    variant: { control: "select", options: ["primary", "secondary", "tertiary"] },
+    size: { control: "select", options: ["sm", "md", "lg"] },
+    state: { control: "select", options: ["default", "success", "warning", "info", "error"] },
+    disabled: { control: "boolean" },
+    loading: { control: "boolean" },
+    icon: {
+      control: "boolean",
+      description: "Icon-only button: renders only the start/end slots.",
+    },
+    href: { control: "text", description: "If provided, the button renders as an anchor." },
+    label: { control: "text", description: "Default slot content." },
+  },
 });
 
 type ButtonArgs = typeof Button.props & { label: string; withIcons?: boolean; onClick: () => void };
 
-const icon = (slot: 'start' | 'end') =>
-	html`<svg slot=${slot} aria-hidden="true" viewBox="0 0 16 16" width="16" height="16">
-		<path fill="currentColor" d="M8 1.5 9.9 6h4.6l-3.7 2.8 1.4 4.6L8 10.6l-4.2 2.8 1.4-4.6L1.5 6h4.6z" />
-	</svg>`;
+const icon = (slot: "start" | "end") =>
+  html`<svg slot=${slot} aria-hidden="true" viewBox="0 0 16 16" width="16" height="16">
+    <path
+      fill="currentColor"
+      d="M8 1.5 9.9 6h4.6l-3.7 2.8 1.4 4.6L8 10.6l-4.2 2.8 1.4-4.6L1.5 6h4.6z"
+    />
+  </svg>`;
 
 export default {
-	title: 'Atoms/Button',
-	component: 'ds-button',
-	args: { ...args, label: 'Button', onClick: fn() },
-	argTypes,
-	render: (props: ButtonArgs) =>
-		html`<ds-button
-			variant=${props.variant}
-			size=${props.size}
-			state=${props.state}
-			disabled=${props.disabled}
-			loading=${props.loading}
-			icon=${props.icon}
-			href=${props.href}
-			ariaLabel=${props.ariaLabel}
-			onclick=${props.onClick}
-			>${props.withIcons ? icon('start') : ''}${props.icon ? '' : props.label}${props.withIcons ? icon('end') : ''}</ds-button
-		>`,
-	parameters: {
-		docs: { canvas: { sourceState: 'shown' } },
-		layout: 'centered',
-	},
-	tags: ['autodocs'],
+  title: "Atoms/Button",
+  component: "ds-button",
+  args: { ...args, label: "Button", onClick: fn() },
+  argTypes,
+  render: (props: ButtonArgs) =>
+    html`<ds-button
+      type=${props.type}
+      variant=${props.variant}
+      size=${props.size}
+      state=${props.state}
+      disabled=${props.disabled}
+      loading=${props.loading}
+      icon=${props.icon}
+      href=${props.href}
+      ariaLabel=${props.ariaLabel}
+      onclick=${props.onClick}
+      >${props.withIcons ? icon("start") : ""}${props.icon ? "" : props.label}${props.withIcons ? icon("end") : ""}</ds-button
+    >`,
+  parameters: {
+    docs: { canvas: { sourceState: "shown" } },
+    layout: "centered",
+  },
+  tags: ["autodocs"],
 };
 
 export const Playground = {};
 
 export const Primary = {
-	args: { label: 'Primary button' },
-	play: async ({ args, canvasElement, userEvent }) => {
-		const { root } = await shadowOf(canvasElement, 'ds-button');
-		await userEvent.click(part(root, 'button'));
-		await expect(args.onClick).toHaveBeenCalledTimes(1);
-	},
+  args: { label: "Primary button" },
+  play: async ({ args, canvasElement, userEvent }) => {
+    const { root } = await shadowOf(canvasElement, "ds-button");
+    await userEvent.click(part(root, "button"));
+    await expect(args.onClick).toHaveBeenCalledTimes(1);
+  },
 };
 
-export const Secondary = { args: { variant: 'secondary', label: 'Secondary button' } };
+export const Secondary = { args: { variant: "secondary", label: "Secondary button" } };
 
-export const Tertiary = { args: { variant: 'tertiary', label: 'Tertiary button' } };
+export const Tertiary = { args: { variant: "tertiary", label: "Tertiary button" } };
 
 export const Sizes = {
-	render: () => html`<div style="display:flex;gap:1rem;align-items:center">
-		<ds-button size="sm">Small</ds-button>
-		<ds-button size="md">Medium</ds-button>
-		<ds-button size="lg">Large</ds-button>
-	</div>`,
+  render: () =>
+    html`<div style="display:flex;gap:1rem;align-items:center">
+      <ds-button size="sm">Small</ds-button>
+      <ds-button size="md">Medium</ds-button>
+      <ds-button size="lg">Large</ds-button>
+    </div>`,
 };
 
-export const WithIcons = { args: { withIcons: true, label: 'Favourite' } };
+export const WithIcons = { args: { withIcons: true, label: "Favourite" } };
 
-export const IconOnly = { args: { icon: true, withIcons: true, ariaLabel: 'Add to favourites' } };
+export const IconOnly = { args: { icon: true, withIcons: true, ariaLabel: "Add to favourites" } };
 
 export const Disabled = {
-	args: { disabled: true, label: 'Disabled button' },
-	play: async ({ canvasElement }) => {
-		const { root } = await shadowOf(canvasElement, 'ds-button');
-		await expect(part(root, 'button')).toBeDisabled();
-	},
+  args: { disabled: true, label: "Disabled button" },
+  play: async ({ canvasElement }) => {
+    const { root } = await shadowOf(canvasElement, "ds-button");
+    await expect(part(root, "button")).toBeDisabled();
+  },
 };
 
 export const Loading = {
-	// while loading the label is replaced by a spinner: give the button an aria-label
-	args: { loading: true, label: 'Saving', ariaLabel: 'Saving' },
-	play: async ({ canvasElement }) => {
-		const { root } = await shadowOf(canvasElement, 'ds-button');
-		const button = part(root, 'button');
-		await waitFor(() => expect(button).toHaveAttribute('aria-busy', 'true'));
-		await expect(button).toBeDisabled();
-	},
+  // the label stays the accessible name (visually hidden) while the spinner shows
+  args: { loading: true, label: "Saving" },
+  play: async ({ canvasElement }) => {
+    const { root } = await shadowOf(canvasElement, "ds-button");
+    const button = part(root, "button");
+    await waitFor(() => expect(button).toHaveAttribute("aria-busy", "true"));
+    await expect(button).toBeDisabled();
+    await expect(button).toHaveAccessibleName("Saving");
+  },
+};
+
+export const InForm = {
+  name: "In a form",
+  render: () =>
+    html`<form aria-label="Newsletter" style="display:flex;gap:1rem;align-items:end">
+      <label>Email <input name="email" type="email" required /></label>
+      <ds-button type="reset" variant="secondary">Clear</ds-button>
+      <ds-button type="submit">Subscribe</ds-button>
+    </form>`,
+  play: async ({ canvasElement, userEvent }) => {
+    // type="submit" submits the form (validation runs) and type="reset" resets it
+    const form = canvasElement.querySelector("form") as HTMLFormElement;
+    const submitted: FormData[] = [];
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      submitted.push(new FormData(form));
+    });
+    const { root } = await shadowOf(canvasElement, 'ds-button[type="submit"]');
+    const { root: resetRoot } = await shadowOf(canvasElement, 'ds-button[type="reset"]');
+    const input = form.querySelector("input") as HTMLInputElement;
+    await userEvent.click(part(root, "button"));
+    await expect(submitted).toHaveLength(0); // required field empty: not submitted
+    await userEvent.type(input, "ana@example.com");
+    await userEvent.click(part(root, "button"));
+    await waitFor(() => expect(submitted).toHaveLength(1));
+    await expect(submitted[0].get("email")).toBe("ana@example.com");
+    await userEvent.click(part(resetRoot, "button"));
+    await waitFor(() => expect(input.value).toBe(""));
+  },
+};
+
+export const DisabledLink = {
+  name: "Disabled link",
+  args: { href: "#docs", disabled: true, label: "Go to docs" },
+  play: async ({ canvasElement }) => {
+    const { root } = await shadowOf(canvasElement, "ds-button");
+    const link = part(root, "a");
+    await expect(link).not.toHaveAttribute("href");
+    await expect(link).toHaveAttribute("aria-disabled", "true");
+    await expect(link).toHaveAttribute("tabindex", "-1");
+  },
 };
 
 export const Link = {
-	args: { href: '#docs', label: 'Go to docs' },
-	play: async ({ canvasElement }) => {
-		const { root } = await shadowOf(canvasElement, 'ds-button');
-		await expect(part(root, 'a')).toHaveAttribute('href', '#docs');
-	},
+  args: { href: "#docs", label: "Go to docs" },
+  play: async ({ canvasElement }) => {
+    const { root } = await shadowOf(canvasElement, "ds-button");
+    await expect(part(root, "a")).toHaveAttribute("href", "#docs");
+  },
 };
 
-export const Success = { args: { state: 'success', label: 'Success' } };
+export const Success = { args: { state: "success", label: "Success" } };
 
-export const ErrorState = { name: 'Error', args: { state: 'error', label: 'Error' } };
+export const ErrorState = { name: "Error", args: { state: "error", label: "Error" } };
 
-export const Info = { args: { state: 'info', label: 'Info' } };
+export const Info = { args: { state: "info", label: "Info" } };
 
-export const Warning = { args: { state: 'warning', label: 'Warning' } };
+export const Warning = { args: { state: "warning", label: "Warning" } };

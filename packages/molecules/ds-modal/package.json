@@ -48,6 +48,10 @@
       "types": "./types/components/Modal.d.ts",
       "default": "./lib/components/Modal.js"
     },
+    "./components/Modal.type": {
+      "types": "./types/components/Modal.type.d.ts",
+      "default": "./lib/components/Modal.type.js"
+    },
     "./jsx": {
       "types": "./types/jsx.d.ts"
     }
@@ -56,6 +60,9 @@
     "*": {
       "components/Modal": [
         "types/components/Modal.d.ts"
+      ],
+      "components/Modal.type": [
+        "types/components/Modal.type.d.ts"
       ],
       "jsx": [
         "types/jsx.d.ts"

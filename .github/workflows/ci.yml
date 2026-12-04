@@ -37,6 +37,10 @@ jobs:
       - name: Lint
         run: pnpm run lint
 
+      # Prettier (.prettierrc.json); the pre-commit hook formats staged files
+      - name: Formatting
+        run: pnpm run format:check
+
       # Packages import each other through their built output (lib/, types/)
       - name: Build packages
         run: pnpm run build-all

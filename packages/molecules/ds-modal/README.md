@@ -14,6 +14,7 @@ _Generated from `custom-elements.json` by `pnpm run docs`. Do not edit this sect
 | `title` | `title` | `string` | `"Modal Title"` | yes |
 | `subtitle` | `subtitle` | `string` | `""` | yes |
 | `open` | `open` | `boolean` | `false` | yes |
+| `closeLabel` | `close-label` | `string` | `"Cerrar"` |  |
 | `onClose` |  | `function` |  |  |
 
 #### Events

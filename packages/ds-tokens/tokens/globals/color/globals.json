@@ -3,16 +3,16 @@
     "globals": {
       "color": {
         "neutrals": {
-          "0":   { "value": "#FFFFFF" },
-          "10":  { "value": "#E4E2DD" },
-          "20":  { "value": "#D9D6D0" },
-          "30":  { "value": "#CBC7C0" },
-          "40":  { "value": "#BEBAB2" },
-          "50":  { "value": "#AFAAA3" },
-          "60":  { "value": "#99948D" },
-          "70":  { "value": "#7F7A73" },
-          "80":  { "value": "#5E5A55" },
-          "90":  { "value": "#3B3936" },
+          "0": { "value": "#FFFFFF" },
+          "10": { "value": "#E4E2DD" },
+          "20": { "value": "#D9D6D0" },
+          "30": { "value": "#CBC7C0" },
+          "40": { "value": "#BEBAB2" },
+          "50": { "value": "#AFAAA3" },
+          "60": { "value": "#99948D" },
+          "70": { "value": "#7F7A73" },
+          "80": { "value": "#5E5A55" },
+          "90": { "value": "#3B3936" },
           "100": { "value": "#292826" },
           "black": { "value": "#292929" }
         },

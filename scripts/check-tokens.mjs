@@ -31,7 +31,9 @@ const tokenFiles = [
   ...files(path.join(root, "packages/ds-tokens/layout"), /\.css$/),
 ];
 if (!tokenFiles.some((f) => f.includes(`themes${path.sep}css${path.sep}theme`))) {
-  console.error("check-tokens: no generated themes in public/themes/css: run pnpm run build-all first");
+  console.error(
+    "check-tokens: no generated themes in public/themes/css: run pnpm run build-all first",
+  );
   process.exit(1);
 }
 const tokens = declared(tokenFiles.map((f) => fs.readFileSync(f, "utf8")).join("\n"));
@@ -41,7 +43,9 @@ for (const level of LEVELS) {
   const levelDir = path.join(root, "packages", level);
   if (!fs.existsSync(levelDir)) continue;
   for (const pkg of fs.readdirSync(levelDir)) {
-    const src = files(path.join(levelDir, pkg, "src"), /\.tsx?$/).filter((f) => !/\.(spec|test)\.tsx?$/.test(f));
+    const src = files(path.join(levelDir, pkg, "src"), /\.tsx?$/).filter(
+      (f) => !/\.(spec|test)\.tsx?$/.test(f),
+    );
     const texts = src.map((f) => [f, fs.readFileSync(f, "utf8")]);
     const own = declared(texts.map(([, t]) => t).join("\n"));
     for (const [file, text] of texts) {
@@ -65,4 +69,6 @@ if (problems.length) {
   );
   process.exit(1);
 }
-console.log(`check-tokens: every custom property used by the components is defined (${tokens.size} tokens)`);
+console.log(
+  `check-tokens: every custom property used by the components is defined (${tokens.size} tokens)`,
+);
