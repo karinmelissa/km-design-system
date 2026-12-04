@@ -455,13 +455,13 @@ The generator writes a working story file; this section explains how to extend i
 
 ```ts
 // stories/atoms/badge/badge.stories.ts
-import { define } from "@atomico/storybook";
+import { define } from "../../define";
 import { Badge } from "@karinmelissa/ds-badge";
 import { html } from "@karinmelissa/config/html";
 import { expect, fn, waitFor } from "storybook/test";
 import { part, shadowOf } from "../../shadow";
 
-// define() turns the component's props into args/argTypes; override only the controls
+// define() gives the default args from the props (controls come from custom-elements.json); override only the controls
 const { args, argTypes } = define(Badge, {
   argTypes: {
     variant: { control: "select", options: ["default", "success", "error"] },

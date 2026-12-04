@@ -25,14 +25,6 @@ const config = {
   },
   async viteFinal(config) {
     return mergeConfig(config, {
-      resolve: {
-        // @atomico/storybook (2.6.3) still imports the Storybook 8 packages that
-        // Storybook 9 consolidated into core. Point them at their core equivalents.
-        alias: {
-          "@storybook/preview-api": "storybook/preview-api",
-          "@storybook/docs-tools": "storybook/internal/docs-tools",
-        },
-      },
       plugins: [
         // Stories import the built packages (lib/*.js), so no JSX/TSX include is
         // needed (the `storybook` option is broken in @atomico/vite 3.1).

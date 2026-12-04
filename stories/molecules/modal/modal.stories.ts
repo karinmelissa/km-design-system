@@ -1,4 +1,4 @@
-import { define } from "@atomico/storybook";
+import { define } from "../../define";
 import { Modal } from "@karinmelissa/ds-modal";
 import { html } from "@karinmelissa/config/html";
 import { expect, fn, waitFor } from "storybook/test";

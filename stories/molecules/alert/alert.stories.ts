@@ -1,4 +1,4 @@
-import { define } from "@atomico/storybook";
+import { define } from "../../define";
 import { Alert } from "@karinmelissa/ds-alert";
 import "@karinmelissa/ds-button";
 import { html } from "@karinmelissa/config/html";

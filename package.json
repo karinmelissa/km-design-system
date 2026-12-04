@@ -20,6 +20,7 @@
     "build-exports-all": "pnpm -r --if-present run build-wc",
     "prepublishOnly-all": "pnpm -r --if-present run prepublishOnly",
     "test-all": "pnpm -r --if-present run test:coverage",
+    "test:browsers": "pnpm -r --if-present run test:browsers",
     "test:scripts": "node --test \"scripts/*.test.mjs\"",
     "lint": "eslint .",
     "release": "changeset publish",
@@ -41,7 +42,6 @@
   },
   "devDependencies": {
     "@atomico/exports": "catalog:",
-    "@atomico/storybook": "catalog:",
     "@atomico/tsconfig": "catalog:",
     "@atomico/vite": "catalog:",
     "@changesets/cli": "^3.1.0",
@@ -51,6 +51,7 @@
     "@karinmelissa/ds-button": "workspace:*",
     "@karinmelissa/ds-checkbox": "workspace:*",
     "@karinmelissa/ds-chip": "workspace:*",
+    "@karinmelissa/ds-core": "workspace:*",
     "@karinmelissa/ds-icon": "workspace:*",
     "@karinmelissa/ds-input": "workspace:*",
     "@karinmelissa/ds-modal": "workspace:*",

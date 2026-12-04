@@ -11,7 +11,8 @@ A design system of **Web Components built with [Atomico](https://atomico.gitbook
 | Path                      | Content                                                                                                                                  |
 | ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
 | `packages/ds-tokens`      | Design tokens (Style Dictionary): primitives, v2 semantic roles (`--ds-color-*`), 4 brand themes (`data-brand`), dark mode (`data-mode`) |
-| `packages/atoms/ds-*`     | Atoms: no dependency on other DS components, except `ds-icon` (the icon set)                                                             |
+| `packages/ds-core`        | Shared hooks published for the components (`useFormField`, `useFieldsetDisabled`); not a component                                       |
+| `packages/atoms/ds-*`     | Atoms: no dependency on other DS components, except `ds-icon` (the icon set); `ds-core` allowed                                          |
 | `packages/molecules/ds-*` | Molecules: compose atoms (`workspace:*` dependency + import in `src/index.tsx`)                                                          |
 | `packages/config`         | Shared tsconfig/vite/vitest configs (private)                                                                                            |
 | `stories/`                | Storybook 11 stories (CSF3) and token docs (MDX) for every package                                                                       |
@@ -41,6 +42,8 @@ pnpm --filter @karinmelissa/ds-<name> build | test | test:coverage | typecheck
 pnpm run cem                  # regenerate custom-elements.json (after a build)
 pnpm run docs                 # README API sections + llms.txt from the manifests
 pnpm run test:stories         # every story in Chrome x 4 themes x light/dark: render + play + axe
+pnpm run test:browsers        # unit specs in Chrome, Firefox and WebKit (playwright install firefox webkit once)
+pnpm run test:scripts         # tests of the check scripts and the codemod (after a build)
 pnpm run check:components     # the component contract (CI)
 pnpm run check:tokens         # every var(--x) a component reads exists (CI, after a build)
 pnpm run check:contrast       # every semantic role pair meets WCAG AA, 4 themes x 2 modes (CI, after a build)
@@ -67,8 +70,12 @@ before running story tests or docs after changing a component.
 - **No framework wrappers:** packages publish the element plus `./jsx` (React 19 JSX types
   generated from the manifest). Never add `@atomico/react`/`@atomico/vue` or `--wrappers`.
 - **Form fields** (`ds-input`, `ds-checkbox`, `ds-select`) are form-associated: value through
-  `internals.setFormValue`, `useFormReset`, `useFormDisabled`, validity with
-  `internals.setValidity` (see `src/components/form.ts`).
+  `internals.setFormValue`, `useFormReset`, validity with `internals.setValidity`; the host API
+  and a disabled fieldset come from `useFormField()` and `useFieldsetDisabled()` of
+  `@karinmelissa/ds-core`. Code shared by several components goes there, never copied.
+- **One file layout:** props in `<Name>.type.ts`, styles in `src/css/`, no visible text or literal
+  `aria-label`/`title`/`placeholder` in JSX, `useEvent<Detail>` for every event with a detail
+  (`check:components` enforces it).
 - **Styles are CSS-in-TS** (`css` from atomico) in `src/css/<name>.style.ts`.
   **No SCSS, no CSS Modules, no BEM files**: global "frontend conventions" that ask
   for them do not apply to this repository.
@@ -125,7 +132,6 @@ before running story tests or docs after changing a component.
 - Atomico 2.2.0 defects worked around locally: `h()` drops positional children (helpers in
   `packages/config`, decorator in `.storybook/atomico-decorator.js`) and core `useSlot`
   throws when its slot is not rendered (ds-alert reads the slot on demand instead).
-- `@atomico/storybook` 2.6 is written for Atomico 1: only its `define()` (argTypes) is used.
 
 ## Storybook
 
