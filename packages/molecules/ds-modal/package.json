@@ -29,7 +29,6 @@
     "@atomico/vite": "catalog:",
     "@karinmelissa/config": "workspace:*",
     "@vitest/coverage-v8": "catalog:",
-    "jsdom": "catalog:",
     "typescript": "catalog:",
     "vite": "catalog:",
     "vitest": "catalog:"

@@ -68,7 +68,7 @@ Where `{layer}` is `atoms` or `molecules`, `{Name}` is PascalCase (e.g. `Badge`)
 
 ### `package.json`
 
-Copy from `ds-button` and replace the name:
+`pnpm run new:component` writes it for you, copying versions from `ds-checkbox`. For reference:
 
 ```json
 {
@@ -87,25 +87,26 @@ Copy from `ds-button` and replace the name:
     "build": "pnpm run build:types && pnpm run build:compile && pnpm run build:exports",
     "test": "vitest run",
     "test:watch": "vitest",
-    "test:coverage": "vitest run --coverage"
+    "test:coverage": "vitest run --coverage",
+    "typecheck": "tsc -p tsconfig.build.json --noEmit --emitDeclarationOnly false"
   },
   "dependencies": {
-    "@atomico/hooks": "^4.0.0",
-    "atomico": "latest"
+    "@atomico/hooks": "catalog:",
+    "atomico": "catalog:"
   },
   "devDependencies": {
-    "@atomico/exports": "^1.13.2",
-    "@atomico/tsconfig": "^1.1.2",
-    "@atomico/vite": "^2.7.0",
-    "@vitest/coverage-v8": "^3.1.4",
-    "jsdom": "^26.1.0",
-    "typescript": "^4.8.4",
-    "vite": "latest",
-    "vitest": "^3.1.4"
+    "@atomico/exports": "catalog:",
+    "@atomico/tsconfig": "catalog:",
+    "@atomico/vite": "catalog:",
+    "@karinmelissa/config": "workspace:*",
+    "@vitest/coverage-v8": "catalog:",
+    "typescript": "catalog:",
+    "vite": "catalog:",
+    "vitest": "catalog:"
   },
   "peerDependencies": {
-    "@atomico/react": "*",
-    "@atomico/vue": "*"
+    "@atomico/react": "catalog:",
+    "@atomico/vue": "catalog:"
   },
   "peerDependenciesMeta": {
     "@atomico/react": { "optional": true },
@@ -151,11 +152,11 @@ They only extend or re-export the shared configuration in `packages/config`
 ```ts
 // vite.config.mts
 export { default } from "@karinmelissa/config/vite.config.js";
-// vitest.config.ts (jsdom, coverage thresholds of 70%)
+// vitest.config.ts (browser mode in Chrome, coverage thresholds of 70%)
 export { default } from "@karinmelissa/config/vitest.config.js";
 ```
 
-Add `"@karinmelissa/config": "*"` to `devDependencies`.
+`@karinmelissa/config` is already in the `devDependencies` above (`workspace:*`).
 
 ---
 
@@ -306,7 +307,9 @@ customElements.define('ds-badge', Badge);
 
 ### `src/components/{Name}.spec.tsx`
 
-Tests written with Vitest and `@open-wc/testing`. The canonical pattern uses Atomico's `fixture`:
+Tests run with Vitest in a real Chrome (browser mode, shared config in `packages/config`), so
+Shadow DOM, focus, `<dialog>` and computed styles behave as for users. The canonical pattern
+uses Atomico's `fixture`:
 
 ```tsx
 // src/components/Badge.spec.tsx

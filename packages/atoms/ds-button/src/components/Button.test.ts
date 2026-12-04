@@ -1,65 +1,70 @@
 import { describe, it, expect, vi } from "vitest";
-import { fixture, html } from "@open-wc/testing";
-import "../index";
+import { html } from "atomico";
+import { fixture } from "atomico/test-dom";
+import { Button } from "../index";
 
-/* Test :
-PRIMERO => Comprueba que tus test falle.
-1.- Que las propiedades seteadas por defecto en el componente sean correctamente asignadas.
-2.- Si se actualiza una prop, que se actualice el componente.
-3.- Accesibilidad (PENDING)
-  3.1.- Que sea accesible por defecto
-  3.2.- Que sea accesible en sus variantes de color
-  3.3.- Que no sea accesible en alguna situación (?)
-4.- Que el contenido se renderice en el slot correcto. (PENDING)
-*/
+type ButtonElement = InstanceType<typeof Button>;
 
+async function render(template: ReturnType<typeof html>) {
+  const el = fixture<ButtonElement>(template);
+  await el.mounted;
+  await el.updated;
+  return { el, inner: el.shadowRoot!.querySelector("button")! };
+}
 
 describe("ds-button", () => {
-  it("debe renderizar el contenido del slot", async () => {
-    const el = await fixture(html`<ds-button>Click me</ds-button>`);
-    expect(el?.textContent).toContain("Click me");
+  it("renderiza el contenido del slot", async () => {
+    const { el } = await render(html`<${Button}>Click me</${Button}>`);
+    expect(el.textContent).toContain("Click me");
   });
 
-  it("debe reflejar la prop 'variant'", async () => {
-    const el = await fixture(html`<ds-button variant="secondary">Label</ds-button>`);
+  it("refleja la prop 'variant'", async () => {
+    const { el } = await render(html`<${Button} variant="secondary">Label</${Button}>`);
     expect(el.getAttribute("variant")).toBe("secondary");
   });
 
-  it("debe reflejar la prop 'disabled'", async () => {
-    const el = await fixture(html`<ds-button disabled>Label</ds-button>`);
+  it("refleja 'disabled' y deshabilita el botón interno", async () => {
+    const { el, inner } = await render(html`<${Button} disabled>Label</${Button}>`);
     expect(el.hasAttribute("disabled")).toBe(true);
-    const button = el.shadowRoot?.querySelector("button");
-    expect(button?.disabled).toBe(true);
+    expect(inner.disabled).toBe(true);
   });
 
-  it("debe cambiar el tamaño según la prop 'size'", async () => {
-    const el = await fixture(html`<ds-button size="lg">Label</ds-button>`);
+  it("cambia el tamaño según la prop 'size'", async () => {
+    const { el, inner } = await render(html`<${Button} size="lg">Label</${Button}>`);
     expect(el.getAttribute("size")).toBe("lg");
-    const button = el.shadowRoot?.querySelector("button");
-    expect(button?.className).toContain("button-size__lg");
+    expect(inner.className).toContain("button-size__lg");
+  });
+
+  it("actualiza el botón interno al cambiar una prop", async () => {
+    const { el, inner } = await render(html`<${Button}>Label</${Button}>`);
+    el.disabled = true;
+    await el.updated;
+    expect(inner.disabled).toBe(true);
   });
 
   it("reenvía aria-label al botón interno (botones solo-icono)", async () => {
-    const el = await fixture(html`<ds-button icon aria-label="Cerrar"></ds-button>`);
-    const button = el.shadowRoot?.querySelector("button");
-    expect(button?.getAttribute("aria-label")).toBe("Cerrar");
+    const { inner } = await render(html`<${Button} icon aria-label="Cerrar"></${Button}>`);
+    expect(inner.getAttribute("aria-label")).toBe("Cerrar");
   });
 
   it("no agrega aria-label vacío cuando no se define", async () => {
-    const el = await fixture(html`<ds-button>Label</ds-button>`);
-    const button = el.shadowRoot?.querySelector("button");
-    expect(button?.hasAttribute("aria-label")).toBe(false);
+    const { inner } = await render(html`<${Button}>Label</${Button}>`);
+    expect(inner.hasAttribute("aria-label")).toBe(false);
   });
 
   it("marca aria-busy y deshabilita mientras carga", async () => {
-    const el = await fixture(html`<ds-button loading>Label</ds-button>`);
-    const button = el.shadowRoot?.querySelector("button");
-    expect(button?.getAttribute("aria-busy")).toBe("true");
-    expect(button?.disabled).toBe(true);
+    const { inner } = await render(html`<${Button} loading>Label</${Button}>`);
+    expect(inner.getAttribute("aria-busy")).toBe("true");
+    expect(inner.disabled).toBe(true);
   });
 
-	it("cargar el módulo dos veces no lanza error (doble registro del custom element)", async () => {
-		vi.resetModules();
-		await expect(import("../index")).resolves.toBeDefined();
-	});
+  it("con href renderiza un enlace", async () => {
+    const { el } = await render(html`<${Button} href="/docs">Docs</${Button}>`);
+    expect(el.shadowRoot!.querySelector("a")?.getAttribute("href")).toBe("/docs");
+  });
+
+  it("cargar el módulo dos veces no lanza error (doble registro del custom element)", async () => {
+    vi.resetModules();
+    await expect(import("../index")).resolves.toBeDefined();
+  });
 });

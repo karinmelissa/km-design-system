@@ -119,6 +119,60 @@ export const Filterable = {
 	},
 };
 
+export const KeyboardSelection = {
+	play: async ({ args, canvasElement, userEvent }) => {
+		const { host, root } = await shadowOf(canvasElement, 'ds-select');
+		const combobox = part(root, '[role="combobox"]');
+		combobox.focus();
+		// ArrowDown opens on the first option, ArrowDown moves, Enter picks
+		await userEvent.keyboard('{ArrowDown}');
+		await waitFor(() => expect(combobox).toHaveAttribute('aria-expanded', 'true'));
+		await expect(combobox).toHaveAttribute('aria-activedescendant', 'ds-select-option-0');
+		await userEvent.keyboard('{ArrowDown}');
+		await waitFor(() =>
+			expect(combobox).toHaveAttribute('aria-activedescendant', 'ds-select-option-1')
+		);
+		await userEvent.keyboard('{Enter}');
+		await waitFor(() => expect((host as SelectHost).value).toBe('banana'));
+		await expect(combobox).toHaveAttribute('aria-expanded', 'false');
+		await expect(args.onChangeSelect).toHaveBeenCalledTimes(1);
+		await expect(args.onChangeSelect.mock.calls[0][0].detail).toEqual({
+			value: 'banana',
+			label: 'Banana',
+		});
+	},
+};
+
+export const EscapeCloses = {
+	args: { value: 'cherry' },
+	play: async ({ args, canvasElement, userEvent }) => {
+		const { host, root } = await shadowOf(canvasElement, 'ds-select');
+		const combobox = part(root, '[role="combobox"]');
+		combobox.focus();
+		await userEvent.keyboard('{ArrowDown}');
+		await waitFor(() => expect(combobox).toHaveAttribute('aria-expanded', 'true'));
+		await userEvent.keyboard('{ArrowDown}{Escape}');
+		await waitFor(() => expect(combobox).toHaveAttribute('aria-expanded', 'false'));
+		// Escape keeps the chosen option and dispatches nothing
+		await expect((host as SelectHost).value).toBe('cherry');
+		await expect(args.onChangeSelect).not.toHaveBeenCalled();
+	},
+};
+
+export const FilterWithoutResults = {
+	args: { isFilterable: true, placeholder: 'Type to filter' },
+	play: async ({ canvasElement, userEvent }) => {
+		const { host, root } = await shadowOf(canvasElement, 'ds-select');
+		const combobox = part(root, '[role="combobox"]');
+		await userEvent.type(combobox, 'kiwi');
+		await waitFor(() => expect(root.querySelectorAll('ds-select-option')).toHaveLength(0));
+		await userEvent.keyboard('{Enter}');
+		await expect((host as SelectHost).value).toBe('');
+		await userEvent.keyboard('{Escape}');
+		await waitFor(() => expect(combobox).toHaveValue(''));
+	},
+};
+
 export const NumberVariant = {
 	args: {
 		variant: 'number',
@@ -126,6 +180,22 @@ export const NumberVariant = {
 		placeholder: 'Choose a quantity',
 		helperText: '',
 		options: [1, 2, 3, 10, 12].map((n) => ({ label: String(n), value: String(n) })),
+	},
+};
+
+export const NumberFilterable = {
+	args: { ...NumberVariant.args, isFilterable: true, placeholder: 'Type a quantity' },
+	play: async ({ canvasElement, userEvent }) => {
+		// type="text" + inputmode="numeric": valid combobox (no aria-allowed-role violation)
+		const { host, root } = await shadowOf(canvasElement, 'ds-select');
+		const combobox = part<HTMLInputElement>(root, '[role="combobox"]');
+		await expect(combobox).toHaveAttribute('type', 'text');
+		await expect(combobox).toHaveAttribute('inputmode', 'numeric');
+		// "e" is not a digit and 15 is larger than the largest option (12)
+		await userEvent.type(combobox, '1e5');
+		await waitFor(() => expect(combobox).toHaveValue('1'));
+		await userEvent.type(combobox, '2{Enter}');
+		await waitFor(() => expect((host as SelectHost).value).toBe('12'));
 	},
 };
 

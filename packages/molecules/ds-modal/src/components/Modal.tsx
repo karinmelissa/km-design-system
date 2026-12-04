@@ -15,14 +15,8 @@ function ModalComponent({ title, subtitle, onClose, open }: Props<typeof ModalCo
     useEffect(() => {
         const dialog = dialogRef.current;
         if (!dialog) return;
-        if (open && !dialog.open) {
-            // jsdom and very old browsers lack showModal(): fall back to the attribute
-            if (typeof dialog.showModal === 'function') dialog.showModal();
-            else dialog.setAttribute('open', '');
-        } else if (!open && dialog.open) {
-            if (typeof dialog.close === 'function') dialog.close();
-            else dialog.removeAttribute('open');
-        }
+        if (open && !dialog.open) dialog.showModal();
+        else if (!open && dialog.open) dialog.close();
     }, [open]);
 
     const close = () => {

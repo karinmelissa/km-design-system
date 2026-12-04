@@ -1,3 +1,10 @@
+/** One entry of ds-select `options`. `selected` sets the initial value. */
+export type SelectOptionData = {
+	value: string;
+	label: string;
+	selected?: boolean;
+};
+
 export const SelectT = {
 	required: {
 		type: Boolean,
@@ -19,11 +26,10 @@ export const SelectT = {
 		reflect: true,
 		value: (): string | null => null
 	},
-
 	helperText: {
-		type: String || null,
+		type: String,
 		reflect: true,
-		value: (): string | null => ''
+		value: (): string => ''
 	},
 	isOpen: {
 		type: Boolean,
@@ -43,11 +49,7 @@ export const SelectT = {
 	options: {
 		type: Array,
 		reflect: true,
-		value: (): Array<{
-			value: string;
-			label: string;
-			selected?: boolean;
-		}> => []
+		value: (): Array<{ value: string; label: string; selected?: boolean }> => []
 	},
 	isFilterable: {
 		type: Boolean,

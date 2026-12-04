@@ -48,7 +48,7 @@ packages/{layer}/ds-{name}/
 │   ├── components/
 │   │   ├── {Name}.tsx          ← Componente (PascalCase)
 │   │   ├── {Name}.type.ts      ← Tipos de props
-│   │   └── {Name}.spec.tsx     ← Tests (Vitest + @open-wc/testing)
+│   │   └── {Name}.spec.tsx     ← Tests (Vitest in Chrome, atomico/test-dom)
 │   ├── css/
 │   │   └── {name}.style.ts     ← Estilos en CSS-in-TS (Atomico css``)
 │   └── index.tsx               ← Barrel: export { Name } from './components/{Name}'
@@ -72,7 +72,7 @@ packages/{layer}/ds-{name}/
 | Bundler | **Vite** por paquete, builds independientes |
 | Estilos | **CSS-in-TS** con tagged templates de Atomico |
 | Tokens | **Style Dictionary** — JSON → CSS / SCSS / JS |
-| Tests | Vitest + `@open-wc/testing` |
+| Tests | Vitest browser mode (Chrome) + `atomico/test-dom` |
 | Storybook | `@storybook/web-components-vite` (a nivel raíz) |
 | Package manager | npm workspaces |
 | Wrappers | React, Preact, Vue — generados por `@atomico/exports` |

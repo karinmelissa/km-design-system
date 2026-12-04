@@ -13,6 +13,9 @@
   "dependencies": {
     "@atomico/tsconfig": "catalog:",
     "@atomico/vite": "catalog:",
+    "@vitest/browser": "catalog:",
+    "@vitest/browser-playwright": "catalog:",
+    "playwright": "catalog:",
     "vite": "catalog:",
     "vitest": "catalog:"
   }

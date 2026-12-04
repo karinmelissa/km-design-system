@@ -1,489 +1,434 @@
-import { vi } from "vitest";
 import { html } from 'atomico';
 import { fixture } from 'atomico/test-dom';
+import { describe, test, expect, vi, afterEach } from 'vitest';
 import { Select } from '../index';
 
-describe('Test ds-select ', () => {
-	let component;
-	beforeEach(async () => {
-		component = fixture(html`<${Select}></${Select}>`);
-		await component.mounted;
-	});
-	it('El elemento se renderiza correctamente y Las propiedades por defecto concuerdan con lo esperado', async () => {
-		component = fixture(html`<${Select}  value=${null}></${Select}>`);
-		await component.mounted;
-		expect(component).to.have.property('required').to.be.equal(false);
-		expect(component).to.have.property('isOpen').to.be.equal(false);
-		expect(component).to.have.property('error').to.be.equal(false);
-		expect(component).to.have.property('variant').to.be.equal('string');
-		expect(component).to.have.property('isFilterable').to.be.equal(false);
-		expect(component).to.have.property('ariaLabel').to.be.equal('select');
-		expect(component).to.have.property('disabled').to.be.equal(false);
-		expect(component).to.have.property('options').to.deep.equal([]);
-		expect(component)
-			.to.have.property('placeholder')
-			.to.be.equal('Placeholder');
-		expect(component).to.have.property('value').to.be.equal('');
-		expect(component).to.have.property('helperText').to.be.equal('');
-		expect(component).to.have.property('label').to.be.equal(undefined);
-	});
-	// test variant number
-	it('El elemento ds-select se actualiza al cambiar la prop variant ', async () => {
-		let value = 'number';
-		let component = await fixture(html`<${Select} variant="${value}">
-	</${Select}>`);
-		expect(component).to.have.property('variant').to.be.equal('number');
-		value = 'string';
-		component = await fixture(html`<${Select} variant="${value}">
-	</${Select}>`);
-		expect(component).to.have.property('variant').to.be.equal('string');
-	});
-	it('El elemento ds-select se actualiza al cambiar la prop variant a un valor distinto de string o number', async () => {
-		const value = 'number';
-		const options = Array.from({ length: 20 }, (_, i) => ({
-			value: i.toString(),
-			label: i.toString()
-		}));
+type Option = { value: string; label: string; selected?: boolean };
 
-		const component =
-			await fixture(html`<${Select} options="${options}" variant="${value}" isFilterable="${true}">
-	</${Select}>`);
-		await component.mounted;
-		await component.updated;
-		const inputElement = 	component.shadowRoot.querySelector('input');
-		inputElement.click();
-		await component.updated;
-		inputElement.value = '19';
-		inputElement.dispatchEvent(new Event('input'));
-		await component.updated;
-		inputElement
-			.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
-		await component.updated;
-		component.dispatchEvent(new Event('ChangeSelect'));
-		await component.updated;
-		expect(component.getAttribute('value')).to.be.equal('19');
-	});
-	it('El elemento ds-select limita la busqueda numerica al numero mas alto de la lista', async () => {
-		const value = 'number';
-		// del 0 al 20 value y label
-		const options = Array.from({ length: 20 }, (_, i) => ({
-			value: i.toString(),
-			label: i.toString()
-		}));
+const fruits: Option[] = [
+	{ value: 'apple', label: 'Manzana' },
+	{ value: 'pear', label: 'Pera' },
+	{ value: 'plum', label: 'Ciruela' }
+];
 
-		const component =
-			await fixture(html`<${Select} options="${options}" variant="${value}" isFilterable="${true}">
-	</${Select}>`);
-		//  write 20 on input and press enter
-		await component.mounted;
-		await component.updated;
-		const inputElement = 	component.shadowRoot.querySelector('input');
-		inputElement.click();
-		await component.updated;
-		inputElement.value = '2';
-		inputElement.dispatchEvent(new Event('input'));
-		await component.updated;
-		inputElement
-			.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
-		await component.updated;
-		component.dispatchEvent(new Event('ChangeSelect'));
-		inputElement.value = '22';
-		inputElement.dispatchEvent(new Event('input'));
-		await component.updated;
-		inputElement
-			.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
-			
-		await component.updated;
-		component.dispatchEvent(new Event('ChangeSelect'));
-		await component.updated;
+const numbers: Option[] = Array.from({ length: 20 }, (_, i) => ({
+	value: String(i),
+	label: String(i)
+}));
 
-		// good path
-		expect(component.getAttribute('value')).to.be.equal('2');
+async function render(template: unknown): Promise<any> {
+	const el: any = fixture(template as any);
+	await el.mounted;
+	await el.updated;
+	return el;
+}
 
-	});
+const inputOf = (el: any): HTMLInputElement => el.shadowRoot.querySelector('input');
+const listOf = (el: any): HTMLUListElement => el.shadowRoot.querySelector('ul');
+const optionsOf = (el: any): HTMLElement[] => [...el.shadowRoot.querySelectorAll('ds-select-option')];
 
+async function key(el: any, name: string): Promise<KeyboardEvent> {
+	const event = new KeyboardEvent('keydown', { key: name, bubbles: true, cancelable: true });
+	inputOf(el).dispatchEvent(event);
+	await el.updated;
+	return event;
+}
 
-
-	// test label
-	it('El elemento ds-select se actualiza al cambiar la prop label ', async () => {
-		const value = 'labelText';
-		const component = await fixture(html`<${Select} label="${value}">
-    </${Select}>`);
-		expect(
-			component.shadowRoot.querySelector('label').textContent
-		).to.be.contain(value);
-	});
-	//test helperText
-	it('El elemento ds-select se actualiza al cambiar la prop helperText ', async () => {
-		const value = 'helperText';
-		const component = await fixture(html`<${Select} helperText="${value}">
-    </${Select}>`);
-		expect(
-			component.shadowRoot.querySelector('span.helper-text').textContent
-		).to.be.contain(value);
-	});
-	it('El elemento ds-select se actualiza al cambiar la prop placeholder ', async () => {
-		let value = 'manzana';
-		let component = await fixture(html`<${Select} placeholder="${value}">
-    </${Select}>`);
-		await component.mounted;
-		expect(component).to.have.property('placeholder').to.be.equal('manzana');
-		value = 'pera';
-		component = await fixture(html`<${Select} placeholder="${value}">
-    </${Select}>`);
-		await component.updated;
-		expect(component).to.have.property('placeholder').to.be.equal('pera');
-	});
-	it('El elemento ds-select se actualiza al cambiar la prop value ', async () => {
-		let value = 'manzana';
-		let component = await fixture(html`<${Select} value="${value}">
-    </${Select}>`);
-		await component.mounted;
-		expect(component).to.have.property('value').to.be.equal('manzana');
-		value = 'pera';
-		component = await fixture(html`<${Select} value="${value}">
-    </${Select}>`);
-		await component.updated;
-		expect(component).to.have.property('value').to.be.equal('pera');
-	});
-	it('El elemento ds-select se actualiza al cambiar la prop disabled ', async () => {
-		let disabled = false;
-		let component = await fixture(html`<${Select} disabled="${disabled}">
-    </${Select}>`);
-		await component.mounted;
-		expect(component).to.have.property('disabled').to.be.equal(false);
-		disabled = true;
-		component = await fixture(html`<${Select} disabled="${disabled}">
-    </${Select}>`);
-		await component.updated;
-		expect(component).to.have.property('disabled').to.be.equal(true);
-	});
-	//
-	it('El elemento ds-select se actualiza al cambiar la prop isFilterable ', async () => {
-		let isFilterable = false;
-		let component =
-			await fixture(html`<${Select} is-filterable="${isFilterable}">
-      <span>label</span>
-    </${Select}>`);
-		await component.mounted;
-		expect(component).to.have.property('isFilterable').to.be.equal(false);
-		isFilterable = true;
-		component = await fixture(html`<${Select} is-filterable="${isFilterable}">
-      <span>label</span>
-    </${Select}>`);
-		await component.updated;
-		expect(component).to.have.property('isFilterable').to.be.equal(true);
-	});
-	//
-	it('El elemento ds-select se actualiza al cambiar la prop ariaLabel ', async () => {
-		let ariaLabel = 'arial-label';
-		let component = await fixture(html`<${Select} aria-label="${ariaLabel}">
-      <span>label</span>
-    </${Select}>`);
-		await component.mounted;
-		expect(component.ariaLabel).to.be.equal(ariaLabel);
-		ariaLabel = 'Select label';
-		component = await fixture(html`<${Select} aria-label="${ariaLabel}">
-      <span>label</span>
-    </${Select}>`);
-		await component.updated;
-		expect(component.ariaLabel).to.be.equal(ariaLabel);
-	});
-	it('El elemento ds-select se actualiza al cambiar la prop error ', async () => {
-		let value = false;
-		let component = await fixture(html`<${Select} error="${value}">
-      <span>label</span>
-    </${Select}>`);
-		await component.mounted;
-		expect(component.error).to.be.equal(value);
-		value = true;
-		component = await fixture(html`<${Select} error="${value}">
-      <span>label</span>
-    </${Select}>`);
-		await component.updated;
-		expect(component.error).to.be.equal(value);
-	});
-	it('El elemento ds-select se actualiza al cambiar la prop isOpen ', async () => {
-		let value = false;
-		let component = await fixture(html`<${Select} isOpen="${value}">
-      <span>label</span>
-    </${Select}>`);
-		await component.mounted;
-		expect(component.isOpen).to.be.equal(value);
-		value = true;
-		component = await fixture(html`<${Select} isOpen="${value}">
-      <span>label</span>
-    </${Select}>`);
-		await component.updated;
-		expect(component.isOpen).to.be.equal(value);
-	});
-
-	it('El elemento ds-select se actualiza al cambiar la prop required ', async () => {
-		let value = false;
-		let component = await fixture(html`<${Select} required="${value}">
-      <span>label</span>
-    </${Select}>`);
-		await component.mounted;
-		expect(component.required).to.be.equal(value);
-		value = true;
-		component = await fixture(html`<${Select} required="${value}">
-      <span>label</span>
-    </${Select}>`);
-		await component.updated;
-		expect(component.required).to.be.equal(value);
-	});
-
-	it('El elemento ds-select se actualiza al hacer click dentro del elemento, cambiando la propiedad isOpen a true', async () => {
-		const component = await fixture(html`<${Select}></${Select}>`);
-		await component.mounted;
-		component.shadowRoot.querySelector('input').click();
-		await component.updated;
-		expect(component.isOpen).to.be.equal(true);
-	});
-
-	it('El elemento ds-select se actualiza al hacer click fuera del elemento, cambiando la propiedad isOpen a false', async () => {
-		const component = await fixture(html`<${Select}></${Select}>`);
-		await component.mounted;
-		component.shadowRoot.querySelector('input').click();
-		await component.updated;
-		document.body.click();
-		await component.updated;
-		expect(component.isOpen).to.be.equal(false);
-	});
-	it('al cerrar quita de document el mismo listener de click que agregó al abrir (sin fugas)', async () => {
-		const add = vi.spyOn(document, 'addEventListener');
-		const remove = vi.spyOn(document, 'removeEventListener');
-		try {
-			const component = await fixture(html`<${Select}></${Select}>`);
-			await component.mounted;
-			for (let i = 0; i < 3; i++) {
-				component.shadowRoot.querySelector('input').click();
-				await component.updated;
-				expect(component.isOpen).to.be.equal(true);
-				document.body.click();
-				await component.updated;
-				expect(component.isOpen).to.be.equal(false);
-			}
-			const added = add.mock.calls.filter(([type]) => type === 'click').map(([, fn]) => fn);
-			const removed = remove.mock.calls.filter(([type]) => type === 'click').map(([, fn]) => fn);
-			expect(added).toHaveLength(3);
-			expect(removed).toEqual(added);
-		} finally {
-			add.mockRestore();
-			remove.mockRestore();
-		}
-	});
-	it('El elemento ds-select se actualiza al hacer click en una opcion, cambiando la propiedad value al valor de la opcion clickeada', async () => {
-		const options = [
-			{
-				value: 'valueSelected',
-				label: 'label',
-				disabled: false,
-				selected: false
-			},
-			{
-				value: 'value2',
-				label: 'label2',
-				disabled: false,
-				selected: true
-			}
-		];
-		const component = await fixture(
-			html`<${Select} options=${options} ></${Select}>`
-		);
-		await component.mounted;
-		component.shadowRoot.querySelector('input').click();
-		await component.updated;
-		component.shadowRoot.querySelector('ul > :first-child').click();
-		await component.updated;
-		expect(component.value).to.be.equal(options[0].value);
-		expect(component.placeholder).to.be.equal(options[0].label);
-	});
-	it('El elemento ds-select se actualiza al escribir en el input, disparandose el evento SearchSelect', async () => {
-		const component = await fixture(
-			html`<${Select} showSearch="${true}"></${Select}>`
-		);
-		await component.mounted;
-		const inputElement = component.shadowRoot.querySelector('input');
-		inputElement.value = 'manzana';
-		inputElement.dispatchEvent(new Event('input'));
-		// Crear una promesa que se resuelve cuando se dispara el evento 'input'
-		const eventFired = new Promise((resolve) => {
-			component.addEventListener('SearchSelect', resolve);
+/** Types like a user: `beforeinput` (cancellable) and then `input`. */
+async function type(el: any, text: string): Promise<void> {
+	const input = inputOf(el);
+	for (const ch of text) {
+		const before = new InputEvent('beforeinput', {
+			data: ch,
+			inputType: 'insertText',
+			bubbles: true,
+			cancelable: true
 		});
-		// inputElement.dispatchEvent(new Event('SearchSelect'));
-		await component.updated;
-		// Verificar si el evento fue disparado
-		await expect(eventFired).resolves.toBeTruthy();
-	});
+		input.dispatchEvent(before);
+		if (before.defaultPrevented) continue;
+		input.value += ch;
+		input.dispatchEvent(new InputEvent('input', { data: ch, inputType: 'insertText', bubbles: true }));
+		await el.updated;
+	}
+}
 
-	it('El elemento ds-select se actualiza al seleccionar una opcion, disparandose el evento ChangeSelect', async () => {
-		const options = [
-			{
-				value: 'valueSelected',
-				label: 'label',
-				disabled: false,
-				selected: false
-			},
-			{
-				value: 'value2',
-				label: 'label2',
-				disabled: false,
-				selected: true
-			}
-		];
-		const component = await fixture(
-			html`<${Select} options=${options} ></${Select}>`
-		);
-		await component.mounted;
-		const inputElement = component.shadowRoot.querySelector('input');
-		inputElement.click();
-		await component.updated;
-		component.shadowRoot.querySelector('ul > :first-child').click();
-		await component.updated;
-		expect(component.value).to.be.equal('valueSelected');
-		await component.updated;
-		const eventFired = new Promise((resolve) => {
-			inputElement.addEventListener('ChangeSelect', resolve);
-		});
-		inputElement.dispatchEvent(new Event('ChangeSelect'));
-		// Verificar si el evento fue disparado
-		await expect(eventFired).resolves.toBeTruthy();
-	});
-	it('El elemento ds-select se actualiza al seleccionar una opcion, esta se muestra en el input como placeholder', async () => {
-		const options = [
-			{
-				value: 'valueSelected',
-				label: 'label',
-				disabled: false
-			},
-			{
-				value: 'value2',
-				label: 'label2',
-				disabled: false
-			}
-		];
-		const component = await fixture(
-			html`<${Select} options=${options} value=${options[0].value}></${Select}>`
-		);
-		await component.mounted;
-		await component.updated;
-		const inputElement = component.shadowRoot.querySelector('input');
-		const ulElement = component.shadowRoot.querySelector('ul');
+function record(el: any, name: string): CustomEvent[] {
+	const events: CustomEvent[] = [];
+	el.addEventListener(name, (e: CustomEvent) => events.push(e));
+	return events;
+}
 
-		expect(inputElement.value).to.be.equal(options[0].label);
-		expect(inputElement.placeholder).to.be.equal(options[0].label);
-		expect(ulElement.style.display).to.be.equal('none');
-	});
-	//
-	it('El elemento ds-select se actualiza al escribir en el input, filtrandose las opciones que solo contienen el texto escrito en el input', async () => {
-		const options = [
-			{
-				value: 'valueSelected',
-				label: 'label2',
-				selected: false
-			},
-			{
-				value: 'value2',
-				label: 'label2',
-				selected: false
-			},
-			{
-				value: 'value4',
-				label: 'label3',
-				selected: false
-			}
-		];
-		const containText = 'label2';
-		const countExpectedOption = options.filter((option) =>
-			option.label.includes(containText)
-		).length;
-		const component = await fixture(
-			html`<${Select} is-filterable="${true}" options=${options}></${Select}>`
-		);
-		await component.mounted;
-		const inputElement = component.shadowRoot.querySelector('input');
-		inputElement.value = '';
-		inputElement.dispatchEvent(new Event('input'));
-		await component.updated;
-		inputElement.value = containText;
-		inputElement.dispatchEvent(new Event('input'));
-		await component.updated;
-		expect(
-			component.shadowRoot.querySelector('ul').children.length
-		).to.be.equal(countExpectedOption);
-	});
+afterEach(() => {
+	vi.restoreAllMocks();
+});
 
-	describe("accesibilidad", () => {
-		const options = [
-			{ value: "cl", label: "Chile" },
-			{ value: "pe", label: "Perú" },
-		];
-		const input = (el) => el.shadowRoot.querySelector("input");
-
-		it("expone el patrón combobox + listbox con ids únicos", async () => {
-			const el = await fixture(html`<${Select} options="${options}" label="País"></${Select}>`);
-			await el.mounted;
-			await el.updated;
-			const combo = input(el);
-			expect(combo.getAttribute("role")).toBe("combobox");
-			expect(combo.getAttribute("aria-expanded")).toBe("false");
-			const list = el.shadowRoot.getElementById(combo.getAttribute("aria-controls"));
-			expect(list.getAttribute("role")).toBe("listbox");
-			const ids = Array.from(el.shadowRoot.querySelectorAll("[id]")).map((n) => n.id);
-			expect(new Set(ids).size).toBe(ids.length);
-			const options$ = list.querySelectorAll("ds-select-option");
-			expect(options$[0].getAttribute("role")).toBe("option");
-		});
-
-		it("usa la etiqueta visible como nombre y no un aria-label genérico", async () => {
-			const el = await fixture(html`<${Select} options="${options}" label="País"></${Select}>`);
-			await el.mounted;
-			expect(el.shadowRoot.querySelector("label").getAttribute("for")).toBe(input(el).id);
-			expect(input(el).hasAttribute("aria-label")).toBe(false);
-		});
-
-		it("usa aria-label cuando no hay etiqueta visible", async () => {
-			const el = await fixture(html`<${Select} options="${options}" aria-label="País"></${Select}>`);
-			await el.mounted;
-			expect(input(el).getAttribute("aria-label")).toBe("País");
-		});
-
-		it("refleja aria-expanded al abrir y cierra con Escape", async () => {
-			const el = await fixture(html`<${Select} options="${options}"></${Select}>`);
-			await el.mounted;
-			input(el).click();
-			await el.updated;
-			expect(input(el).getAttribute("aria-expanded")).toBe("true");
-			input(el).dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
-			await el.updated;
+describe('ds-select', () => {
+	describe('props', () => {
+		test('valores por defecto', async () => {
+			const el = await render(html`<${Select}></${Select}>`);
+			expect(el.required).toBe(false);
 			expect(el.isOpen).toBe(false);
-			expect(input(el).getAttribute("aria-expanded")).toBe("false");
+			expect(el.error).toBe(false);
+			expect(el.variant).toBe('string');
+			expect(el.isFilterable).toBe(false);
+			expect(el.ariaLabel).toBe('select');
+			expect(el.disabled).toBe(false);
+			expect(el.options).toEqual([]);
+			expect(el.placeholder).toBe('Placeholder');
+			expect(el.value).toBe('');
+			expect(el.helperText).toBe('');
 		});
 
-		it("Enter con un filtro sin resultados no selecciona nada ni falla", async () => {
-			const el = await fixture(html`<${Select} options="${options}" isFilterable="${true}"></${Select}>`);
-			await el.mounted;
-			input(el).click();
+		test('reflejan sus atributos', async () => {
+			const el = await render(
+				html`<${Select} required error disabled isFilterable variant="number"></${Select}>`
+			);
+			expect(el.hasAttribute('required')).toBe(true);
+			expect(el.hasAttribute('error')).toBe(true);
+			expect(el.hasAttribute('disabled')).toBe(true);
+			expect(el.getAttribute('variant')).toBe('number');
+			el.value = 'pear';
 			await el.updated;
-			input(el).value = "zzz";
-			input(el).dispatchEvent(new Event("input"));
+			expect(el.getAttribute('value')).toBe('pear');
+		});
+
+		test('renderiza label y helperText', async () => {
+			const el = await render(
+				html`<${Select} label="Fruta" helperText="Elige una"></${Select}>`
+			);
+			expect(el.shadowRoot.querySelector('label').textContent).toBe('Fruta');
+			expect(el.shadowRoot.querySelector('.helper-text').textContent).toBe('Elige una');
+			expect(inputOf(el).getAttribute('aria-describedby')).toBe('select-helper');
+		});
+
+		test('muestra el placeholder sin selección y la etiqueta de la opción elegida', async () => {
+			const el = await render(
+				html`<${Select} options=${fruits} placeholder="Elige"></${Select}>`
+			);
+			expect(inputOf(el).value).toBe('Elige');
+			el.value = 'pear';
 			await el.updated;
-			const errors = [];
-			const onError = (e) => {
-				errors.push(e.error ?? e.message);
-				e.preventDefault();
-			};
-			window.addEventListener("error", onError);
-			input(el).dispatchEvent(new KeyboardEvent("keydown", { key: "Enter" }));
-			window.removeEventListener("error", onError);
-			expect(errors).toEqual([]);
-			expect(el.value).toBe("");
+			expect(inputOf(el).value).toBe('Pera');
+			expect(inputOf(el).classList.contains('has-value')).toBe(true);
 		});
 	});
 
-	it("cargar el módulo dos veces no lanza error (doble registro del custom element)", async () => {
-		vi.resetModules();
-		await expect(import("../index")).resolves.toBeDefined();
+	describe('selección', () => {
+		test('elegir una opción cambia value, emite ChangeSelect con detail y mantiene el placeholder', async () => {
+			const el = await render(
+				html`<${Select} options=${fruits} placeholder="Elige"></${Select}>`
+			);
+			const changes = record(el, 'ChangeSelect');
+			inputOf(el).click();
+			await el.updated;
+			expect(el.isOpen).toBe(true);
+			optionsOf(el)[1].click();
+			await el.updated;
+			expect(el.value).toBe('pear');
+			expect(el.placeholder).toBe('Elige');
+			expect(el.isOpen).toBe(false);
+			expect(changes).toHaveLength(1);
+			expect(changes[0].detail).toEqual({ value: 'pear', label: 'Pera' });
+		});
+
+		test('elegir la opción ya elegida no emite ChangeSelect', async () => {
+			const el = await render(html`<${Select} options=${fruits} value="pear"></${Select}>`);
+			const changes = record(el, 'ChangeSelect');
+			inputOf(el).click();
+			await el.updated;
+			optionsOf(el)[1].click();
+			await el.updated;
+			expect(el.value).toBe('pear');
+			expect(changes).toHaveLength(0);
+		});
+
+		test('ni value externo ni options[].selected emiten eventos al montar', async () => {
+			const changes: Event[] = [];
+			const searches: Event[] = [];
+			const onChange = (e: Event) => changes.push(e);
+			const onSearch = (e: Event) => searches.push(e);
+			document.addEventListener('ChangeSelect', onChange);
+			document.addEventListener('SearchSelect', onSearch);
+			const withSelected = fruits.map((o) => ({ ...o, selected: o.value === 'plum' }));
+			const el = await render(html`<${Select} options=${withSelected} isFilterable></${Select}>`);
+			expect(el.value).toBe('plum');
+			el.value = 'apple';
+			await el.updated;
+			expect(inputOf(el).placeholder).toBe('Manzana');
+			document.removeEventListener('ChangeSelect', onChange);
+			document.removeEventListener('SearchSelect', onSearch);
+			expect(changes).toHaveLength(0);
+			expect(searches).toHaveLength(0);
+		});
+
+		test('ds-select-option no emite OptionClick al montar', async () => {
+			const clicks: Event[] = [];
+			const onClick = (e: Event) => clicks.push(e);
+			document.addEventListener('OptionClick', onClick);
+			const el = await render(
+				html`<${Select} options=${fruits.map((o) => ({ ...o, selected: true }))}></${Select}>`
+			);
+			document.removeEventListener('OptionClick', onClick);
+			expect(el.value).toBe('apple');
+			expect(clicks).toHaveLength(0);
+		});
+
+		test('marca aria-selected solo en la opción elegida', async () => {
+			const el = await render(html`<${Select} options=${fruits} value="plum"></${Select}>`);
+			expect(optionsOf(el).map((o) => o.getAttribute('aria-selected'))).toEqual([
+				'false',
+				'false',
+				'true'
+			]);
+		});
+
+		test('disabled no abre la lista', async () => {
+			const el = await render(html`<${Select} options=${fruits} disabled></${Select}>`);
+			el.shadowRoot.querySelector('svg').dispatchEvent(new MouseEvent('click', { bubbles: true }));
+			await key(el, 'ArrowDown');
+			expect(el.isOpen).toBe(false);
+		});
+	});
+
+	describe('teclado (patrón combobox APG)', () => {
+		test('ArrowDown abre, mueve la opción activa y Enter la elige', async () => {
+			const el = await render(html`<${Select} options=${fruits}></${Select}>`);
+			const changes = record(el, 'ChangeSelect');
+			const input = inputOf(el);
+			const down = await key(el, 'ArrowDown');
+			expect(down.defaultPrevented).toBe(true);
+			expect(el.isOpen).toBe(true);
+			expect(input.getAttribute('aria-expanded')).toBe('true');
+			expect(input.getAttribute('aria-activedescendant')).toBe('ds-select-option-0');
+			await key(el, 'ArrowDown');
+			expect(input.getAttribute('aria-activedescendant')).toBe('ds-select-option-1');
+			expect(optionsOf(el)[1].hasAttribute('active')).toBe(true);
+			await key(el, 'ArrowDown');
+			await key(el, 'ArrowDown');
+			expect(input.getAttribute('aria-activedescendant')).toBe('ds-select-option-2');
+			await key(el, 'ArrowUp');
+			await key(el, 'Enter');
+			expect(el.value).toBe('pear');
+			expect(el.isOpen).toBe(false);
+			expect(input.hasAttribute('aria-activedescendant')).toBe(false);
+			expect(changes[0].detail).toEqual({ value: 'pear', label: 'Pera' });
+		});
+
+		test('ArrowUp con la lista cerrada abre en la última opción; Home y End saltan', async () => {
+			const el = await render(html`<${Select} options=${fruits}></${Select}>`);
+			const input = inputOf(el);
+			await key(el, 'ArrowUp');
+			expect(input.getAttribute('aria-activedescendant')).toBe('ds-select-option-2');
+			await key(el, 'Home');
+			expect(input.getAttribute('aria-activedescendant')).toBe('ds-select-option-0');
+			await key(el, 'End');
+			expect(input.getAttribute('aria-activedescendant')).toBe('ds-select-option-2');
+		});
+
+		test('al abrir, la opción activa es la elegida', async () => {
+			const el = await render(html`<${Select} options=${fruits} value="plum"></${Select}>`);
+			await key(el, 'Enter');
+			expect(el.isOpen).toBe(true);
+			expect(inputOf(el).getAttribute('aria-activedescendant')).toBe('ds-select-option-2');
+		});
+
+		test('Espacio abre y elige en el select no filtrable', async () => {
+			const el = await render(html`<${Select} options=${fruits}></${Select}>`);
+			await key(el, ' ');
+			expect(el.isOpen).toBe(true);
+			expect(inputOf(el).getAttribute('aria-activedescendant')).toBe('ds-select-option-0');
+			await key(el, 'ArrowDown');
+			await key(el, ' ');
+			expect(el.value).toBe('pear');
+		});
+
+		test('Escape cierra sin elegir y Tab cierra', async () => {
+			const el = await render(html`<${Select} options=${fruits}></${Select}>`);
+			const changes = record(el, 'ChangeSelect');
+			await key(el, 'ArrowDown');
+			const esc = await key(el, 'Escape');
+			expect(esc.defaultPrevented).toBe(true);
+			expect(el.isOpen).toBe(false);
+			await key(el, 'ArrowDown');
+			const tab = await key(el, 'Tab');
+			expect(tab.defaultPrevented).toBe(false);
+			expect(el.isOpen).toBe(false);
+			expect(el.value).toBe('');
+			expect(changes).toHaveLength(0);
+		});
+
+		test('Escape con la lista cerrada no hace nada', async () => {
+			const el = await render(html`<${Select} options=${fruits}></${Select}>`);
+			const esc = await key(el, 'Escape');
+			expect(esc.defaultPrevented).toBe(false);
+		});
+	});
+
+	describe('filtrable', () => {
+		test('escribir filtra, emite SearchSelect con detail y Enter elige la primera coincidencia', async () => {
+			const el = await render(
+				html`<${Select} options=${fruits} isFilterable placeholder="Busca"></${Select}>`
+			);
+			const searches = record(el, 'SearchSelect');
+			const changes = record(el, 'ChangeSelect');
+			await type(el, 'er');
+			expect(el.isOpen).toBe(true);
+			expect(optionsOf(el).map((o) => o.textContent)).toEqual(['Pera']);
+			expect(searches.map((e) => e.detail)).toEqual([{ query: 'e' }, { query: 'er' }]);
+			expect(inputOf(el).getAttribute('aria-autocomplete')).toBe('list');
+			await key(el, 'Enter');
+			expect(el.value).toBe('pear');
+			expect(changes).toHaveLength(1);
+			expect(inputOf(el).value).toBe('');
+			expect(inputOf(el).placeholder).toBe('Pera');
+		});
+
+		test('sin coincidencias la lista queda vacía y Enter no elige nada', async () => {
+			const el = await render(html`<${Select} options=${fruits} isFilterable></${Select}>`);
+			await type(el, 'xyz');
+			expect(optionsOf(el)).toHaveLength(0);
+			await key(el, 'Enter');
+			expect(el.value).toBe('');
+		});
+
+		test('Escape cierra y limpia la búsqueda', async () => {
+			const el = await render(html`<${Select} options=${fruits} isFilterable></${Select}>`);
+			await type(el, 'pe');
+			await key(el, 'Escape');
+			expect(el.isOpen).toBe(false);
+			expect(inputOf(el).value).toBe('');
+			expect(optionsOf(el)).toHaveLength(3);
+		});
+
+		test('el clic en el input filtrable abre pero no cierra', async () => {
+			const el = await render(html`<${Select} options=${fruits} isFilterable></${Select}>`);
+			inputOf(el).click();
+			await el.updated;
+			inputOf(el).click();
+			await el.updated;
+			expect(el.isOpen).toBe(true);
+		});
+	});
+
+	describe('variante numérica', () => {
+		test('usa type="text" con inputmode numérico, sin role en <input type="number">', async () => {
+			const el = await render(
+				html`<${Select} options=${numbers} variant="number" isFilterable></${Select}>`
+			);
+			const input = inputOf(el);
+			expect(input.type).toBe('text');
+			expect(input.getAttribute('inputmode')).toBe('numeric');
+			expect(input.getAttribute('role')).toBe('combobox');
+		});
+
+		test('solo acepta dígitos y nunca supera el mayor valor', async () => {
+			const small = [1, 2, 3, 10, 12].map((n) => ({ value: String(n), label: String(n) }));
+			const el = await render(
+				html`<${Select} options=${small} variant="number" isFilterable></${Select}>`
+			);
+			// "e" is not a digit and 15 is larger than 12
+			await type(el, '1e5');
+			expect(inputOf(el).value).toBe('1');
+			// numeric filter matches by prefix
+			expect(optionsOf(el).map((o) => o.textContent)).toEqual(['1', '10', '12']);
+			await type(el, '2');
+			expect(inputOf(el).value).toBe('12');
+			await key(el, 'Enter');
+			expect(el.value).toBe('12');
+		});
+
+		test('sin etiquetas numéricas no aplica límite', async () => {
+			const el = await render(
+				html`<${Select} options=${fruits} variant="number" isFilterable></${Select}>`
+			);
+			await type(el, '123');
+			expect(inputOf(el).value).toBe('123');
+		});
+	});
+
+	describe('lista y posición', () => {
+		test('clic fuera cierra y no deja listeners en document', async () => {
+			const add = vi.spyOn(document, 'addEventListener');
+			const remove = vi.spyOn(document, 'removeEventListener');
+			const el = await render(html`<${Select} options=${fruits}></${Select}>`);
+			for (let i = 0; i < 3; i++) {
+				inputOf(el).click();
+				await el.updated;
+				expect(el.isOpen).toBe(true);
+				document.body.click();
+				await el.updated;
+				expect(el.isOpen).toBe(false);
+			}
+			const clicks = (spy: typeof add) => spy.mock.calls.filter(([type]) => type === 'click');
+			expect(clicks(add)).toHaveLength(3);
+			expect(clicks(remove)).toHaveLength(3);
+			clicks(add).forEach(([, listener], i) => expect(clicks(remove)[i][1]).toBe(listener));
+		});
+
+		test('con anchor positioning la lista es un popover del top layer bajo el combobox', async () => {
+			const el = await render(html`<${Select} options=${fruits}></${Select}>`);
+			const list = listOf(el);
+			expect(list.getAttribute('popover')).toBe('manual');
+			expect(list.matches(':popover-open')).toBe(false);
+			inputOf(el).click();
+			await el.updated;
+			expect(list.matches(':popover-open')).toBe(true);
+			const input = inputOf(el).getBoundingClientRect();
+			const rect = list.getBoundingClientRect();
+			expect(Math.abs(rect.top - input.bottom)).toBeLessThanOrEqual(2);
+			expect(Math.abs(rect.width - input.width)).toBeLessThanOrEqual(2);
+			el.isOpen = false;
+			await el.updated;
+			expect(list.matches(':popover-open')).toBe(false);
+		});
+
+		test('sin sitio debajo, la lista se abre encima del combobox', async () => {
+			const el = await render(html`<${Select} options=${numbers}></${Select}>`);
+			el.style.position = 'fixed';
+			el.style.bottom = '0';
+			el.style.left = '0';
+			inputOf(el).click();
+			await el.updated;
+			const input = inputOf(el).getBoundingClientRect();
+			const rect = listOf(el).getBoundingClientRect();
+			expect(Math.abs(rect.bottom - input.top)).toBeLessThanOrEqual(2);
+		});
+
+		test('sin anchor positioning la lista se posiciona en absoluto y se oculta cerrada', async () => {
+			vi.spyOn(CSS, 'supports').mockReturnValue(false);
+			const el = await render(html`<${Select} options=${fruits}></${Select}>`);
+			const list = listOf(el);
+			expect(list.hasAttribute('popover')).toBe(false);
+			expect(list.classList.contains('fallback')).toBe(true);
+			expect(getComputedStyle(list).display).toBe('none');
+			inputOf(el).click();
+			await el.updated;
+			expect(getComputedStyle(list).position).toBe('absolute');
+			const input = inputOf(el).getBoundingClientRect();
+			expect(Math.abs(list.getBoundingClientRect().top - input.bottom)).toBeLessThanOrEqual(2);
+		});
+	});
+
+	describe('accesibilidad', () => {
+		test('combobox con listbox controlado y nombre accesible', async () => {
+			const el = await render(
+				html`<${Select} options=${fruits} ariaLabel="Fruta" required error></${Select}>`
+			);
+			const input = inputOf(el);
+			expect(input.getAttribute('role')).toBe('combobox');
+			expect(input.getAttribute('aria-label')).toBe('Fruta');
+			expect(input.getAttribute('aria-controls')).toBe(listOf(el).id);
+			expect(input.getAttribute('aria-expanded')).toBe('false');
+			expect(input.getAttribute('aria-required')).toBe('true');
+			expect(input.getAttribute('aria-invalid')).toBe('true');
+			expect(listOf(el).getAttribute('role')).toBe('listbox');
+			expect(optionsOf(el).every((o) => o.getAttribute('role') === 'option')).toBe(true);
+		});
+
+		test('con label visible el input se nombra por el <label>', async () => {
+			const el = await render(html`<${Select} options=${fruits} label="Fruta"></${Select}>`);
+			expect(inputOf(el).hasAttribute('aria-label')).toBe(false);
+			expect(el.shadowRoot.querySelector('label').htmlFor).toBe('select-input');
+		});
 	});
 });

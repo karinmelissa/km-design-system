@@ -26,9 +26,7 @@
     "@atomico/tsconfig": "catalog:",
     "@atomico/vite": "catalog:",
     "@karinmelissa/config": "workspace:*",
-    "@open-wc/testing": "catalog:",
     "@vitest/coverage-v8": "catalog:",
-    "jsdom": "catalog:",
     "typescript": "catalog:",
     "vite": "catalog:",
     "vitest": "catalog:"

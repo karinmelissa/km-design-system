@@ -67,6 +67,18 @@ describe('ds-modal', () => {
 			expect(dialogOf(el).open).toBe(true);
 		});
 
+		test('abre como diálogo modal real: top layer y foco dentro del diálogo', async () => {
+			const el: any = fixture(html`<${Modal} open title="Eliminar"></${Modal}>`);
+			await el.mounted;
+			await el.updated;
+			const dialog = dialogOf(el);
+			// :modal only matches a dialog opened with showModal(), not the open attribute
+			expect(dialog.matches(':modal')).toBe(true);
+			expect(dialog.contains(el.shadowRoot.activeElement)).toBe(true);
+			el.open = false;
+			await el.updated;
+		});
+
 		test('el botón de cierre cierra, emite CloseModal y llama a onClose', async () => {
 			let calls = 0;
 			let events = 0;

@@ -37,7 +37,7 @@ function InputComponent({
 		composed: true
 	});
 
-	const handleChangeInput = (e) => {
+	const handleChangeInput = (e: Event) => {
 		e.stopPropagation();
 		e.stopImmediatePropagation();
 		const input = (e.target as HTMLInputElement).value;

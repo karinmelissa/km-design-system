@@ -95,8 +95,6 @@ before running story tests or docs after changing a component.
 - Colour contrast below 4.5:1 in some brand tokens (button primary, input/select
   labels). `color-contrast` is disabled only in story tests until the tokens change.
 - `ds-button` in `loading` loses its accessible name unless `ariaLabel` is set.
-- `ds-select` filterable + `variant="number"` puts `role="combobox"` on an
-  `<input type="number">` (axe: aria-allowed-role).
 - Components still on v1 tokens: migrating them to the v2 semantic roles is pending.
 - Atomico 2 and @atomico/exports 2 are deliberately deferred (breaking changes for consumers).
 

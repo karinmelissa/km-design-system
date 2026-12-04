@@ -16,10 +16,11 @@ catalog:
   "@atomico/vite": "^3.1.0"
   # optional peer dependency of every component (Vue wrapper)
   "@atomico/vue": "^0.3.0"
-  "@open-wc/testing": "^5.0.0"
+  "@vitest/browser": "^5.1.2"
+  "@vitest/browser-playwright": "^5.1.2"
   "@vitest/coverage-v8": "^5.1.2"
   "atomico": "^1.79.2"
-  "jsdom": "^31.0.1"
+  "playwright": "^1.65.1"
   "typescript": "^5.9.3"
   "vite": "^7.3.8"
   "vitest": "^5.1.2"
