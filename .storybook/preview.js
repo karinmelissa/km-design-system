@@ -5,8 +5,10 @@ import {
 	withBrandTheme,
 	withColorMode,
 	modeGlobalType,
+	loadTheme,
 	DEFAULT_THEME,
 } from './theme-decorators';
+
 
 
 const preview = {
@@ -15,21 +17,19 @@ const preview = {
 		...modeGlobalType,
 	},
 	initialGlobals: {
-		theme: DEFAULT_THEME,
-		mode: 'system',
+		// the story tests run every story once per theme and mode (vitest.config.ts)
+		theme: import.meta.env.STORYBOOK_THEME ?? DEFAULT_THEME,
+		mode: import.meta.env.STORYBOOK_MODE ?? 'system',
+	},
+	// wait for the theme stylesheet before the story renders (and axe runs)
+	beforeEach: async ({ globals }) => {
+		await loadTheme(globals.theme ?? DEFAULT_THEME);
 	},
 	parameters: {
 		a11y: {
 			// Accessibility violations fail the story tests (and CI).
 			test: 'error',
-			config: {
-				rules: [
-					// Known debt: several brand tokens are below 4.5:1 (see the phase 4
-					// plan). Contrast stays visible in the Storybook a11y panel but does
-					// not fail story tests until the tokens are fixed.
-					{ id: 'color-contrast', enabled: import.meta.env.STORYBOOK_STORY_TESTS !== 'true' },
-				],
-			},
+			// every rule, color-contrast included, in every theme and mode
 		},
 		actions: { argTypesRegex: '^on[A-Z].*' },
 		controls: {

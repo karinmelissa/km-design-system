@@ -58,6 +58,10 @@ Replace the placeholders in `packages/<level>/ds-<name>/src/`:
   `useEvent('ds-<verb>', { bubbles: true, composed: true })`; export with `c(<Name>View, { props, styles })` (`form: true` for a form field).
 - `css/<name>.style.ts`: `--ds-<name>--*` tokens pointing at `--ds-color-*` roles, variants
   via `:host([variant='…'])`.
+  Only roles (list in `packages/ds-tokens/roles.js`), each with the theme1 light value as
+  fallback (`var(--ds-color-action, #17559B)`); no palette step, no bare hex: the contract fails.
+- Icons: `<ds-icon name="…">` with a `"@karinmelissa/ds-icon": "workspace:^"` dependency and
+  `import '@karinmelissa/ds-icon'` in `src/index.tsx`; never an inline SVG icon.
 - Molecule: add `"@karinmelissa/ds-<atom>": "workspace:*"` and `import '@karinmelissa/ds-<atom>'`
   in `src/index.tsx`.
 

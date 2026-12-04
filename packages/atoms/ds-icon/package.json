@@ -1,0 +1,84 @@
+{
+  "name": "@karinmelissa/ds-icon",
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com"
+  },
+  "description": "SVG icon from the design system set, coloured with currentColor",
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "start": "vite",
+    "build:types": "tsc -p tsconfig.build.json",
+    "build:compile": "library \"src/**/*\"",
+    "build:exports": "exports \"lib/**/*\" \"types/**/*\"",
+    "build": "pnpm run build:types && pnpm run build:compile && pnpm run build:exports",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage",
+    "typecheck": "tsc -p tsconfig.build.json --noEmit --emitDeclarationOnly false"
+  },
+  "dependencies": {
+    "atomico": "catalog:"
+  },
+  "devDependencies": {
+    "@atomico/exports": "catalog:",
+    "@atomico/tsconfig": "catalog:",
+    "@atomico/vite": "catalog:",
+    "@karinmelissa/config": "workspace:*",
+    "@vitest/coverage-v8": "catalog:",
+    "typescript": "catalog:",
+    "vite": "catalog:",
+    "vitest": "catalog:"
+  },
+  "exports": {
+    ".": {
+      "types": "./types/index.d.ts",
+      "default": "./lib/index.js"
+    },
+    "./components/Icon": {
+      "types": "./types/components/Icon.d.ts",
+      "default": "./lib/components/Icon.js"
+    },
+    "./components/Icon.type": {
+      "types": "./types/components/Icon.type.d.ts",
+      "default": "./lib/components/Icon.type.js"
+    },
+    "./components/icons": {
+      "types": "./types/components/icons.d.ts",
+      "default": "./lib/components/icons.js"
+    },
+    "./css/icon.style": {
+      "types": "./types/css/icon.style.d.ts",
+      "default": "./lib/css/icon.style.js"
+    },
+    "./jsx": {
+      "types": "./types/jsx.d.ts"
+    }
+  },
+  "types": "types/index.d.ts",
+  "customElements": "custom-elements.json",
+  "files": [
+    "lib",
+    "types",
+    "custom-elements.json"
+  ],
+  "typesVersions": {
+    "*": {
+      "components/Icon": [
+        "types/components/Icon.d.ts"
+      ],
+      "components/Icon.type": [
+        "types/components/Icon.type.d.ts"
+      ],
+      "components/icons": [
+        "types/components/icons.d.ts"
+      ],
+      "css/icon.style": [
+        "types/css/icon.style.d.ts"
+      ],
+      "jsx": [
+        "types/jsx.d.ts"
+      ]
+    }
+  }
+}

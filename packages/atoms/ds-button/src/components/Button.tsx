@@ -184,8 +184,8 @@ const ButtonStyles = [
    }
 
     .spinner {
-      border: 2px solid var(--color-disabled, #ccc);
-      border-top: 2px solid var(--color, #000);
+      border: 2px solid var(--color-disabled, currentColor);
+      border-top: 2px solid var(--color, currentColor);
       border-radius: 50%;
       width: 20px;
       height: 20px;

@@ -11,7 +11,7 @@ A design system of **Web Components built with [Atomico](https://atomico.gitbook
 | Path | Content |
 |---|---|
 | `packages/ds-tokens` | Design tokens (Style Dictionary): primitives, v2 semantic roles (`--ds-color-*`), 4 brand themes (`data-brand`), dark mode (`data-mode`) |
-| `packages/atoms/ds-*` | Atoms: no dependency on other DS components |
+| `packages/atoms/ds-*` | Atoms: no dependency on other DS components, except `ds-icon` (the icon set) |
 | `packages/molecules/ds-*` | Molecules: compose atoms (`workspace:*` dependency + import in `src/index.tsx`) |
 | `packages/config` | Shared tsconfig/vite/vitest configs (private) |
 | `stories/` | Storybook 11 stories (CSF3) and token docs (MDX) for every package |
@@ -40,9 +40,10 @@ pnpm run new:component <name> [--level atoms|molecules] [--description "..."]
 pnpm --filter @karinmelissa/ds-<name> build | test | test:coverage | typecheck
 pnpm run cem                  # regenerate custom-elements.json (after a build)
 pnpm run docs                 # README API sections + llms.txt from the manifests
-pnpm run test:stories         # every story as a test in Chrome: render + play + axe
+pnpm run test:stories         # every story in Chrome x 4 themes x light/dark: render + play + axe
 pnpm run check:components     # the component contract (CI)
 pnpm run check:tokens         # every var(--x) a component reads exists (CI, after a build)
+pnpm run check:contrast       # every semantic role pair meets WCAG AA, 4 themes x 2 modes (CI, after a build)
 pnpm run check:jsx-types      # the generated ./jsx types compile in a React 19 usage (CI)
 pnpm run lint && pnpm run typecheck
 pnpm run storybook            # http://localhost:6006 (MCP server at /mcp)
@@ -73,8 +74,14 @@ before running story tests or docs after changing a component.
   for them do not apply to this repository.
 - **Tokens:** component tokens are `--ds-<name>--<property>` and point at the v2
   semantic roles (`--ds-color-surface`, `--ds-color-text-primary`, `--ds-color-action`,
-  `--ds-color-border`, `--ds-color-focus-ring`…) with a literal fallback. Never
-  hard-code colours, and never reference primitive palette steps from a component.
+  `--ds-color-border-control`, `--ds-color-error`, `--ds-color-focus-ring`…; the full
+  list is in `packages/ds-tokens/roles.js`, the only place roles are defined) with the
+  theme1 light value as fallback: `var(--ds-color-action, #17559B)`. Never hard-code a
+  colour or read a primitive palette step from a component: `check:components` fails.
+  A new role goes in `roles.js` and must pass `check:contrast`.
+- **Icons:** render `<ds-icon name="…">` (set in `ds-icon/src/components/icons.ts`),
+  coloured by `currentColor`; never inline an SVG icon in a component. Add a missing
+  icon to the set on a 24 × 24 grid.
 - **Naming:** package `@karinmelissa/ds-<kebab>`, tag `<ds-<kebab>>`, files
   `<Name>.tsx`, `<Name>.type.ts`, `<Name>.spec.tsx`, `css/<name>.style.ts`.
 - **Events:** `useEvent('ds-<verb>', { bubbles: true, composed: true })` (`ds-change`,
@@ -82,7 +89,7 @@ before running story tests or docs after changing a component.
   (`ChangeCheckbox`, `ClickChip`, `OnInput`…) are dispatched right after, as `@deprecated`
   aliases, until 3.0; never add a new non-`ds-` name (the contract check fails).
 - **Accessibility is a gate:** roles, `aria-*` and keyboard support in the component;
-  axe runs on every story in CI.
+  axe runs on every story in CI, `color-contrast` included, in the 4 themes × 2 modes.
 - **Changesets:** every change to a published package needs one (`.changeset/*.md`).
 
 ## Definition of done for a component change
@@ -91,8 +98,8 @@ before running story tests or docs after changing a component.
    reactive update, events).
 2. Stories: one per state, `play` functions for interactions (Storybook steps below).
 3. `pnpm run build-all`, `pnpm run docs`, and commit the regenerated README/llms.txt.
-4. `pnpm run test:stories`, `pnpm run check:components`, `pnpm run check:tokens`, lint and
-   typecheck pass.
+4. `pnpm run test:stories`, `pnpm run check:components`, `pnpm run check:tokens`,
+   `pnpm run check:contrast`, lint and typecheck pass.
 5. A changeset.
 
 ## Workflows
@@ -106,10 +113,9 @@ before running story tests or docs after changing a component.
 
 ## Known debt (do not "fix" silently; raise it)
 
-- Colour contrast below 4.5:1 in some brand tokens (button primary, input/select
-  labels). `color-contrast` is disabled only in story tests until the tokens change.
 - `ds-button` in `loading` loses its accessible name unless `ariaLabel` is set.
-- Components still on v1 tokens: migrating them to the v2 semantic roles is pending.
+- Component token names are not uniform (`--ds-chips-*`, `--ds-select-*`, `--ds-input-*`
+  next to `--ds-<name>--*`); renaming them is a breaking change for a later major.
 - Atomico 2.2.0 defects worked around locally: `h()` drops positional children (helpers in
   `packages/config`, decorator in `.storybook/atomico-decorator.js`) and core `useSlot`
   throws when its slot is not rendered (ds-alert reads the slot on demand instead).

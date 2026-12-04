@@ -18,6 +18,7 @@
     "typecheck": "tsc -p tsconfig.build.json --noEmit --emitDeclarationOnly false"
   },
   "dependencies": {
+    "@karinmelissa/ds-icon": "workspace:^",
     "atomico": "catalog:"
   },
   "devDependencies": {

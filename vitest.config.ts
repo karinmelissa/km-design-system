@@ -1,5 +1,8 @@
 // Story tests: every story in Storybook runs as a test in a real browser
-// (render + play function + accessibility checks from @storybook/addon-a11y).
+// (render + play function + accessibility checks from @storybook/addon-a11y,
+// color-contrast included), once per brand theme and colour mode: 8 projects,
+// storybook:theme1-light … storybook:theme4-dark. `pnpm run test:stories` runs them
+// all; `vitest run --project storybook:theme2-dark` runs one.
 // Unit tests live in each package (packages/*/*/vitest.config.ts).
 //
 // Uses the system Google Chrome (`channel: "chrome"`), already present on
@@ -10,16 +13,26 @@ import { defineConfig } from "vitest/config";
 import { storybookTest } from "@storybook/addon-vitest/vitest-plugin";
 import { playwright } from "@vitest/browser-playwright";
 
+const THEMES = ["Theme 1", "Theme 2", "Theme 3", "Theme 4"];
+const MODES = ["light", "dark"];
+
 export default defineConfig({
   test: {
-    projects: [
-      {
+    projects: THEMES.flatMap((theme, i) =>
+      MODES.map((mode) => ({
         extends: true,
-        // lets .storybook/preview.js know it runs as a story test
-        define: { "import.meta.env.STORYBOOK_STORY_TESTS": JSON.stringify("true") },
+        // read by .storybook/preview.js: story-test run, theme and mode
+        define: {
+          "import.meta.env.STORYBOOK_STORY_TESTS": JSON.stringify("true"),
+          "import.meta.env.STORYBOOK_THEME": JSON.stringify(theme),
+          "import.meta.env.STORYBOOK_MODE": JSON.stringify(mode),
+        },
         plugins: [storybookTest({ configDir: path.join(import.meta.dirname, ".storybook") })],
         test: {
-          name: "storybook",
+          name: `storybook:theme${i + 1}-${mode}`,
+          // one project after another: 8 Chrome pools at once saturate a laptop
+          // and a CI runner (one project takes ~1.5 min)
+          sequence: { groupOrder: i * MODES.length + MODES.indexOf(mode) },
           browser: {
             enabled: true,
             headless: true,
@@ -27,7 +40,7 @@ export default defineConfig({
             instances: [{ browser: "chromium" }],
           },
         },
-      },
-    ],
+      }))
+    ),
   },
 });

@@ -63,6 +63,17 @@ for (const level of LEVELS) {
           fail(`src/${f}: event "${m[1]}" must be named ds-<verb> (1.x names only as @deprecated aliases)`);
       }
     }
+    // Colours come from the semantic roles (--ds-color-*): no primitive palette step,
+    // and a literal colour only as the fallback of a role, var(--ds-color-x, #hex)
+    for (const { f, text } of code) {
+      const primitive = text.match(/--ds-(primary-color|globals-color|brand|c)-[\w-]+/);
+      if (primitive) fail(`src/${f}: reads the primitive ${primitive[0]}; use a --ds-color-* role`);
+      for (const m of text.matchAll(/#[0-9a-fA-F]{3,8}\b|\brgba?\(/g)) {
+        const before = text.slice(Math.max(0, m.index - 80), m.index);
+        if (!/var\(--ds-color-[^,()]+,\s*$/.test(before))
+          fail(`src/${f}: literal colour ${m[0]} outside a role fallback; use var(--ds-color-<role>, ${m[0]}…)`);
+      }
+    }
     if (pkg.peerDependencies?.["@atomico/react"] || pkg.peerDependencies?.["@atomico/vue"])
       fail(`no framework wrappers: remove the @atomico/react / @atomico/vue peers`);
     if (manifest && !pkg.exports?.["./jsx"]) fail(`package.json must export ./jsx: run pnpm run build-all`);

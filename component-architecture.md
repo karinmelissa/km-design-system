@@ -18,9 +18,10 @@ Cada componente es un **paquete npm independiente** dentro de un monorepo de wor
 Fuente de verdad de todos los valores visuales del sistema: colores, tipografía, espaciado. Generados desde JSON mediante **Style Dictionary** hacia salidas CSS, SCSS y JS. Los componentes los consumen como propiedades CSS custom (`var(--ds-*)`) en tiempo de ejecución.
 
 ### Atoms (`packages/atoms/`)
-Componentes primitivos que no dependen de ningún otro paquete del sistema. Representan elementos de UI de una sola responsabilidad.
+Componentes primitivos de una sola responsabilidad. No dependen de otros componentes del sistema, con una excepción: `ds-icon`, el set de íconos, que cualquier átomo puede usar.
 
 **Ejemplos:**
+- `ds-icon` — ícono del set (close, eye, eye-off, chevron-down, success, error, warning, info), pintado con `currentColor`
 - `ds-button` — botón base con variantes de estilo, tamaño y estado
 - `ds-chip` — etiqueta compacta, generalmente usada para filtros o tags
 - `ds-input` — campo de texto con soporte de label, error y estados
@@ -91,9 +92,10 @@ ds-tokens ──(CSS custom props)──► ds-select
 ds-tokens ──(CSS custom props)──► ds-alert
 ds-tokens ──(CSS custom props)──► ds-modal
 ds-button ──(import directo)────► ds-modal
+ds-icon   ──(import directo)────► ds-chip, ds-input, ds-select, ds-alert, ds-modal
 ```
 
-Solo existe **una dependencia de import entre paquetes**: `ds-modal → ds-button`. El resto consume los tokens únicamente a través de herencia de propiedades CSS en tiempo de ejecución, sin imports de build.
+Las dependencias de import entre paquetes son `ds-modal → ds-button` y `ds-icon` en los componentes que muestran íconos. Los tokens llegan siempre por herencia de propiedades CSS en tiempo de ejecución, sin imports de build: los componentes leen solo los **roles semánticos** (`--ds-color-*`, definidos en `packages/ds-tokens/roles.js`), nunca un paso de la paleta.
 
 ---
 

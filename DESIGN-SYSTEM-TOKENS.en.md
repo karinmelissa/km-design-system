@@ -411,14 +411,39 @@ import tokens from '@karinmelissa/ds-tokens/jsTokens';
 
 ---
 
+## Semantic roles (what components read)
+
+Components never read a primitive step: every colour comes from a role,
+`--ds-color-*`, defined in `packages/ds-tokens/roles.js` (the only place to edit them)
+and written into each theme and into `v2/semantic.css` by the tokens build. Each role
+is declared for light (`:root`, `[data-mode="light"]`) and dark (`[data-mode="dark"]`,
+`prefers-color-scheme: dark`).
+
+| Group | Roles | Use |
+|---|---|---|
+| Surfaces | `surface`, `surface-sunken`, `surface-raised`, `surface-inverse` | Backgrounds: page, wells and disabled fills, cards/menus/dialogs, inverse |
+| Text | `text-primary`, `text-secondary`, `text-disabled`, `text-inverse` | Values and labels, helper/placeholder/icons, disabled text |
+| Borders | `border`, `border-strong`, `border-control` | Dividers, emphasis, boundaries of fields and checkboxes (3:1) |
+| Action | `action`, `action-hover`, `action-active`, `action-subtle`, `on-action`, `accent`, `focus-ring` | Primary fills, links, tints, text on fills, focus |
+| Feedback | `success`, `error`, `warning`, `info`, each with `-hover`, `-active`, `-subtle` and `on-…` | Status text and fills, tinted backgrounds, text on fills |
+| Overlay | `scrim` | Backdrop of modal dialogs |
+
+**Contrast:** in all four themes and both modes, text roles and `action`/feedback
+colours reach 4.5:1 on `surface` (and on their `-subtle` tint), `on-*` roles reach 4.5:1
+on their fill, and `border-control`/`focus-ring` reach 3:1. `pnpm run check:contrast`
+verifies every pair after a build, and axe checks every story in the 8 theme × mode
+combinations (`pnpm run test:stories`).
+
+---
+
 ## 14. Current Gaps & Suggested Improvements
 
 | # | Issue | Proposal |
 |---|-------|----------|
 | 1 | Gradients are fixed (purple-blue) and do not vary per theme | Create per-theme gradients derived from each brand palette |
 | 2 | Only 7 levels in the brand scale (10–70) — no explicit `500` level marking the principal | Add alias `--ds-primary-color-500` → `var(--ds-primary-color-50)` for clearer semantic intent |
-| 3 | Semantic colors (success, error, etc.) have no component-level alias | Add role tokens like `--ds-color-feedback-success`, `--ds-color-feedback-error` |
-| 4 | No surface/background color token exists | Define `--ds-color-surface-*` tokens mapped to neutrals |
+| 3 | ~~Semantic colors (success, error, etc.) have no component-level alias~~ | Done: feedback roles `--ds-color-success`, `--ds-color-error`… (see Semantic roles) |
+| 4 | ~~No surface/background color token exists~~ | Done: `--ds-color-surface-*` roles |
 | 5 | Spacing scale uses abstract numbers (50, 100…800) — not intuitive | Consider semantic aliases (`--ds-spacing-xs`, `--ds-spacing-sm`…) as a second layer |
 | 6 | Current gradients are not tied to any specific theme | Decide whether gradients should be brand-specific or remain global |
 

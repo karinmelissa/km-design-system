@@ -260,6 +260,9 @@ importers:
       '@karinmelissa/ds-chip':
         specifier: workspace:*
         version: link:packages/atoms/ds-chip
+      '@karinmelissa/ds-icon':
+        specifier: workspace:*
+        version: link:packages/atoms/ds-icon
       '@karinmelissa/ds-input':
         specifier: workspace:*
         version: link:packages/atoms/ds-input
@@ -409,6 +412,40 @@ importers:
 
   packages/atoms/ds-chip:
     dependencies:
+      '@karinmelissa/ds-icon':
+        specifier: workspace:^
+        version: link:../ds-icon
+      atomico:
+        specifier: 'catalog:'
+        version: 2.2.0
+    devDependencies:
+      '@atomico/exports':
+        specifier: 'catalog:'
+        version: 2.1.0
+      '@atomico/tsconfig':
+        specifier: 'catalog:'
+        version: 1.1.2
+      '@atomico/vite':
+        specifier: 'catalog:'
+        version: 3.1.0(atomico@2.2.0)
+      '@karinmelissa/config':
+        specifier: workspace:*
+        version: link:../../config
+      '@vitest/coverage-v8':
+        specifier: 'catalog:'
+        version: 5.1.2(@vitest/browser@5.1.2)(vitest@5.1.2)
+      typescript:
+        specifier: 'catalog:'
+        version: 5.9.3
+      vite:
+        specifier: 'catalog:'
+        version: 7.3.8(yaml@2.9.1)
+      vitest:
+        specifier: 'catalog:'
+        version: 5.1.2(@vitest/browser-playwright@5.1.2)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(jsdom@31.0.1)(vite@7.3.8(yaml@2.9.1))
+
+  packages/atoms/ds-icon:
+    dependencies:
       atomico:
         specifier: 'catalog:'
         version: 2.2.0
@@ -440,6 +477,9 @@ importers:
 
   packages/atoms/ds-input:
     dependencies:
+      '@karinmelissa/ds-icon':
+        specifier: workspace:^
+        version: link:../ds-icon
       atomico:
         specifier: 'catalog:'
         version: 2.2.0
@@ -471,6 +511,9 @@ importers:
 
   packages/atoms/ds-select:
     dependencies:
+      '@karinmelissa/ds-icon':
+        specifier: workspace:^
+        version: link:../ds-icon
       atomico:
         specifier: 'catalog:'
         version: 2.2.0
@@ -538,6 +581,9 @@ importers:
 
   packages/molecules/ds-alert:
     dependencies:
+      '@karinmelissa/ds-icon':
+        specifier: workspace:^
+        version: link:../../atoms/ds-icon
       atomico:
         specifier: 'catalog:'
         version: 2.2.0
@@ -572,6 +618,9 @@ importers:
       '@karinmelissa/ds-button':
         specifier: workspace:^
         version: link:../../atoms/ds-button
+      '@karinmelissa/ds-icon':
+        specifier: workspace:^
+        version: link:../../atoms/ds-icon
       atomico:
         specifier: 'catalog:'
         version: 2.2.0

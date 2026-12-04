@@ -51,6 +51,10 @@ jobs:
       - name: Tokens exist
         run: pnpm run check:tokens
 
+      # The semantic roles meet WCAG AA in every theme and mode (scripts/check-contrast.mjs)
+      - name: Role contrast
+        run: pnpm run check:contrast
+
       # Every package has tests, stories with play functions, a manifest entry and
       # an API section in its README (scripts/check-components.mjs)
       - name: Component contract
@@ -69,7 +73,8 @@ jobs:
       - name: Test (with coverage thresholds)
         run: pnpm run test-all
 
-      # Every story rendered in Chrome (preinstalled on ubuntu-latest) with axe checks
+      # Every story rendered in Chrome (preinstalled on ubuntu-latest) with axe checks,
+      # colour contrast included, in the 4 brand themes x light/dark (8 projects in sequence)
       - name: Story tests (Chrome + accessibility)
         run: pnpm run test:stories
 
