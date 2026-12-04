@@ -177,3 +177,22 @@ describe("ds-alert botones de acción", () => {
     expect(el.querySelector("button").getAttribute("state")).toBe("error");
   });
 });
+
+describe("Alert: closeLabel y type desconocido", () => {
+  test("closeLabel cambia el nombre accesible del botón de cierre", async () => {
+    const el: any = fixture(html`<${Alert} closeButton closeLabel="Dismiss alert"></${Alert}>`);
+    await el.mounted;
+    expect(el.closeLabel).toBe("Dismiss alert");
+    expect(el.shadowRoot.querySelector("button.close-icon").getAttribute("aria-label")).toBe(
+      "Dismiss alert",
+    );
+  });
+
+  test("un type desconocido se muestra como info", async () => {
+    const el: any = fixture(html`<${Alert} type="danger" title="Aviso"></${Alert}>`);
+    await el.mounted;
+    const root = el.shadowRoot;
+    expect((root.querySelector(".title-icon ds-icon") as any).name).toBe("info");
+    expect(root.querySelector(".alert-wrapper").getAttribute("role")).toBe("status");
+  });
+});

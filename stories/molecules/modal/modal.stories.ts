@@ -38,6 +38,7 @@ export default {
       title=${props.title}
       subtitle=${props.subtitle}
       open=${props.open}
+      closeLabel=${props.closeLabel}
       onds-close=${props.onDsClose}
     >
       ${props.content}
@@ -60,11 +61,14 @@ export default {
 export const Playground = {};
 
 export const CloseWithButton = {
+  // closeLabel: the close button's accessible name (2.x default "Cerrar")
+  args: { closeLabel: "Close dialog" },
   play: async ({ args, canvasElement, userEvent }) => {
     const { host, root } = await shadowOf(canvasElement, "ds-modal");
     const dialog = part<HTMLDialogElement>(root, "dialog");
     await waitFor(() => expect(dialog.open).toBe(true));
     const close = part(root, ".modal__close");
+    await expect(close).toHaveAttribute("aria-label", "Close dialog");
     await userEvent.click(part(close.shadowRoot as ShadowRoot, "button"));
     await waitFor(() => expect(dialog.open).toBe(false));
     await expect(host).not.toHaveAttribute("open");

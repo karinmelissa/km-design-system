@@ -26,6 +26,8 @@ function InputView({
   label,
   helperMessage,
   autocapitalize,
+  showPasswordLabel,
+  hidePasswordLabel,
   ...props
 }: InferProps<typeof InputT>) {
   const internals = useFormField();
@@ -115,7 +117,11 @@ function InputView({
               <button
                 type="button"
                 className="password-toggle"
-                aria-label={visible ? "Ocultar contraseña" : "Mostrar contraseña"}
+                aria-label={
+                  visible
+                    ? hidePasswordLabel || "Ocultar contraseña"
+                    : showPasswordLabel || "Mostrar contraseña"
+                }
                 aria-pressed={visible ? "true" : "false"}
                 disabled={isDisabled}
                 onclick={() => setVisible(!visible)}

@@ -128,3 +128,14 @@ describe("ds-modal 2.0", () => {
     expect(el.open).toBe(false);
   });
 });
+
+describe("Modal: closeLabel", () => {
+  test("closeLabel cambia el nombre accesible del botón de cierre", async () => {
+    const el: any = fixture(html`<${Modal} open closeLabel="Close dialog"></${Modal}>`);
+    await el.mounted;
+    expect(el.closeLabel).toBe("Close dialog");
+    expect(el.shadowRoot.querySelector("ds-button.modal__close").getAttribute("aria-label")).toBe(
+      "Close dialog",
+    );
+  });
+});

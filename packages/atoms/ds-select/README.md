@@ -24,6 +24,7 @@ _Generated from `custom-elements.json` by `pnpm run docs`. Do not edit this sect
 | `isFilterable` | `is-filterable` | `boolean` | `false` | yes |
 | `placeholder` | `placeholder` | `string` | `"Placeholder"` | yes |
 | `value` | `value` | `string` | `""` | yes |
+| `requiredMessage` | `required-message` | `string` | `"Selecciona una opción."` |  |
 
 #### Events
 

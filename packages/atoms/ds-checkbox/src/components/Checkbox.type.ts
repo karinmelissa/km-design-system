@@ -44,4 +44,9 @@ export const CheckboxT = {
     reflect: true,
     value: (): string => "on",
   },
+  /** Validation message when `required` and unchecked (2.x default: Spanish). */
+  requiredMessage: {
+    type: String,
+    value: (): string => "Marca esta casilla para continuar.",
+  },
 };

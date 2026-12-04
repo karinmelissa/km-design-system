@@ -22,6 +22,7 @@ _Generated from `custom-elements.json` by `pnpm run docs`. Do not edit this sect
 | `labelPosition` | `label-position` | `"left" \| "right"` | `"right"` | yes |
 | `name` | `name` | `string` | `""` | yes |
 | `value` | `value` | `string` | `"on"` | yes |
+| `requiredMessage` | `required-message` | `string` | `"Marca esta casilla para continuar."` |  |
 
 #### Events
 

@@ -62,6 +62,7 @@ export default {
       value=${props.value}
       disabled=${props.disabled}
       required=${props.required}
+      requiredMessage=${props.requiredMessage}
       error=${props.error}
       isOpen=${props.isOpen}
       isFilterable=${props.isFilterable}
@@ -213,7 +214,13 @@ export const Disabled = {
 };
 
 export const InForm = {
-  args: { label: "Fruit", helperText: "Required", required: true },
+  // requiredMessage: the validation message (2.x default "Selecciona una opción.")
+  args: {
+    label: "Fruit",
+    helperText: "Required",
+    required: true,
+    requiredMessage: "Pick a fruit.",
+  },
   render: (props: SelectArgs) =>
     html`<form aria-label="Order" onsubmit=${(e: Event) => e.preventDefault()}>
       <ds-select
@@ -222,6 +229,7 @@ export const InForm = {
         placeholder=${props.placeholder}
         helperText=${props.helperText}
         required=${props.required}
+        requiredMessage=${props.requiredMessage}
         options=${props.options}
         onds-change=${props.onDsChange}
       ></ds-select>
@@ -232,6 +240,9 @@ export const InForm = {
     const form = canvasElement.querySelector("form") as HTMLFormElement;
     const { host, root } = await shadowOf(canvasElement, "ds-select");
     await expect(form.checkValidity()).toBe(false);
+    await expect((host as HTMLElement & { validationMessage: string }).validationMessage).toBe(
+      "Pick a fruit.",
+    );
     part(root, '[role="combobox"]').focus();
     await userEvent.keyboard("{ArrowDown}{ArrowDown}{Enter}");
     await waitFor(() => expect(new FormData(form).get("fruit")).toBe("banana"));

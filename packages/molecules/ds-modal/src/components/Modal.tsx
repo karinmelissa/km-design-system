@@ -1,5 +1,6 @@
-import { c, css, callback, useRef, useEffect, useProp, useEvent, type InferProps } from "atomico";
+import { c, css, useRef, useEffect, useProp, useEvent, type InferProps } from "atomico";
 import "@karinmelissa/ds-button";
+import { ModalT } from "./Modal.type";
 
 /**
  * Modal dialog built on the native <dialog> element: `showModal()` provides the
@@ -7,26 +8,7 @@ import "@karinmelissa/ds-button";
  * Closing (close button or Escape) sets `open` to false, dispatches `ds-close`
  * (and the deprecated `CloseModal`) and calls the optional `onClose` callback.
  */
-const ModalProps = {
-  title: {
-    type: String,
-    reflect: true,
-    value: (): string => "Modal Title",
-  },
-  subtitle: {
-    type: String,
-    reflect: true,
-    value: (): string => "",
-  },
-  open: {
-    type: Boolean,
-    reflect: true,
-    value: (): boolean => false,
-  },
-  onClose: callback<() => void>(),
-};
-
-function ModalView({ title, subtitle, onClose, open }: InferProps<typeof ModalProps>) {
+function ModalView({ title, subtitle, onClose, open, closeLabel }: InferProps<typeof ModalT>) {
   const dialogRef = useRef<HTMLDialogElement>();
   const [, setOpen] = useProp<boolean>("open");
   const dispatchClose = useEvent("ds-close", { bubbles: true, composed: true });
@@ -67,7 +49,7 @@ function ModalView({ title, subtitle, onClose, open }: InferProps<typeof ModalPr
           <ds-button
             variant="tertiary"
             class="modal__close"
-            aria-label="Cerrar"
+            aria-label={closeLabel || "Cerrar"}
             onclick={close}
             icon
           >
@@ -157,4 +139,4 @@ const ModalStyles = [
   `,
 ];
 
-export const Modal = c(ModalView, { props: ModalProps, styles: ModalStyles });
+export const Modal = c(ModalView, { props: ModalT, styles: ModalStyles });

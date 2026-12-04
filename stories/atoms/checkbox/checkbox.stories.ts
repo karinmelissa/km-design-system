@@ -34,6 +34,7 @@ export default {
       labelPosition=${props.labelPosition}
       name=${props.name}
       value=${props.value}
+      requiredMessage=${props.requiredMessage}
       onds-change=${props.onDsChange}
     ></ds-checkbox>`,
   parameters: {
@@ -111,6 +112,34 @@ export const WithHelperText = {
     await userEvent.keyboard(" ");
     await waitFor(() => expect(box).toHaveAttribute("aria-checked", "true"));
     await expect(args.onDsChange).toHaveBeenCalledTimes(1);
+  },
+};
+
+export const Required = {
+  // requiredMessage: the validation message (2.x default "Marca esta casilla para continuar.")
+  args: {
+    label: "I accept the terms",
+    name: "terms",
+    requiredMessage: "Accept the terms to continue.",
+  },
+  render: (props: CheckboxArgs) =>
+    html`<form aria-label="Sign up">
+      <ds-checkbox
+        label=${props.label}
+        name=${props.name}
+        required
+        requiredMessage=${props.requiredMessage}
+        onds-change=${props.onDsChange}
+      ></ds-checkbox>
+    </form>`,
+  play: async ({ canvasElement, userEvent }) => {
+    const form = canvasElement.querySelector("form") as HTMLFormElement;
+    const { host, root } = await shadowOf(canvasElement, "ds-checkbox");
+    const field = host as HTMLElement & { validationMessage: string };
+    await waitFor(() => expect(form.checkValidity()).toBe(false));
+    await expect(field.validationMessage).toBe("Accept the terms to continue.");
+    await userEvent.click(part(root, '[role="checkbox"]'));
+    await waitFor(() => expect(form.checkValidity()).toBe(true));
   },
 };
 

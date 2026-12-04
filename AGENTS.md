@@ -88,6 +88,9 @@ before running story tests or docs after changing a component.
   `ds-input`, `ds-click`, `ds-close`, `ds-search`…), with a typed `detail`. The 1.x names
   (`ChangeCheckbox`, `ClickChip`, `OnInput`…) are dispatched right after, as `@deprecated`
   aliases, until 3.0; never add a new non-`ds-` name (the contract check fails).
+- **Built-in texts are props:** every text a component renders or announces on its own
+  (accessible names, validation messages) is a string prop (`closeLabel`, `requiredMessage`…)
+  so apps can translate it. In 2.x the defaults are Spanish; never hard-code a new one.
 - **Accessibility is a gate:** roles, `aria-*` and keyboard support in the component;
   axe runs on every story in CI, `color-contrast` included, in the 4 themes × 2 modes.
 - **Changesets:** every change to a published package needs one (`.changeset/*.md`).

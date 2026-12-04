@@ -47,6 +47,8 @@ export default {
       value=${props.value}
       disabled=${props.disabled}
       name=${props.name}
+      showPasswordLabel=${props.showPasswordLabel}
+      hidePasswordLabel=${props.hidePasswordLabel}
       onds-input=${props.onDsInput}
       onds-change=${props.onDsChange}
     ></ds-input>`,
@@ -76,15 +78,20 @@ export const Password = {
     label: "Password",
     placeholder: "Enter your password",
     helperMessage: "",
+    // accessible names of the toggle (2.x defaults "Mostrar/Ocultar contraseña")
+    showPasswordLabel: "Show password",
+    hidePasswordLabel: "Hide password",
   },
   play: async ({ canvasElement, userEvent }) => {
     const { root } = await shadowOf(canvasElement, "ds-input");
     const input = part<HTMLInputElement>(root, "input");
     const toggle = part(root, ".password-toggle");
     await expect(input).toHaveAttribute("type", "password");
+    await expect(toggle).toHaveAccessibleName("Show password");
     await userEvent.click(toggle);
     await waitFor(() => expect(input).toHaveAttribute("type", "text"));
     await expect(toggle).toHaveAttribute("aria-pressed", "true");
+    await expect(toggle).toHaveAccessibleName("Hide password");
   },
 };
 

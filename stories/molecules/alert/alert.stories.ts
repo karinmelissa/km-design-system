@@ -44,6 +44,7 @@ export default {
       title=${props.title}
       show=${props.show}
       closeButton=${props.closeButton}
+      closeLabel=${props.closeLabel}
       onds-close=${props.onDsClose}
     >
       <div slot="content">${props.content}</div>
@@ -66,10 +67,12 @@ export default {
 export const Playground = {};
 
 export const Dismissible = {
-  args: { closeButton: true },
+  // closeLabel: the close button's accessible name (2.x default "Cerrar alerta")
+  args: { closeButton: true, closeLabel: "Dismiss alert" },
   play: async ({ args, canvasElement, userEvent }) => {
     const { root } = await shadowOf(canvasElement, "ds-alert");
     await expect(part(root, '[role="status"]')).toBeVisible();
+    await expect(part(root, "button.close-icon")).toHaveAccessibleName("Dismiss alert");
     await userEvent.click(part(root, "button.close-icon"));
     await waitFor(() => expect(root.querySelector(".alert-wrapper")).toBeNull());
     await expect(args.onDsClose).toHaveBeenCalledTimes(1);

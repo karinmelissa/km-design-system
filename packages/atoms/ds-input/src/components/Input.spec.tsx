@@ -312,3 +312,19 @@ describe("ds-input 2.0", () => {
     expect(form.checkValidity()).toBe(false);
   });
 });
+
+describe("ds-input: textos del botón de contraseña", () => {
+  test("por defecto en español; showPasswordLabel/hidePasswordLabel los cambian", async () => {
+    const el: any = fixture(html`<${Input} type="password"></${Input}>`);
+    await el.mounted;
+    const toggle = () => el.shadowRoot.querySelector(".password-toggle") as HTMLButtonElement;
+    expect(toggle().getAttribute("aria-label")).toBe("Mostrar contraseña");
+    el.showPasswordLabel = "Show password";
+    el.hidePasswordLabel = "Hide password";
+    await el.updated;
+    expect(toggle().getAttribute("aria-label")).toBe("Show password");
+    toggle().click();
+    await el.updated;
+    expect(toggle().getAttribute("aria-label")).toBe("Hide password");
+  });
+});

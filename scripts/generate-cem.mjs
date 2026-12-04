@@ -109,7 +109,39 @@ function describeProp(name, def, src) {
   const literal = src.match(
     new RegExp(`\\b${name}\\s*:\\s*\\{[^}]*?value:\\s*\\(\\)\\s*:\\s*([^=]+?)\\s*=>`, "s"),
   );
-  const text = literal ? literal[1].trim() : typeName(config.type);
+  // or a type parameter: type: type<InputModeType>(String)
+  const generic = src.match(
+    new RegExp(`\\b${name}\\s*:\\s*\\{[^}]*?type:\\s*type<\\s*(\\w+)\\s*>`, "s"),
+  );
+  const raw = literal ? literal[1].trim() : generic ? generic[1] : typeName(config.type);
+  const text = resolveAliases(raw, src);
+  // a type parameter that is not a literal union (keyof typeof icons…) keeps the runtime type
+  return {
+    text: generic && !literal && !isLiteralUnion(text) ? typeName(config.type) : text,
+    ...runtimeOf(config),
+  };
+}
+
+const isLiteralUnion = (text) => text.split("|").every((p) => /^\s*"[^"]*"\s*$/.test(p));
+
+// A local alias of a literal union (export type InputType = "text" | …) is replaced by the
+// union: the manifest feeds the README API and the ./jsx types, which cannot import the
+// package's private types. Any other alias is left as it is.
+function resolveAliases(text, src) {
+  return text
+    .split("|")
+    .map((part) => {
+      const id = part.trim();
+      if (!/^[A-Z]\w*$/.test(id)) return id;
+      const alias = src.match(new RegExp(`export type ${id}\\s*=\\s*([^;]+);`));
+      if (!alias) return id;
+      const body = resolveAliases(alias[1].replace(/\s+/g, " ").replace(/^\s*\|\s*/, ""), src);
+      return isLiteralUnion(body) ? body : id;
+    })
+    .join(" | ");
+}
+
+function runtimeOf(config) {
   let value = config.value;
   if (typeof value === "function" && config.type !== Function) {
     try {
@@ -118,7 +150,7 @@ function describeProp(name, def, src) {
       value = undefined;
     }
   }
-  return { text, value, reflect: Boolean(config.reflect), type: config.type };
+  return { value, reflect: Boolean(config.reflect), type: config.type };
 }
 
 const manifests = [];

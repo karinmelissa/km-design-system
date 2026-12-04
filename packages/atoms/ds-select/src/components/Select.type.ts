@@ -72,4 +72,9 @@ export const SelectT = {
     reflect: true,
     value: (): string => "",
   },
+  /** Validation message when `required` and nothing is selected (2.x default: Spanish). */
+  requiredMessage: {
+    type: String,
+    value: (): string => "Selecciona una opción.",
+  },
 };

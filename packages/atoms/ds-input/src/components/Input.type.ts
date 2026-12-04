@@ -97,4 +97,14 @@ export const InputT = {
     type: Boolean,
     reflect: true,
   },
+  /** Accessible name of the password toggle while the password is hidden (2.x default: Spanish). */
+  showPasswordLabel: {
+    type: String,
+    value: (): string => "Mostrar contraseña",
+  },
+  /** Accessible name of the password toggle while the password is visible (2.x default: Spanish). */
+  hidePasswordLabel: {
+    type: String,
+    value: (): string => "Ocultar contraseña",
+  },
 };

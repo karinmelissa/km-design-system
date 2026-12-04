@@ -226,3 +226,26 @@ describe("ds-checkbox 2.0", () => {
     expect(form.checkValidity()).toBe(true);
   });
 });
+
+describe("Checkbox: requiredMessage", () => {
+  const invalidWith = async (template: ReturnType<typeof html>) => {
+    const form: HTMLFormElement = fixture(html`<form>${template}</form>`);
+    const el: any = form.querySelector("ds-checkbox");
+    await el.mounted;
+    await el.updated;
+    return el;
+  };
+
+  test("por defecto el mensaje es el español de 2.x", async () => {
+    const el = await invalidWith(html`<${Checkbox} name="t" required></${Checkbox}>`);
+    expect(el.requiredMessage).toBe("Marca esta casilla para continuar.");
+    expect(el.validationMessage).toBe("Marca esta casilla para continuar.");
+  });
+
+  test("requiredMessage cambia el mensaje de validación", async () => {
+    const el = await invalidWith(
+      html`<${Checkbox} name="t" required requiredMessage="Accept the terms to continue."></${Checkbox}>`,
+    );
+    expect(el.validationMessage).toBe("Accept the terms to continue.");
+  });
+});

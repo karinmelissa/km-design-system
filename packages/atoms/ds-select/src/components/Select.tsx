@@ -51,6 +51,7 @@ function SelectView({
   isFilterable,
   placeholder,
   variant,
+  requiredMessage,
 }: InferProps<typeof SelectT>) {
   const host = useHost();
   const internals = useFormField();
@@ -125,11 +126,15 @@ function SelectView({
   useEffect(() => {
     internals.setFormValue(value || null);
     if (required && !value) {
-      internals.setValidity({ valueMissing: true }, "Selecciona una opción.", inputRef.current);
+      internals.setValidity(
+        { valueMissing: true },
+        requiredMessage || "Selecciona una opción.",
+        inputRef.current,
+      );
     } else {
       internals.setValidity({});
     }
-  }, [value, required]);
+  }, [value, required, requiredMessage]);
 
   // An option marked `selected` sets the initial value, as a default, without an event
   useEffect(() => {

@@ -527,3 +527,26 @@ describe("ds-select 2.0", () => {
     expect(el.disabled).toBe(false);
   });
 });
+
+describe("Select: requiredMessage", () => {
+  const invalidWith = async (template: ReturnType<typeof html>) => {
+    const form: HTMLFormElement = fixture(html`<form>${template}</form>`);
+    const el: any = form.querySelector("ds-select");
+    await el.mounted;
+    await el.updated;
+    return el;
+  };
+
+  test("por defecto el mensaje es el español de 2.x", async () => {
+    const el = await invalidWith(html`<${Select} name="f" required></${Select}>`);
+    expect(el.requiredMessage).toBe("Selecciona una opción.");
+    expect(el.validationMessage).toBe("Selecciona una opción.");
+  });
+
+  test("requiredMessage cambia el mensaje de validación", async () => {
+    const el = await invalidWith(
+      html`<${Select} name="f" required requiredMessage="Pick a fruit."></${Select}>`,
+    );
+    expect(el.validationMessage).toBe("Pick a fruit.");
+  });
+});

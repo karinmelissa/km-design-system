@@ -15,6 +15,7 @@ _Generated from `custom-elements.json` by `pnpm run docs`. Do not edit this sect
 | `show` | `show` | `boolean` | `true` | yes |
 | `type` | `type` | `"error" \| "info" \| "success" \| "warning"` | `"success"` | yes |
 | `closeButton` | `close-button` | `boolean` | `false` | yes |
+| `closeLabel` | `close-label` | `string` | `"Cerrar alerta"` |  |
 
 #### Events
 

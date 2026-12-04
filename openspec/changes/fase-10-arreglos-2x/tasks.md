@@ -23,13 +23,13 @@
 
 ## 4. Text props and alert type
 
-- [ ] 4.1 ds-alert `closeLabel`, ds-modal `closeLabel` (moving Modal props to `Modal.type.ts`), ds-input `showPasswordLabel`/`hidePasswordLabel`, ds-checkbox and ds-select `requiredMessage`, with the current Spanish defaults
-- [ ] 4.2 ds-alert renders an unknown `type` as `info`
-- [ ] 4.3 Specs for each new prop (default and custom value) and for the alert fallback; story args for the new props
-- [ ] 4.4 AGENTS.md: rule "every built-in text is a prop; 2.x defaults are Spanish"
+- [x] 4.1 ds-alert `closeLabel`, ds-modal `closeLabel` (moving Modal props to `Modal.type.ts`), ds-input `showPasswordLabel`/`hidePasswordLabel`, ds-checkbox and ds-select `requiredMessage`, with the current Spanish defaults
+- [x] 4.2 ds-alert renders an unknown `type` as `info`
+- [x] 4.3 Specs for each new prop (default and custom value) and for the alert fallback; story args for the new props
+- [x] 4.4 AGENTS.md: rule "every built-in text is a prop; 2.x defaults are Spanish"
 
 ## 5. Release and checks
 
-- [ ] 5.1 Changesets (minor: ds-button, ds-input, ds-alert, ds-modal, ds-checkbox, ds-select)
-- [ ] 5.2 `pnpm run build-all`, `pnpm run docs` and commit README API sections and `llms.txt`
-- [ ] 5.3 lint, typecheck, format:check, test-all, test:stories, check:components, check:tokens, check:contrast, check:jsx-types, docs:check
+- [x] 5.1 Changesets (minor: ds-button, ds-input, ds-alert, ds-modal, ds-checkbox, ds-select)
+- [x] 5.2 `pnpm run build-all`, `pnpm run docs` and commit README API sections and `llms.txt`
+- [x] 5.3 lint, typecheck, format:check, test-all, test:stories, check:components, check:tokens, check:contrast, check:jsx-types, docs:check

@@ -30,6 +30,7 @@ export const Checkbox = c(
     labelPosition,
     name,
     value,
+    requiredMessage,
   }) => {
     const internals = useFormField();
     const boxRef = useRef<HTMLDivElement>();
@@ -63,13 +64,13 @@ export const Checkbox = c(
       if (required && !checked) {
         internals.setValidity(
           { valueMissing: true },
-          "Marca esta casilla para continuar.",
+          requiredMessage || "Marca esta casilla para continuar.",
           boxRef.current,
         );
       } else {
         internals.setValidity({});
       }
-    }, [checked, value, required]);
+    }, [checked, value, required, requiredMessage]);
 
     const toggle = (e: Event) => {
       e.stopPropagation();
