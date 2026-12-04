@@ -37,7 +37,7 @@ export const selectHostVartStyle = css`
 			--ds-globals-color-neutrals-30
 		);
 		--ds-select-options-scroll-thumb-background-color-hover: var(
-			--ds-globals-color-neutrals-200
+			--ds-globals-color-neutrals-40
 		);
 		--ds-select-options-border-color: var(--ds-globals-color-neutrals-40);
 

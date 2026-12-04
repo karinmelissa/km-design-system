@@ -4,6 +4,9 @@
 // ones. This script removes export/typesVersions entries whose targets do not
 // exist (checked case-sensitively, as on Linux), drops test/spec entries and a
 // stale "module" field, and ensures a "files" whitelist. Run by `build-all`.
+//
+// `@atomico/exports --wrappers` also resets the wrapper peer dependencies to "*" on
+// every build; this script puts back the ranges kept in the pnpm catalog.
 const fs = require("fs");
 const path = require("path");
 
@@ -20,6 +23,7 @@ function existsExact(pkgDir, rel) {
   }
   return fs.existsSync(cur);
 }
+const WRAPPER_PEERS = ["@atomico/react", "@atomico/vue"];
 const isTest = (s) => /\.(spec|test)(\.d)?(\.[cm]?[jt]sx?)?$|\.(spec|test)$/.test(s);
 
 const dirs = ["atoms", "molecules"].flatMap((g) =>
@@ -28,7 +32,8 @@ const dirs = ["atoms", "molecules"].flatMap((g) =>
 
 for (const dir of dirs) {
   const file = path.join(dir, "package.json");
-  const pkg = JSON.parse(fs.readFileSync(file, "utf8"));
+  const original = fs.readFileSync(file, "utf8");
+  const pkg = JSON.parse(original);
   const log = [];
 
   if (pkg.module && !existsExact(dir, pkg.module)) { log.push(`module ${pkg.module}`); delete pkg.module; }
@@ -53,7 +58,14 @@ for (const dir of dirs) {
 
   if (!pkg.files) { pkg.files = ["lib", "types", "wrapper"]; log.push("+files"); }
 
-  if (log.length === 0) continue;
-  console.log(`prune-exports ${pkg.name}: ${log.join(", ")}`);
-  if (!dry) fs.writeFileSync(file, JSON.stringify(pkg, null, 2) + "\n");
+  for (const peer of WRAPPER_PEERS) {
+    if (pkg.peerDependencies?.[peer] === "*") pkg.peerDependencies[peer] = "catalog:";
+  }
+
+  // Always write the canonical format: `@atomico/exports` rewrites package.json
+  // with an extra blank line and no final newline, which left the tree dirty after
+  // every build. CI runs `git diff --exit-code` after the build.
+  const out = JSON.stringify(pkg, null, 2) + "\n";
+  if (log.length) console.log(`prune-exports ${pkg.name}: ${log.join(", ")}`);
+  if (!dry && out !== original) fs.writeFileSync(file, out);
 }

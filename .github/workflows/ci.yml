@@ -21,12 +21,12 @@ jobs:
   ci:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
 
       # pnpm version comes from "packageManager" in package.json
-      - uses: pnpm/action-setup@v6
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
 
-      - uses: actions/setup-node@v6
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
         with:
           node-version: ${{ env.NODE_VERSION }}
           cache: pnpm
@@ -40,6 +40,16 @@ jobs:
       # Packages import each other through their built output (lib/, types/)
       - name: Build packages
         run: pnpm run build-all
+
+      # The build must not modify versioned files (build output is gitignored and
+      # package.json is written in its canonical format by scripts/prune-exports.cjs)
+      - name: Build leaves the tree clean
+        run: git diff --exit-code
+
+      # Every var(--x) a component reads exists in the generated themes or in the
+      # package itself (scripts/check-tokens.mjs)
+      - name: Tokens exist
+        run: pnpm run check:tokens
 
       # Every package has tests, stories with play functions, a manifest entry and
       # an API section in its README (scripts/check-components.mjs)
@@ -64,12 +74,16 @@ jobs:
       - name: Audit runtime dependencies
         run: pnpm audit --prod --audit-level high
 
+      # A critical advisory in dev tooling (it runs in CI with write tokens) also blocks
+      - name: Audit all dependencies (critical only)
+        run: pnpm audit --audit-level critical
+
       - name: Build Storybook
         run: pnpm exec storybook build --disable-telemetry
 
       - name: Upload Storybook for GitHub Pages
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-        uses: actions/upload-pages-artifact@v5
+        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:
           path: storybook-static
 
@@ -86,7 +100,7 @@ jobs:
     steps:
       - name: Deploy to GitHub Pages
         id: deployment
-        uses: actions/deploy-pages@v5
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
 
   release:
     needs: ci
@@ -100,15 +114,15 @@ jobs:
       packages: write
       pull-requests: write
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           fetch-depth: 0
 
-      - uses: pnpm/action-setup@v6
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
 
       # registry-url writes the auth token to the runner's user-level .npmrc:
       # pnpm ignores ${ENV} tokens in the repository's .npmrc.
-      - uses: actions/setup-node@v6
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
         with:
           node-version: ${{ env.NODE_VERSION }}
           cache: pnpm
@@ -122,7 +136,7 @@ jobs:
         run: pnpm run build-all
 
       - name: Create Release PR or Publish
-        uses: changesets/action@v2
+        uses: changesets/action@ae32849d5ba541f9ae29e40e22a623bc13562f51 # v2.1.2
         with:
           publish-script: pnpm run release
           pr-title: "chore: release packages"

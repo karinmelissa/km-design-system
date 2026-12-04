@@ -35,8 +35,8 @@
     "vitest": "catalog:"
   },
   "peerDependencies": {
-    "@atomico/react": "*",
-    "@atomico/vue": "*"
+    "@atomico/react": "catalog:",
+    "@atomico/vue": "catalog:"
   },
   "peerDependenciesMeta": {
     "@atomico/react": {
@@ -59,10 +59,6 @@
       "types": "./wrapper/preact.d.ts",
       "default": "./wrapper/preact.js"
     },
-    "./modal.styles": {
-      "types": "./types/modal.styles.d.ts",
-      "default": "./lib/modal.styles.js"
-    },
     "./vue": {
       "types": "./wrapper/vue.d.ts",
       "default": "./wrapper/vue.js"
@@ -82,9 +78,6 @@
       ],
       "preact": [
         "wrapper/preact.d.ts"
-      ],
-      "modal.styles": [
-        "types/modal.styles.d.ts"
       ],
       "vue": [
         "wrapper/vue.d.ts"

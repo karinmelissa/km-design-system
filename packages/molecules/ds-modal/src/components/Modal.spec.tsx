@@ -6,12 +6,15 @@ import { Modal } from '../index';
 const dialogOf = (el: any): HTMLDialogElement => el.shadowRoot.querySelector('dialog');
 
 describe('ds-modal', () => {
-	test('props por defecto', async () => {
+	test('props por defecto: cerrado hasta que se pide abrir', async () => {
 		const el: any = fixture(html`<${Modal}></${Modal}>`);
 		await el.mounted;
 		expect(el.title).toBe('Modal Title');
 		expect(el.subtitle).toBe('');
-		expect(el.open).toBe(true);
+		await el.updated;
+		expect(el.open).toBe(false);
+		expect(el.hasAttribute('open')).toBe(false);
+		expect(dialogOf(el).open).toBe(false);
 	});
 
 	test('renderiza título, subtítulo y slots', async () => {
@@ -52,7 +55,7 @@ describe('ds-modal', () => {
 
 	describe('apertura y cierre', () => {
 		test('el <dialog> sigue a la prop open', async () => {
-			const el: any = fixture(html`<${Modal}></${Modal}>`);
+			const el: any = fixture(html`<${Modal} open></${Modal}>`);
 			await el.mounted;
 			await el.updated;
 			expect(dialogOf(el).open).toBe(true);
@@ -67,7 +70,7 @@ describe('ds-modal', () => {
 		test('el botón de cierre cierra, emite CloseModal y llama a onClose', async () => {
 			let calls = 0;
 			let events = 0;
-			const el: any = fixture(html`<${Modal}></${Modal}>`);
+			const el: any = fixture(html`<${Modal} open></${Modal}>`);
 			await el.mounted;
 			// on* attributes in templates become event listeners, so the callback prop is set as a property
 			el.onClose = () => calls++;
@@ -82,7 +85,7 @@ describe('ds-modal', () => {
 		});
 
 		test('Escape (evento cancel) cierra y mantiene open sincronizado', async () => {
-			const el: any = fixture(html`<${Modal}></${Modal}>`);
+			const el: any = fixture(html`<${Modal} open></${Modal}>`);
 			await el.mounted;
 			let events = 0;
 			el.addEventListener('CloseModal', () => events++);

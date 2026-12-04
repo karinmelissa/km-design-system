@@ -83,6 +83,7 @@ pnpm run build-all          # also regenerates custom-elements.json
 pnpm run docs               # README API section + llms.txt (commit them)
 pnpm run test:stories       # render + play + axe in Chrome
 pnpm run check:components
+pnpm run check:tokens       # every var(--x) the component reads exists
 pnpm run lint && pnpm run typecheck
 ```
 

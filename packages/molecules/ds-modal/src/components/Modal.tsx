@@ -84,7 +84,7 @@ ModalComponent.props = {
     open: {
         type: Boolean,
         reflect: true,
-        value: true,
+        value: false,
     },
     onClose: Function,
 };

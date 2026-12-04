@@ -1,3 +1,6 @@
+> **Archived.** This audit (June 2026) describes the repository before the December 2026
+> quality plan (phases 0–4). Kept for history; it is not the current state.
+
 # ARCHITECTURE AUDIT — @karinmelissa/uikit
 
 > Generated: 2026-06-11 | Auditor: Claude Code | Project: Design System (Atomico Web Components)

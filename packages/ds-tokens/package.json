@@ -14,7 +14,7 @@
     "prepublishOnly": "pnpm run build",
     "test": "echo no-test-needed",
     "test:coverage": "echo no-test-needed",
-    "build-wc": "npm run build"
+    "build-wc": "pnpm run build"
   },
   "devDependencies": {
     "style-dictionary": "5.8.0"
@@ -37,9 +37,6 @@
     "./v2/gradients": "./v2/gradients.css",
     "./v2/feedback": "./v2/feedback.css",
     ".": "./index.js"
-  },
-  "overrides": {
-    "esbuild": "^0.24.3"
   },
   "files": [
     "index.js",

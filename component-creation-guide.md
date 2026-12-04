@@ -14,6 +14,7 @@ pnpm --filter @karinmelissa/ds-badge test:coverage
 pnpm run cem && pnpm run docs             # manifest + README API section + llms.txt
 pnpm run test:stories                      # story tests in Chrome with axe
 pnpm run check:components                  # the component contract CI enforces
+pnpm run check:tokens                      # every var(--x) the component reads exists
 ```
 
 With an AI agent, ask for the component instead: the `uikit-create-component` skill

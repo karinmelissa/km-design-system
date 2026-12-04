@@ -381,6 +381,7 @@ _Generated from `custom-elements.json` by `pnpm run docs`. Do not edit this sect
 | `--ds-chips-background-hover` |  |
 | `--ds-chips-background-pressed` |  |
 | `--ds-chips-background-selected` |  |
+| `--ds-chips-border-primary-focused` |  |
 | `--ds-chips-icon-color` |  |
 | `--ds-chips-icon-color-disabled` |  |
 | `--ds-chips-icon-color-hover` |  |

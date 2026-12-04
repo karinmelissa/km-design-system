@@ -20,7 +20,6 @@ function AlertComponent({
   onCloseAlert: Event;
 }> {
   const [open, setOpen] = useProp("show");
-  const alertRef = useRef();
 
   const refSlotButton = useRef();
   const slotButton = useSlot<HTMLElement>(refSlotButton);
@@ -110,7 +109,7 @@ function AlertComponent({
 
 
   return (
-    <host shadowDom ref={alertRef}>
+    <host shadowDom>
       <style>{customProperties(type)}</style>
       {open ? <div
         className="alert-wrapper"

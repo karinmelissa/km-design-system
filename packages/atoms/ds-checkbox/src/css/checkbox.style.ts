@@ -41,7 +41,8 @@ export const checkboxStyle = css`
 		--ds-checkbox--label-font-family: var(--ds-globals-font-family-primary);
 		--ds-checkbox--label-font-size: var(--ds-globals-font-size-14);
 		--ds-checkbox--label-font-weight: var(--ds-globals-font-weight-regular-400);
-		--ds-checkbox--label-line-height: var(--ds-globals-font-line-height-20);
+		/* the line-height scale has no 20 step: 20px is the 14px label's intended line-height */
+		--ds-checkbox--label-line-height: 20px;
 		/* helper text */
 		--ds-checkbox--helper-color: var(--ds-globals-color-neutrals-60);
 		--ds-checkbox--helper-color-disabled: var(--ds-globals-color-neutrals-40);

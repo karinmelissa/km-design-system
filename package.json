@@ -14,7 +14,7 @@
   "scripts": {
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build",
-    "build-all": "pnpm -r --if-present run build && node scripts/prune-exports.cjs && node scripts/generate-cem.mjs",
+    "build-all": "node scripts/clean-build.mjs && pnpm -r --if-present run build && node scripts/prune-exports.cjs && node scripts/generate-cem.mjs",
     "exports-all": "pnpm -r --if-present run exports",
     "build-exports-all": "pnpm -r --if-present run build-wc",
     "prepublishOnly-all": "pnpm -r --if-present run prepublishOnly",
@@ -29,11 +29,12 @@
     "docs": "node scripts/generate-docs.mjs",
     "docs:check": "node scripts/generate-docs.mjs --check",
     "check:components": "node scripts/check-components.mjs",
+    "check:tokens": "node scripts/check-tokens.mjs",
     "new:component": "node scripts/create-component.mjs"
   },
   "devDependencies": {
     "@atomico/exports": "catalog:",
-    "@atomico/storybook": "^2.5.0",
+    "@atomico/storybook": "catalog:",
     "@atomico/tsconfig": "catalog:",
     "@atomico/vite": "catalog:",
     "@changesets/cli": "^3.1.0",

@@ -91,6 +91,23 @@ export const Selected = {
 	},
 };
 
+export const ClosesOnOutsideClick = {
+	play: async ({ canvasElement, userEvent }) => {
+		const { host, root } = await shadowOf(canvasElement, 'ds-select');
+		const combobox = part(root, '[role="combobox"]');
+		// Open and close several times: every opening adds a document listener that
+		// closing must remove, so the list keeps working on later openings.
+		for (let i = 0; i < 2; i++) {
+			await userEvent.click(combobox);
+			await waitFor(() => expect(combobox).toHaveAttribute('aria-expanded', 'true'));
+			await userEvent.click(canvasElement.ownerDocument.body);
+			await waitFor(() => expect(combobox).toHaveAttribute('aria-expanded', 'false'));
+		}
+		// clicking outside closes the list without choosing an option
+		await expect((host as SelectHost).value).toBe('');
+	},
+};
+
 export const Filterable = {
 	args: { isFilterable: true, placeholder: 'Type to filter' },
 	play: async ({ args, canvasElement, userEvent }) => {

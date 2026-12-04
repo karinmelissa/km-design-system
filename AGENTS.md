@@ -42,6 +42,7 @@ pnpm run cem                  # regenerate custom-elements.json (after a build)
 pnpm run docs                 # README API sections + llms.txt from the manifests
 pnpm run test:stories         # every story as a test in Chrome: render + play + axe
 pnpm run check:components     # the component contract (CI)
+pnpm run check:tokens         # every var(--x) a component reads exists (CI, after a build)
 pnpm run lint && pnpm run typecheck
 pnpm run storybook            # http://localhost:6006 (MCP server at /mcp)
 ```
@@ -76,7 +77,8 @@ before running story tests or docs after changing a component.
    reactive update, events).
 2. Stories: one per state, `play` functions for interactions (Storybook steps below).
 3. `pnpm run build-all`, `pnpm run docs`, and commit the regenerated README/llms.txt.
-4. `pnpm run test:stories`, `pnpm run check:components`, lint and typecheck pass.
+4. `pnpm run test:stories`, `pnpm run check:components`, `pnpm run check:tokens`, lint and
+   typecheck pass.
 5. A changeset.
 
 ## Workflows
