@@ -47,7 +47,7 @@ A field inside a disabled `<fieldset>` SHALL behave as disabled (no interaction,
 
 ### Requirement: Fields report validity
 
-Fields SHALL report their validity to the form: ds-input mirrors the native constraints of its inner input (`required`, `pattern`, `minLength`, `maxLength`); ds-checkbox and ds-select report `valueMissing` when `required` and empty. `form.checkValidity()` and `form.requestSubmit()` SHALL honour it, and `reportValidity()` SHALL focus the field.
+Fields SHALL report their validity to the form: ds-input mirrors the native constraints of its inner input (`required`, `type`, `pattern`, `minLength`, `maxLength`); ds-checkbox and ds-select report `valueMissing` when `required` and empty, with their `requiredMessage` prop as `validationMessage`. `form.checkValidity()` and `form.requestSubmit()` SHALL honour it, and `reportValidity()` SHALL focus the field.
 
 #### Scenario: Required select
 
@@ -59,6 +59,11 @@ Fields SHALL report their validity to the form: ds-input mirrors the native cons
 
 - **GIVEN** `<ds-input name="zip" pattern="[0-9]{5}">` with value `12a`
 - **THEN** the element's `validity.patternMismatch` is `true`
+
+#### Scenario: Custom required message
+
+- **GIVEN** `<ds-checkbox name="terms" required required-message="Accept the terms">` unchecked
+- **THEN** the element's `validationMessage` is "Accept the terms"
 
 ### Requirement: ds-input form prop removed
 
