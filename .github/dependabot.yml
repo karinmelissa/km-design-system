@@ -1,9 +1,11 @@
 version: 2
 updates:
+  # Dependabot runs on this schedule and also right after any change to this file.
   - package-ecosystem: npm
     directory: /
     schedule:
       interval: weekly
+      day: monday
     open-pull-requests-limit: 5
     groups:
       # one PR per family instead of one per package
@@ -15,8 +17,19 @@ updates:
         patterns: ["eslint", "@eslint/*", "typescript-eslint", "eslint-plugin-*"]
       atomico:
         patterns: ["atomico", "@atomico/*"]
+    # Majors deferred on purpose; remove a rule when its migration is planned.
+    # Minor and patch updates keep coming.
+    ignore:
+      # typescript-eslint does not support TypeScript 7 yet (lint fails, PR #37)
+      - dependency-name: "typescript"
+        update-types: ["version-update:semver-major"]
+      # Vite 8 builds with Rolldown, which rejects the source map returned by
+      # @atomico/vite cssLiterals (PR #38); migrate together with vitest
+      - dependency-name: "vite"
+        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: github-actions
     directory: /
     schedule:
       interval: weekly
+      day: monday
