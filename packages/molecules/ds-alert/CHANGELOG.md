@@ -1,5 +1,30 @@
 # @karinmelissa/ds-alert
 
+## 2.0.0
+
+### Major Changes
+
+- 9ee4cfe: 2.0: Atomico 2, `ds-*` events and no framework wrappers.
+  
+  **Removed:** the `./react`, `./preact` and `./vue` wrapper exports and the `@atomico/react`/`@atomico/vue` peers. Use the tag directly (React 19, Vue, Preact render custom elements natively) and import `@karinmelissa/ds-alert/jsx` for typed React 19 JSX. React 18 sets attributes, not properties, and ignores custom events on custom elements: use a `ref` there.
+  
+  **Runtime:** Atomico 2 (`atomico ^2.2.0`); `@atomico/hooks` is no longer a dependency.
+  
+  **Events:** `ds-close`. `CloseAlert` is still dispatched right after, deprecated; removed in 3.0.
+
+### Minor Changes
+
+- c1d168a: Colours come from the semantic roles (`--ds-color-*`) instead of primitive palette steps and hex values, so all four themes and dark mode apply, and text meets WCAG AA. Component token names do not change; their default values do (a visual change).
+  
+  Backgrounds use `--ds-color-<type>-subtle`, the status icon `--ds-color-<type>` (`--ds-icon--start-color` and `--ds-icon--close-color` now apply). Status and close icons are `<ds-icon>`; the `error` and `info` glyphs were swapped and now match their meaning. Adds a dependency on `@karinmelissa/ds-icon`.
+
+### Patch Changes
+
+- a0b0265: Las peer dependencies opcionales de los wrappers declaran rangos compatibles (`@atomico/react ^2.0.0`, `@atomico/vue ^0.3.0`) en lugar de `*`. Limpieza interna sin cambios de comportamiento (código muerto en ds-alert, campos de npm en ds-tokens).
+- a55756c: Tipos corregidos para TypeScript `strict` (handlers de eventos y mapas de tokens). Sin cambios de comportamiento.
+- Updated dependencies [c1d168a]
+  - @karinmelissa/ds-icon@0.1.0
+
 ## 1.1.1
 
 ### Patch Changes
