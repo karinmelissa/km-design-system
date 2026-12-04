@@ -15,11 +15,11 @@ _Generated from `custom-elements.json` by `pnpm run docs`. Do not edit this sect
 | `variant` | `variant` | `'string' \| 'number'` | `"string"` | yes |
 | `ariaLabel` | `aria-label` | `string` | `"select"` | yes |
 | `label` | `label` | `string \| null` | `null` | yes |
-| `helperText` | `helper-text` | `string \| null` | `""` | yes |
+| `helperText` | `helper-text` | `string` | `""` | yes |
 | `isOpen` | `is-open` | `boolean` | `false` | yes |
 | `error` | `error` | `boolean` | `false` | yes |
 | `disabled` | `disabled` | `boolean` | `false` | yes |
-| `options` | `options` | `Array<{ value: string; label: string; selected?: boolean; }>` | `[]` | yes |
+| `options` | `options` | `Array<{ value: string; label: string; selected?: boolean }>` | `[]` | yes |
 | `isFilterable` | `is-filterable` | `boolean` | `false` | yes |
 | `placeholder` | `placeholder` | `string` | `"Placeholder"` | yes |
 | `value` | `value` | `string` | `""` | yes |
@@ -68,6 +68,7 @@ _Generated from `custom-elements.json` by `pnpm run docs`. Do not edit this sect
 | `value` | `value` | `string` | `""` | yes |
 | `label` | `label` | `string \| null` | `""` | yes |
 | `selected` | `selected` | `boolean` | `false` | yes |
+| `active` | `active` | `boolean` | `false` | yes |
 
 #### Events
 

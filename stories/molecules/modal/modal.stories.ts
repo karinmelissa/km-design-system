@@ -61,6 +61,23 @@ export const CloseWithButton = {
 	},
 };
 
+export const EscapeCloses = {
+	play: async ({ args, canvasElement }) => {
+		const { host, root } = await shadowOf(canvasElement, 'ds-modal');
+		const dialog = part<HTMLDialogElement>(root, 'dialog');
+		await waitFor(() => expect(dialog.open).toBe(true));
+		// a real modal dialog: top layer, focus moved inside it
+		await expect(dialog.matches(':modal')).toBe(true);
+		await waitFor(() => expect(dialog.contains(root.activeElement)).toBe(true));
+		// Escape on a modal <dialog> fires "cancel". A synthetic keydown (user-event) does
+		// not reach the browser's dialog handling, so the play dispatches that event.
+		dialog.dispatchEvent(new Event('cancel', { cancelable: true }));
+		await waitFor(() => expect(dialog.open).toBe(false));
+		await expect(host).not.toHaveAttribute('open');
+		await expect(args.onCloseModal).toHaveBeenCalledTimes(1);
+	},
+};
+
 export const WithoutSubtitle = { args: { subtitle: '', title: 'Session expired', withFooter: false } };
 
 export const Closed = {

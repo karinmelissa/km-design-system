@@ -63,11 +63,14 @@ describe("Alert test", () => {
     await alert.mounted;
     const header = alert.shadowRoot.querySelector(".header");
     expect(header).to.exist;
-    // jsdom >= 31 applies the component's adopted/shadow styles to getComputedStyle
     const styles = getComputedStyle(header);
     expect(styles.getPropertyValue("display")).to.be.equal("flex");
     expect(styles.getPropertyValue("justify-content")).to.be.equal("space-between");
-    expect(styles.getPropertyValue("width")).to.be.equal("100%");
+    // a real browser resolves width to px: the header fills its container's content box
+    const parent = header.parentElement;
+    const { paddingLeft, paddingRight } = getComputedStyle(parent);
+    const contentWidth = parent.clientWidth - parseFloat(paddingLeft) - parseFloat(paddingRight);
+    expect(header.getBoundingClientRect().width).to.be.closeTo(contentWidth, 1);
   });
 
   test("test alert handleClick props show change value true/false", async () => {

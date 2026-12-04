@@ -7,6 +7,10 @@
     "outDir": "${configDir}/types",
     "types": ["vitest/globals"],
     "allowSyntheticDefaultImports": true,
-    "esModuleInterop": true
+    "esModuleInterop": true,
+    "strict": true,
+    // Atomico 1 limitation: c() types its argument with FillObject, which rejects
+    // components whose props are typed under strictFunctionTypes. Revisit with Atomico 2.
+    "strictFunctionTypes": false
   }
 }

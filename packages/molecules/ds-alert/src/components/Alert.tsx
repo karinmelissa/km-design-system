@@ -91,7 +91,7 @@ function AlertComponent({
     ),
   };
 
-  const handleCloseAlert = (e) => {
+  const handleCloseAlert = (e: Event) => {
     e.preventDefault();
     dispatchEvent();
     setOpen(false);

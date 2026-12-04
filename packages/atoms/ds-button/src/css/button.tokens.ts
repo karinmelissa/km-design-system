@@ -18,7 +18,7 @@ export const getToken = (variant: string) => {
       --ds-button--text-decoration: none;
     }`;
 
-  const tokens = {
+  const tokens: Record<string, string> = {
     primary: `
       ${baseTokens}
       :host {

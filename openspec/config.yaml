@@ -7,7 +7,7 @@ context: |
   4 brand themes via data-brand, dark mode via data-mode), packages/atoms/ds-*,
   packages/molecules/ds-*. Styles are CSS-in-TS (css from atomico), component
   tokens --ds-<name>--<property> pointing at the semantic roles.
-  Quality gates (CI): ESLint + jsx-a11y, typecheck, Vitest unit tests (jsdom, 70%
+  Quality gates (CI): ESLint + jsx-a11y, typecheck, Vitest unit tests (Chrome, 70%
   coverage), every Storybook story as a test in Chrome with axe, component contract
   (scripts/check-components.mjs), generated docs up to date.
   Full conventions: AGENTS.md. Component API source of truth: custom-elements.json.

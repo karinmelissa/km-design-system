@@ -1,23 +1,28 @@
-import {
-	c,
-	useRef,
-	useProp,
-	Props,
-	useEvent,
-	Host,
-	useState,
-	useEffect
-} from 'atomico';
+import { c, useRef, useProp, useEvent, useState, useEffect, useHost } from 'atomico';
+import type { Props, Host } from 'atomico';
 import { selectHostVartStyle, selectStyle } from '../css/select.style';
-import { SelectT } from './Select.type';
-import {
-	NewPositionT,
-	useSelectDropdownNewPositionHook,
-	useClickListenerEffect
-} from './hooks';
-
+import { SelectT, type SelectOptionData } from './Select.type';
+import { useClickListenerEffect } from './hooks';
 import { SelectOption } from './SelectOption';
 
+/**
+ * Whether the list can be anchored to the combobox with CSS anchor positioning
+ * (top-layer popover that flips above when there is no room below). Otherwise
+ * the list renders absolutely positioned under the combobox.
+ */
+export const canAnchor = (): boolean =>
+	typeof CSS !== 'undefined' &&
+	typeof CSS.supports === 'function' &&
+	CSS.supports('anchor-name', '--ds-select-anchor') &&
+	typeof HTMLElement !== 'undefined' &&
+	'showPopover' in HTMLElement.prototype;
+
+/**
+ * Select / combobox following the ARIA APG combobox pattern: the chosen option is
+ * derived from `value` + `options`, events fire only on user action, and the
+ * active option is exposed with `aria-activedescendant` while focus stays on the
+ * combobox.
+ */
 function SelectComponent({
 	disabled,
 	ariaLabel,
@@ -26,157 +31,208 @@ function SelectComponent({
 	label,
 	isOpen,
 	required,
+	error,
 	options,
 	isFilterable,
 	placeholder,
 	variant
 }: Props<typeof SelectComponent.props>): Host<{
-	onChangeSelect: Event;
-	onSearchSelect: Event;
+	onChangeSelect: CustomEvent<{ value: string; label: string }>;
+	onSearchSelect: CustomEvent<{ query: string }>;
 }> {
-	const selectRef = useRef();
-	const selecOptionstRef = useRef();
-	const hostRef = useRef();
-	const [, setSelectedValue] = useProp('value');
-	const [, setIsOpen] = useProp('isOpen');
+	const host = useHost();
+	const listRef = useRef<HTMLUListElement>();
+	const [, setValue] = useProp<string>('value');
+	const [, setIsOpen] = useProp<boolean>('isOpen');
+	const [query, setQuery] = useState('');
+	const [activeIndex, setActiveIndex] = useState(-1);
+	const [anchored] = useState(canAnchor);
 
-	const [, setPlaceholder] = useProp('placeholder');
-	const [searchValue, setSearchValue] = useState('');
-	const [searchType, setSearchType] = useState<'includes' | 'startsWith'>(
-		'includes'
-	);
-	const [position, setPosition] = useState<NewPositionT>({
-		top: 0,
-		left: 0,
-		boundary: 'below'
-	});
-	const optionsStyle = ({ isOpen, position }) => ({
-		zIndex: 1,
-		display: (isOpen && 'block') || 'none',
-		left: position.left + -2 + 'px',
-		top: position.top + (position.top < 0 ? -2 : 2) + 'px',
-		right: '-2px',
-		borderRadius:
-			position.boundary == 'below' ? '0px 0px 4px 4px' : '4px 4px 0px 0px'
-	});
-	const dispatchEventChange = useEvent('ChangeSelect', {
-		bubbles: !disabled,
+	const dispatchChange = useEvent<{ value: string; label: string }>('ChangeSelect', {
+		bubbles: true,
 		composed: true
 	});
-	const dispatchEventSearch = useEvent('SearchSelect', {
-		bubbles: !disabled,
+	const dispatchSearch = useEvent<{ query: string }>('SearchSelect', {
+		bubbles: true,
 		composed: true
 	});
-	const setOptionSelected = ({ someValue }) => {
-		const selectedOption = options.filter(
-			(option) => option.value === someValue
-		);
-		if (selectedOption && selectedOption.length > 0) {
-			const { label } = selectedOption[0];
-			setPlaceholder(label);
-			setSearchValue('');
-		}
-	};
-	const handleSelectChange = (e: Event | { target: EventTarget | null }) => {
-		if (e instanceof Event) e.stopPropagation();
-		if (e instanceof InputEvent) e.preventDefault();
-		setSelectedValue((oldValue) => {
-			if (oldValue && oldValue === (e.target as HTMLInputElement).value)
-				return oldValue;
-			setOptionSelected({ someValue: (e.target as HTMLInputElement).value });
-			return (e.target as HTMLInputElement).value;
-		});
-		setIsOpen(false);
-	};
-	const handleSelectClick = () => {
+
+	const all: SelectOptionData[] = Array.isArray(options) ? options : [];
+	const isNumber = variant === 'number';
+	const chosen = all.find((option) => option.value === value);
+	const needle = query.toLowerCase();
+	const visible =
+		isFilterable && needle
+			? all.filter((option) => {
+					const text = option.label.toLowerCase();
+					return isNumber ? text.startsWith(needle) : text.includes(needle);
+				})
+			: all;
+	const active = activeIndex >= 0 && activeIndex < visible.length ? activeIndex : -1;
+	const chosenIndex = visible.findIndex((option) => option.value === value);
+	// select-only: opening highlights the chosen option or the first one; filterable waits for typing
+	const startIndex = chosenIndex >= 0 ? chosenIndex : isFilterable ? -1 : 0;
+
+	const open = (index: number) => {
 		if (disabled) return;
-		setIsOpen(!isOpen);
+		setIsOpen(true);
+		setActiveIndex(index);
+	};
+
+	const close = () => {
+		setIsOpen(false);
+		setActiveIndex(-1);
+		setQuery('');
+	};
+
+	const pick = (option: SelectOptionData) => {
+		const changed = option.value !== value;
+		setValue(option.value);
+		close();
+		if (changed) dispatchChange({ value: option.value, label: option.label });
+	};
+
+	// An option marked `selected` sets the initial value, as a default, without an event
+	useEffect(() => {
+		if (value) return;
+		const preselected = all.find((option) => option.selected);
+		if (preselected) setValue(preselected.value);
+	}, [options]);
+
+	// Top-layer popover follows `isOpen` (also when the consumer sets it)
+	useEffect(() => {
+		const list = listRef.current;
+		if (!anchored || !list) return;
+		const shown = list.matches(':popover-open');
+		if (isOpen && !shown) list.showPopover();
+		else if (!isOpen && shown) list.hidePopover();
+	}, [isOpen]);
+
+	// Keep the active option visible when moving with the keyboard
+	useEffect(() => {
+		if (!isOpen || active < 0) return;
+		listRef.current?.querySelector('[active]')?.scrollIntoView({ block: 'nearest' });
+	}, [active, isOpen]);
+
+	useClickListenerEffect({
+		isOpen: Boolean(isOpen),
+		callback: (event) => {
+			if (host.current && !event.composedPath().includes(host.current)) close();
+		}
+	});
+
+	const toggle = () => {
+		if (disabled) return;
 		if (isOpen) {
-			setSearchValue('');
-		}
-	};
-	const handleClickOutside = (event) => {
-		if (
-			hostRef.current &&
-			event.composedPath() &&
-			!event.composedPath().includes(hostRef.current)
-		) {
-			setIsOpen(false);
-			setSearchValue('');
-		}
-	};
-	const onInput = (e: Event) => {
-		setIsOpen((oldIsOpen) => (oldIsOpen ? oldIsOpen : true));
-		const value =
-			variant === 'string'
-				? (e.target as HTMLInputElement)?.value
-				: (e.target as HTMLInputElement)?.valueAsNumber;
-		setSearchValue(value.toString());
+			if (!isFilterable) close();
+		} else open(startIndex);
 	};
 
-	const onBeforeInput = (evt: InputEvent) =>
-		variant !== 'string' &&
-		isNumberKey(evt) &&
-		limitNumber({ event: evt, searchValue, setSearchValue, options });
+	const onKeyDown = (event: KeyboardEvent) => {
+		if (disabled) return;
+		const last = visible.length - 1;
+		switch (event.key) {
+			case 'ArrowDown':
+				event.preventDefault();
+				if (!isOpen) open(chosenIndex >= 0 ? chosenIndex : 0);
+				else setActiveIndex(Math.min(active + 1, last));
+				break;
+			case 'ArrowUp':
+				event.preventDefault();
+				if (!isOpen) open(chosenIndex >= 0 ? chosenIndex : last);
+				else setActiveIndex(active <= 0 ? 0 : active - 1);
+				break;
+			case 'Home':
+			case 'End':
+				if (!isOpen || isFilterable) return;
+				event.preventDefault();
+				setActiveIndex(event.key === 'Home' ? 0 : last);
+				break;
+			case ' ':
+				if (isFilterable) return;
+				event.preventDefault();
+				if (isOpen && active >= 0) pick(visible[active]);
+				else if (!isOpen) open(startIndex);
+				break;
+			case 'Enter':
+				event.preventDefault();
+				if (!isOpen) open(startIndex);
+				else if (active >= 0) pick(visible[active]);
+				break;
+			case 'Escape':
+				if (!isOpen) return;
+				event.preventDefault();
+				close();
+				break;
+			case 'Tab':
+				if (isOpen) close();
+				break;
+		}
+	};
 
-	const onKeyDown = (e: KeyboardEvent) => {
-		if (e.key === 'Escape' && isOpen) {
-			setIsOpen(false);
-			setSearchValue('');
+	const onInput = (event: Event) => {
+		const next = (event.target as HTMLInputElement).value;
+		setQuery(next);
+		if (!isOpen) setIsOpen(true);
+		// list autocomplete with automatic selection: Enter picks the first match
+		setActiveIndex(next ? 0 : -1);
+		dispatchSearch({ query: next });
+	};
+
+	// Numeric variant: digits only, and never above the largest option
+	const onBeforeInput = (event: InputEvent) => {
+		if (!isNumber || !event.data) return;
+		if (!/^\d+$/.test(event.data)) {
+			event.preventDefault();
 			return;
 		}
-		if (e.key !== 'Enter' || !isOpen) return;
-		const $options = getOptions();
-		const list = selecOptionstRef.current as Element | undefined;
-		if ($options.length === 0 || !list) return;
-		const element = Array.from(list.querySelectorAll('ds-select-option')).find(
-			(el) => el.textContent?.includes($options[0].label)
-		);
-		if (element) {
-			handleSelectChange({
-				...e,
-				target: element
-			});
-		}
+		const numbers = all.map((option) => Number(option.label)).filter((n) => !Number.isNaN(n));
+		if (numbers.length === 0) return;
+		const input = event.target as HTMLInputElement;
+		const start = input.selectionStart ?? input.value.length;
+		const end = input.selectionEnd ?? input.value.length;
+		const next = input.value.slice(0, start) + event.data + input.value.slice(end);
+		if (Number(next) > Math.max(...numbers)) event.preventDefault();
 	};
 
-	useSelectDropdownNewPositionHook({
-		selectRef,
-		selecOptionstRef,
-		isOpen,
-		searchValue
-	}).then((newPosition) => {
-		setPosition(newPosition);
-	});
-	useClickListenerEffect({ isOpen, callback: handleClickOutside });
-	useEffect(() => {
-		dispatchEventSearch();
-	}, [searchValue]);
-	useEffect(() => {
-		setOptionSelected({ someValue: value });
-		dispatchEventChange();
-	}, [value]);
-	useEffect(() => {
-		if (variant === 'number') setSearchType('startsWith');
-	}, [variant]);
-	const getOptions = (): typeof options =>
-		!isFilterable
-			? options
-			: options.filter((option) => {
-					const label = option.label.toLowerCase();
-					return label[searchType](searchValue && searchValue.toLowerCase());
-			  });
+	const shownText = chosen?.label ?? placeholder;
+	const listId = 'select-options';
+
 	return (
-		<host shadowDom ref={hostRef}>
+		<host shadowDom>
 			<div className="input-wrapper">
-				{label && label.length > 0 && (
-					<label htmlFor="select-input">{label}</label>
-				)}
+				{label && label.length > 0 && <label htmlFor="select-input">{label}</label>}
+				<input
+					id="select-input"
+					role="combobox"
+					aria-label={label ? undefined : ariaLabel}
+					aria-expanded={isOpen ? 'true' : 'false'}
+					aria-controls={listId}
+					aria-haspopup="listbox"
+					aria-autocomplete={isFilterable ? 'list' : undefined}
+					aria-activedescendant={isOpen && active >= 0 ? `ds-select-option-${active}` : undefined}
+					aria-describedby={helperText ? 'select-helper' : undefined}
+					aria-required={required ? 'true' : undefined}
+					aria-invalid={error ? 'true' : undefined}
+					disabled={disabled}
+					className={`${isOpen ? 'isOpen ' : ''}${chosen ? 'has-value' : ''}`}
+					type={isFilterable ? 'text' : 'button'}
+					inputmode={isNumber ? 'numeric' : 'text'}
+					pattern={isNumber && isFilterable ? '[0-9]*' : undefined}
+					autocomplete="off"
+					onbeforeinput={onBeforeInput}
+					onkeydown={onKeyDown}
+					oninput={onInput}
+					onclick={toggle}
+					placeholder={isFilterable ? shownText : placeholder}
+					value={isFilterable ? query : shownText}
+					required={required}
+				/>
 				<svg
 					class="icon"
 					aria-hidden="true"
-					style={`	transform: ${isOpen ? ' rotate(180deg) ' : 'none'}  ;`}
-					onclick={handleSelectClick}
+					style={isOpen ? 'transform: rotate(180deg)' : ''}
+					onclick={toggle}
 					width="12"
 					height="8"
 					viewBox="0 0 12 8"
@@ -187,61 +243,32 @@ function SelectComponent({
 						fill="inherit"
 					/>
 				</svg>
-				<input
-					id="select-input"
-					role="combobox"
-					aria-label={label ? undefined : ariaLabel}
-					aria-expanded={isOpen ? 'true' : 'false'}
-					aria-controls="select-options"
-					aria-haspopup="listbox"
-					aria-describedby={helperText ? 'select-helper' : undefined}
-					aria-required={required ? 'true' : undefined}
-					ref={selectRef}
-					disabled={disabled}
-					className={`${isOpen ? 'isOpen ' : ''}
-				${value && value.length > 0 ? 'has-value ' : ''}
-				${position.boundary === 'below' ? 'below' : ''}`}
-					type={
-						isFilterable
-							? variant === 'string'
-								? 'text'
-								: 'number'
-							: 'button'
-					}
-					inputmode={variant === 'string' ? 'text' : 'numeric'}
-					onbeforeinput={onBeforeInput}
-					onkeydown={onKeyDown}
-					oninput={onInput}
-					onclick={handleSelectClick}
-					placeholder={placeholder}
-					value={isFilterable ? searchValue : placeholder}
-					required={required}
-				></input>
+				<ul
+					ref={listRef}
+					id={listId}
+					role="listbox"
+					aria-label={label || ariaLabel}
+					popover={anchored ? 'manual' : undefined}
+					className={`options-list ${anchored ? 'anchored' : 'fallback'}${isOpen ? ' open' : ''}`}
+				>
+					{visible.map((option, index) => (
+						<SelectOption
+							id={`ds-select-option-${index}`}
+							value={option.value}
+							selected={option.value === value}
+							active={index === active}
+							onOptionClick={() => pick(option)}
+						>
+							{option.label}
+						</SelectOption>
+					))}
+				</ul>
 			</div>
 			{helperText && helperText.length > 0 && (
-				<span id="select-helper" className="helper-text">{helperText}</span>
+				<span id="select-helper" className="helper-text">
+					{helperText}
+				</span>
 			)}
-			<ul
-				ref={selecOptionstRef}
-				id="select-options"
-				role="listbox"
-				className="options-list"
-				style={optionsStyle({
-					isOpen,
-					position
-				})}
-			>
-				{getOptions().map((option, index) => (
-					<SelectOption
-						id={`option-${index}`}
-						value={option.value}
-						selected={option.selected}
-						onOptionClick={handleSelectChange}
-					>
-						{option.label}
-					</SelectOption>
-				))}
-			</ul>
 		</host>
 	);
 }
@@ -251,40 +278,3 @@ SelectComponent.props = SelectT;
 SelectComponent.styles = [selectHostVartStyle, selectStyle];
 
 export const Select = c(SelectComponent);
-
-//
-function isNumberKey(event) {
-	const inputType = event.inputType;
-	const data = event.data;
-	// Verificar si la entrada es de tipo "insertText" y el texto es "e" o "E"
-	if (inputType === 'insertText' && (data === 'e' || data === 'E')) {
-		// Evitar la inserción del texto
-		event.preventDefault();
-		return false;
-	}
-	return true;
-}
-const limitNumber = ({
-	event,
-	searchValue,
-	setSearchValue,
-	options
-}: {
-	event: InputEvent;
-	searchValue: string;
-	setSearchValue: (value: string) => void;
-	options: Array<{ value: string; label: string }>;
-}) => {
-	const $searchValue = Number(searchValue + event.data);
-	if (
-		$searchValue >
-		Number(
-			options.reduce((max, obj) =>
-				Number(obj.label) > Number(max.label) ? obj : max
-			).label
-		)
-	) {
-		setSearchValue(searchValue);
-		event.preventDefault();
-	}
-};

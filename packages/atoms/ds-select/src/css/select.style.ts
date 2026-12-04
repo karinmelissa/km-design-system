@@ -107,17 +107,8 @@ export const selectHostVartStyle = css`
 	}
 `;
 export const selectStyle = css`
-	/* Add your custom styles for options here */
-	input[type='number']::-webkit-inner-spin-button,
-	input[type='number']::-webkit-outer-spin-button {
-		-webkit-appearance: none;
-		margin: 0;
-	}
-
-	input[type='number'] {
-		-moz-appearance: textfield;
-	}
 	input {
+		anchor-name: --ds-select-anchor;
 		cursor: pointer;
 		border-width: 0px;
 		background: unset;
@@ -197,7 +188,6 @@ export const selectStyle = css`
 		color: var(--ds-select-label-color);
 		padding: 0px 4px;
 		background-color: var(--ds-globals-color-neutrals-0);
-		//styleName: global/text/xsmall/regular;
 		font: var(--weight, var(--ds-globals-font-weight-regular-400))
 			var(--ds-globals-font-size-12) / var(--ds-globals-font-line-height-16)
 			var(--ds-globals-font-family-primary);
@@ -214,8 +204,10 @@ export const selectStyle = css`
 	}
 	.options-list {
 		z-index: 1;
-		position: absolute;
 		list-style-type: none;
+		box-sizing: border-box;
+		color: inherit;
+		background: var(--ds-select-option-background-color);
 		margin: 0;
 		padding: 0px;
 		width: -webkit-fill-available;
@@ -224,6 +216,26 @@ export const selectStyle = css`
 		border-style: solid;
 		border-color: var(--ds-select-options-border-color);
 		overflow-y: auto;
+	}
+	/* Without anchor positioning: absolutely under the combobox */
+	.options-list.fallback {
+		position: absolute;
+		top: 100%;
+		left: 0;
+		right: 0;
+	}
+	.options-list.fallback:not(.open) {
+		display: none;
+	}
+	/* Top-layer popover anchored to the combobox; flips above when there is no room below */
+	.options-list.anchored {
+		inset: auto;
+		margin: 0;
+		position-anchor: --ds-select-anchor;
+		position-area: block-end span-inline-end;
+		position-try-fallbacks: flip-block;
+		width: anchor-size(width);
+		max-height: 250px;
 	}
 	.options-list::-webkit-scrollbar {
 		width: 10px;
@@ -276,16 +288,6 @@ export const selectStyle = css`
 
 	input.isOpen {
 		outline: 2px solid var(--ds-select-input-border-color-focus);
-	}
-	input:focus.isOpen,
-	input:focus-visible.isOpen,
-	input.isOpen {
-		border-radius: 0px 0px 4px 4px !important;
-	}
-	input:focus.isOpen.below,
-	input:focus-visible.isOpen.below,
-	input.isOpen.below {
-		border-radius: 4px 4px 0px 0px !important;
 	}
 	/* disabled */
 	:host(:disabled) input,
