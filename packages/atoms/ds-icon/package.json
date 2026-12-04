@@ -4,6 +4,12 @@
     "registry": "https://npm.pkg.github.com"
   },
   "description": "SVG icon from the design system set, coloured with currentColor",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/karinmelissa/km-design-system.git",
+    "directory": "packages/atoms/ds-icon"
+  },
   "version": "0.1.0",
   "type": "module",
   "scripts": {

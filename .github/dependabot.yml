@@ -15,15 +15,6 @@ updates:
         patterns: ["eslint", "@eslint/*", "typescript-eslint", "eslint-plugin-*"]
       atomico:
         patterns: ["atomico", "@atomico/*"]
-    # Majors deferred on purpose (see "Known debt" in AGENTS.md); remove a rule when
-    # its migration is planned. Minor and patch updates keep coming.
-    ignore:
-      # Atomico 2 changes the types API and needs Constructable Stylesheets (jsdom
-      # tests fail); @atomico/exports 2 drops the Preact and Vue wrappers.
-      - dependency-name: "atomico"
-        update-types: ["version-update:semver-major"]
-      - dependency-name: "@atomico/*"
-        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: github-actions
     directory: /

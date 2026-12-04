@@ -4,6 +4,12 @@
     "registry": "https://npm.pkg.github.com"
   },
   "description": "Toggleable chip for filters and selections, with an optional icon; emits ClickChip.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/karinmelissa/km-design-system.git",
+    "directory": "packages/atoms/ds-chip"
+  },
   "version": "2.0.0",
   "type": "module",
   "scripts": {

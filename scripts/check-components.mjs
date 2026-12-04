@@ -10,6 +10,7 @@ import { fileURLToPath } from "node:url";
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const LEVELS = ["atoms", "molecules", "organisms"];
 const rootPkg = JSON.parse(fs.readFileSync(path.join(root, "package.json"), "utf8"));
+const rootLicense = rootPkg.license;
 const read = (file) => (fs.existsSync(file) ? fs.readFileSync(file, "utf8") : null);
 const sources = (dir) =>
   fs.existsSync(dir) ? fs.readdirSync(dir, { recursive: true }).map((f) => String(f).replaceAll("\\", "/")) : [];
@@ -35,6 +36,7 @@ for (const level of LEVELS) {
     if (!/^ds-[a-z][a-z0-9-]*$/.test(dirName)) fail(`folder must be named ds-<kebab-case>`);
     if (pkg.name !== `@karinmelissa/${tag}`) fail(`package.json name must be @karinmelissa/${tag}`);
     if (!pkg.description) fail(`package.json needs a description (used by llms.txt)`);
+    if (pkg.license !== rootLicense) fail(`package.json needs "license": "${rootLicense}" (see LICENSE)`);
     if (!(read(path.join(pkgDir, "src/index.tsx")) ?? "").includes(`customElements.define('${tag}'`) &&
         !(read(path.join(pkgDir, "src/index.tsx")) ?? "").includes(`customElements.define("${tag}"`))
       fail(`src/index.tsx must register <${tag}> with customElements.define`);

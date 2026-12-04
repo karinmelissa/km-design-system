@@ -4,6 +4,12 @@
     "registry": "https://npm.pkg.github.com"
   },
   "description": "Button for actions and links: primary, secondary and tertiary variants, three sizes, feedback states, loading and icon-only modes.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/karinmelissa/km-design-system.git",
+    "directory": "packages/atoms/ds-button"
+  },
   "version": "2.0.0",
   "type": "module",
   "scripts": {

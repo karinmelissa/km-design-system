@@ -39,7 +39,7 @@ pnpm run build-all
 ## 🧩 Using the components
 
 Each package registers its element on import. The elements work as they are in any framework.
-2.0 publishes no framework wrappers.
+2.0 publishes no framework wrappers. **Upgrading from 1.x:** see [docs/migration-2.0.md](docs/migration-2.0.md).
 
 ```js
 import '@karinmelissa/ds-checkbox';
@@ -202,6 +202,15 @@ token exists, every semantic role pair meets WCAG AA) → component contract →
 typecheck → tests with coverage → story tests in Chrome (4 themes × 2 modes) → `pnpm audit` of
 runtime dependencies → Storybook build. On `main`, Storybook is deployed
 and the release job runs only after all of those pass.
+
+## 🚢 Releasing
+
+Every change to a published package carries a changeset (`pnpm changeset`). On `main`, after CI
+passes, the release job opens or updates the **chore: release packages** PR with the new versions
+and changelogs. Merging that PR publishes: `pnpm run release` runs `changeset publish`, which
+publishes every unpublished version to GitHub Packages with pnpm (in dependency order, replacing
+`workspace:` and `catalog:` ranges), and the action pushes one git tag and one GitHub release per
+package. Packages are MIT licensed ([LICENSE](LICENSE)).
 
 ## ✅ Testing
 Tests run with [Vitest](https://vitest.dev/) browser mode in Chrome (system Chrome through Playwright,

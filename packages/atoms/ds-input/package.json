@@ -4,6 +4,12 @@
     "registry": "https://npm.pkg.github.com"
   },
   "description": "Text field with label, helper message, validation states and a password visibility toggle; emits OnInput and OnChange.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/karinmelissa/km-design-system.git",
+    "directory": "packages/atoms/ds-input"
+  },
   "version": "2.0.0",
   "type": "module",
   "scripts": {
