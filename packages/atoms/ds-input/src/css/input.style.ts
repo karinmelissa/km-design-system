@@ -18,7 +18,7 @@ export const InputHostStyle = css`
 		--ds-input--border-radius: var(--ds-globals-border-radius-50, 0.25rem);
 		--ds-input-background-color: var(--ds-globals-color-neutrals-70);
 		--ds-input--font-size: var(--ds-globals-font-size-16, 1rem);
-		--ds-input--font-weight: var(--ds-globals-font-weight-regular-40);
+		--ds-input--font-weight: var(--ds-globals-font-weight-regular-400);
 		--ds-input--font-color-placeholder: var(--ds-globals-color-neutrals-40);
 		--ds-input--font-color: var(--ds-globals-color-neutrals-80);
 		--ds-input--font-line-height: var(

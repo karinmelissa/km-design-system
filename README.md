@@ -16,6 +16,12 @@ A **UI Kit pattern library** based on **Web Components**.
 `corepack enable` or `npm install -g pnpm@12`. Shared dependency versions live in the
 `catalog` of `pnpm-workspace.yaml`.
 
+> **Windows:** an older global pnpm (10.x) tries to switch to the pinned version on its own
+> and can fail with `"...\.tools\pnpm\12.x\...\pnpm" no se reconoce como un comando` /
+> `is not recognized as an internal or external command`. Install pnpm 12 globally
+> (`npm install -g pnpm@12`, or `corepack enable` and reopen the terminal), or run any
+> command through `npx pnpm@12 <command>` until then.
+
 
 ## 🚀 Installation
 

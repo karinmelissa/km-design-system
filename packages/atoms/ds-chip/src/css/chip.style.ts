@@ -28,6 +28,8 @@ export const chipStyle = css`
 		--ds-chips-icon-color-disabled: var(--ds-globals-color-neutrals-70);
 		--ds-chips-label-color-disabled: var(--ds-globals-color-neutrals-70);
 		--ds-chips-skip-color-disabled: var(--ds-globals-color-neutrals-70);
+		/* focused (keyboard): v2 focus-ring role, primary 700 where v2 is not loaded */
+		--ds-chips-border-primary-focused: var(--ds-color-focus-ring, var(--ds-primary-color-700));
 		/*  */
 		--ds-chips-label-font-family: var(--ds-globals-font-family-primary);
 		--ds-chips-label-font-size: var(--ds-globals-font-size-14);

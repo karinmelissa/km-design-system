@@ -22,14 +22,10 @@ export const customProperties = (variant:string, state:string) => {
             --border-color: var(--ds-button--border-color);
             --border-width-focus: var(--ds-button--border-width-focus);
             --border-color-focus: var(--ds-button--border-color-focus);
+            --border-color-hover: var(--ds-button--border-color-hover);
+            --border-color-active: var(--ds-button--border-color-active);
             --border-color-disabled: var(--ds-button--border-color-disabled);
             --border-width-disabled: var(--ds-button--border-width);
-            --padding-top: 0;
-            --padding-bottom: 0;
-            --padding-right: var(--spacing-s-3);
-            --padding-left: var(--spacing-s-3);
-            --min-height: 32px;
-            --font-family: var(--ds-font-family);
         }`,
     state !='default'? getStateToken(variant,state): getToken(variant),
     ]

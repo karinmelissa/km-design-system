@@ -43,7 +43,6 @@ function InputComponent({
 		const input = (e.target as HTMLInputElement).value;
 		setValue(input);
 		changeEvent(input);
-		// console.log("event onchange handleChangeInput......", e)
 	};
 
 	const handleOnInput = (e: Event) => {
@@ -52,7 +51,6 @@ function InputComponent({
 		const input = (e.target as HTMLInputElement).value;
 		setValue(input);
 		inputEvent(input);
-		// console.log("event onchange handleOnInput......", e)
 	};
 
 	return (

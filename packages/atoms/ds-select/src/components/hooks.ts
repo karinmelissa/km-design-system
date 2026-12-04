@@ -130,9 +130,12 @@ const calculateSelectSpace = async ({ selectRef, selecOptionstRef }) => {
 export const useClickListenerEffect = ({ isOpen, callback }) => {
 	useEffect(() => {
 		if (!isOpen) return;
-		document.addEventListener('click', (e) => callback(e));
+		// Keep one reference: removeEventListener only removes the exact function
+		// that was added, so an inline arrow here would leak a listener per opening.
+		const handleClick = (e: MouseEvent) => callback(e);
+		document.addEventListener('click', handleClick);
 		return () => {
-			document.removeEventListener('click', (e) => callback(e));
+			document.removeEventListener('click', handleClick);
 		};
 	}, [isOpen]);
 };

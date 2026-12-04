@@ -65,6 +65,22 @@ export const Selected = {
 	},
 };
 
+export const KeyboardFocus = {
+	args: { label: 'Focused' },
+	play: async ({ canvasElement }) => {
+		const { root } = await shadowOf(canvasElement, 'ds-chip');
+		const chip = part(root, '[role="button"]');
+		// userEvent.tab() does not move into shadow roots; with no pointer interaction
+		// before it, a programmatic focus matches :focus-visible like a keyboard one
+		chip.focus();
+		await waitFor(() => expect(chip.matches(':focus-visible')).toBe(true));
+		// the focus ring needs a defined colour token, or the outline is dropped
+		const outline = getComputedStyle(chip);
+		await expect(outline.outlineStyle).toBe('solid');
+		await expect(outline.outlineWidth).toBe('4px');
+	},
+};
+
 export const WithoutIcon = { args: { withIcon: false, label: 'Text only' } };
 
 export const Disabled = {

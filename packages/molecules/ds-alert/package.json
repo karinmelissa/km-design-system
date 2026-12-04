@@ -35,8 +35,8 @@
     "vitest": "catalog:"
   },
   "peerDependencies": {
-    "@atomico/react": "*",
-    "@atomico/vue": "*"
+    "@atomico/react": "catalog:",
+    "@atomico/vue": "catalog:"
   },
   "peerDependenciesMeta": {
     "@atomico/react": {

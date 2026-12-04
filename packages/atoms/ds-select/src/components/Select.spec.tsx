@@ -250,6 +250,29 @@ describe('Test ds-select ', () => {
 		await component.updated;
 		expect(component.isOpen).to.be.equal(false);
 	});
+	it('al cerrar quita de document el mismo listener de click que agregó al abrir (sin fugas)', async () => {
+		const add = vi.spyOn(document, 'addEventListener');
+		const remove = vi.spyOn(document, 'removeEventListener');
+		try {
+			const component = await fixture(html`<${Select}></${Select}>`);
+			await component.mounted;
+			for (let i = 0; i < 3; i++) {
+				component.shadowRoot.querySelector('input').click();
+				await component.updated;
+				expect(component.isOpen).to.be.equal(true);
+				document.body.click();
+				await component.updated;
+				expect(component.isOpen).to.be.equal(false);
+			}
+			const added = add.mock.calls.filter(([type]) => type === 'click').map(([, fn]) => fn);
+			const removed = remove.mock.calls.filter(([type]) => type === 'click').map(([, fn]) => fn);
+			expect(added).toHaveLength(3);
+			expect(removed).toEqual(added);
+		} finally {
+			add.mockRestore();
+			remove.mockRestore();
+		}
+	});
 	it('El elemento ds-select se actualiza al hacer click en una opcion, cambiando la propiedad value al valor de la opcion clickeada', async () => {
 		const options = [
 			{
