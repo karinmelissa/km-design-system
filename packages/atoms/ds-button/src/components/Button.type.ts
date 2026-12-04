@@ -1,8 +1,6 @@
 export const ButtonT = {
   /** Accessible name; needed for icon-only buttons. */
   ariaLabel: String,
-  /** Has no effect: the element submits no value (removed in 3.0). */
-  name: String,
   /**
    * What the button does in a form: `submit` calls `requestSubmit()` (validation runs, the
    * `submit` event's `submitter` is `null`), `reset` resets the form, `button` (default) nothing.

@@ -9,7 +9,7 @@ const { args, argTypes } = define(Alert, {
   argTypes: {
     type: { control: "select", options: ["success", "error", "info", "warning"] },
     title: { control: "text" },
-    show: { control: "boolean" },
+    open: { control: "boolean" },
     closeButton: { control: "boolean" },
     content: { control: "text", description: "Text for the `content` slot" },
     withActions: {
@@ -32,7 +32,7 @@ export default {
     ...args,
     type: "success",
     title: "Changes saved",
-    show: true,
+    open: true,
     content: "Your profile was updated. The changes are visible to your team.",
     withActions: false,
     onDsClose: fn(),
@@ -42,7 +42,7 @@ export default {
     html`<ds-alert
       type=${props.type}
       title=${props.title}
-      show=${props.show}
+      open=${props.open}
       closeButton=${props.closeButton}
       closeLabel=${props.closeLabel}
       onds-close=${props.onDsClose}
@@ -120,7 +120,7 @@ export const WithButtons = {
 };
 
 export const Hidden = {
-  args: { show: false },
+  args: { open: false },
   play: async ({ canvasElement }) => {
     const { root } = await shadowOf(canvasElement, "ds-alert");
     await expect(root.querySelector(".alert-wrapper")).toBeNull();

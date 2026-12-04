@@ -16,10 +16,11 @@ export const SelectT = {
     reflect: true,
     value: (): "string" | "number" => "string",
   },
+  /** Accessible name when there is no `label`. */
   ariaLabel: {
     type: String,
     reflect: true,
-    value: (): string => "select",
+    value: (): string => "",
   },
   /** Name submitted with the form (the element is form-associated). */
   name: {
@@ -42,10 +43,11 @@ export const SelectT = {
     reflect: true,
     value: (): boolean => false,
   },
-  error: {
-    type: Boolean,
+  /** Validation look: `error` shows the error colours and sets `aria-invalid`. */
+  state: {
+    type: String,
     reflect: true,
-    value: (): boolean => false,
+    value: (): "default" | "error" => "default",
   },
   disabled: {
     type: Boolean,
@@ -65,7 +67,7 @@ export const SelectT = {
   placeholder: {
     type: String,
     reflect: true,
-    value: (): string => "Placeholder",
+    value: (): string => "",
   },
   value: {
     type: String,

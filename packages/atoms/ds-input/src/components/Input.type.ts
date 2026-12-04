@@ -2,20 +2,17 @@ import { type } from "atomico";
 import { AutocapitalizeMode, AutocompleteMode, InputModeType, InputType } from "./types";
 
 export const InputT = {
+  /** Visible label (a `<label for>` of the inner field): it names the field. */
   label: {
     type: String,
     reflect: true,
-    value: (): string => "Label",
+    value: (): string => "",
   },
-  helperMessage: {
+  /** Text below the field; it describes the field. */
+  helperText: {
     type: String,
     reflect: true,
-    value: (): string => "Text message",
-  },
-  inputId: {
-    type: String,
-    reflect: true,
-    value: (): string => "input1",
+    value: (): string => "",
   },
   type: {
     type: String,
@@ -35,7 +32,7 @@ export const InputT = {
   placeholder: {
     type: String,
     reflect: true,
-    value: (): string => "Placeholder",
+    value: (): string => "",
   },
   // `value` is intentionally NOT reflected: reflecting it would expose the
   // typed text (including passwords) as a host attribute in the light DOM.

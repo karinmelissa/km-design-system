@@ -7,7 +7,7 @@ describe("Alert test", () => {
     const alert = await fixture(html`<${Alert}></${Alert}>`);
     await alert.mounted;
     expect(alert).to.have.property("type").to.be.equal("success");
-    expect(alert).to.have.property("show").to.be.equal(true);
+    expect(alert).to.have.property("open").to.be.equal(true);
     expect(alert).to.have.property("title").to.be.equal("");
     expect(alert).to.have.property("closeButton").to.be.equal(false);
   });
@@ -31,24 +31,24 @@ describe("Alert test", () => {
     expect(alert).to.have.property("type").to.be.equal("warning");
   });
 
-  test("test alert show props", async () => {
-    const alert = await fixture(html`<${Alert} show />`);
+  test("test alert open props", async () => {
+    const alert = await fixture(html`<${Alert} open />`);
     await alert.updated;
 
-    expect(alert).to.have.property("show").to.be.equal(true);
-    alert.show = false;
+    expect(alert).to.have.property("open").to.be.equal(true);
+    alert.open = false;
     await alert.updated;
 
-    expect(alert).to.have.property("show").to.be.equal(false);
+    expect(alert).to.have.property("open").to.be.equal(false);
   });
 
   test("test alert CustomEvent", async () => {
-    const show = true;
-    const alert = await fixture(html`<${Alert} show="${show}" />`);
+    const open = true;
+    const alert = await fixture(html`<${Alert} open="${open}" />`);
     await alert.mounted;
     alert.shadowRoot.querySelector("div").click();
     await alert.updated;
-    expect(alert).to.have.property("show").to.equal(show);
+    expect(alert).to.have.property("open").to.equal(open);
   });
 
   test("test alert have prop title", async () => {
@@ -73,12 +73,12 @@ describe("Alert test", () => {
     expect(header.getBoundingClientRect().width).to.be.closeTo(contentWidth, 1);
   });
 
-  test("test alert handleClick props show change value true/false", async () => {
+  test("test alert handleClick props open change value true/false", async () => {
     const alert = await fixture(html`<${Alert} />`);
     await alert.mounted;
     alert.shadowRoot.querySelector("div").click();
     await alert.updated;
-    expect(alert).to.have.property("show").to.be.equal(true);
+    expect(alert).to.have.property("open").to.be.equal(true);
   });
 
   describe("accesibilidad", () => {
@@ -102,11 +102,11 @@ describe("Alert test", () => {
       expect(close).not.toBeNull();
       expect(close.getAttribute("aria-label")).toBe("Cerrar alerta");
       let closed = false;
-      el.addEventListener("CloseAlert", () => (closed = true));
+      el.addEventListener("ds-close", () => (closed = true));
       close.click();
       await el.updated;
       expect(closed).toBe(true);
-      expect(el.show).toBe(false);
+      expect(el.open).toBe(false);
     });
 
     test("tolera botones del slot sin atributo variant y aplica el estado a todos", async () => {
@@ -146,32 +146,30 @@ describe("Alert test", () => {
 });
 
 describe("ds-alert 2.0", () => {
-  test("cerrar emite ds-close y después CloseAlert (deprecado)", async () => {
+  test("cerrar emite solo ds-close y pone open en false (3.0 quitó CloseAlert)", async () => {
     const el: any = fixture(html`<${Alert} closeButton title="Hecho"></${Alert}>`);
     await el.mounted;
     await el.updated;
     const order: string[] = [];
     const on = (e: Event) => order.push(e.type);
-    document.addEventListener("ds-close", on);
-    document.addEventListener("CloseAlert", on);
+    for (const t of ["ds-close", "CloseAlert"]) document.addEventListener(t, on);
     el.shadowRoot.querySelector("button.close-icon").click();
     await el.updated;
-    document.removeEventListener("ds-close", on);
-    document.removeEventListener("CloseAlert", on);
-    expect(order).toEqual(["ds-close", "CloseAlert"]);
-    expect(el.show).toBe(false);
+    for (const t of ["ds-close", "CloseAlert"]) document.removeEventListener(t, on);
+    expect(order).toEqual(["ds-close"]);
+    expect(el.open).toBe(false);
   });
 });
 
 describe("ds-alert botones de acción", () => {
   test("oculta con botones en content-button no falla y los tiñe al mostrarse", async () => {
-    const el: any = fixture(html`<${Alert} type="error" show=${false}>
+    const el: any = fixture(html`<${Alert} type="error" open=${false}>
 			<div slot="content-button"><button>Reintentar</button></div>
 		</${Alert}>`);
     await el.mounted;
     await el.updated;
     expect(el.shadowRoot.querySelector(".alert-wrapper")).toBeNull();
-    el.show = true;
+    el.open = true;
     await el.updated;
     await el.updated;
     expect(el.querySelector("button").getAttribute("state")).toBe("error");

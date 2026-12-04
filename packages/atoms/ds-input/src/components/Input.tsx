@@ -24,7 +24,7 @@ function InputView({
   state,
   disabled,
   label,
-  helperMessage,
+  helperText,
   autocapitalize,
   showPasswordLabel,
   hidePasswordLabel,
@@ -40,9 +40,6 @@ function InputView({
 
   const dispatchInput = useEvent<string>("ds-input", { bubbles: true, composed: true });
   const dispatchChange = useEvent<string>("ds-change", { bubbles: true, composed: true });
-  /** @deprecated 1.x names, dispatched until 3.0 */
-  const dispatchLegacyInput = useEvent<string>("OnInput", { bubbles: true, composed: true });
-  const dispatchLegacyChange = useEvent<string>("OnChange", { bubbles: true, composed: true });
 
   useFormReset(() => setValue(initialValue));
   useFormDisabled((state: boolean) => setFieldsetDisabled(Boolean(state)));
@@ -60,7 +57,6 @@ function InputView({
     const text = (e.target as HTMLInputElement).value;
     setValue(text);
     dispatchChange(text);
-    dispatchLegacyChange(text);
   };
 
   // the native `input` event is composed: it keeps bubbling out of the host, as with a
@@ -69,29 +65,28 @@ function InputView({
     const text = (e.target as HTMLInputElement).value;
     setValue(text);
     dispatchInput(text);
-    dispatchLegacyInput(text);
   };
 
   return (
     <host shadowDom={true}>
       <div className="input-wrapper">
-        <fieldset>
-          <legend
-            id="label"
-            className={isDisabled ? "font-small-style disabled" : "font-small-style"}
-          >
-            {label}
+        {/* the fieldset only draws the outline (its legend makes the notch): not a group */}
+        <fieldset role="presentation">
+          <legend className={isDisabled ? "font-small-style disabled" : "font-small-style"}>
+            {label && (
+              <label id="label" htmlFor="field">
+                {label}
+              </label>
+            )}
           </legend>
           <div>
-            {" "}
             <slot name="start"></slot>
           </div>
           <input
             ref={fieldRef}
             type={type === "password" ? (!visible ? "password" : "text") : type}
-            id={props.inputId}
-            aria-labelledby={label ? "label" : undefined}
-            aria-describedby={helperMessage ? "helper" : undefined}
+            id="field"
+            aria-describedby={helperText ? "helper" : undefined}
             aria-invalid={state === "error" ? "true" : undefined}
             value={props.value}
             placeholder={placeholder}
@@ -139,7 +134,7 @@ function InputView({
       <div className="helper-container">
         <span id="helper" className="font-small-style">
           {" "}
-          {helperMessage}{" "}
+          {helperText}{" "}
         </span>
       </div>
     </host>

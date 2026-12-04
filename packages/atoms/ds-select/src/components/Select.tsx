@@ -27,7 +27,7 @@ export type SelectSearchDetail = { query: string };
 export const canAnchor = (): boolean =>
   typeof CSS !== "undefined" &&
   typeof CSS.supports === "function" &&
-  CSS.supports("anchor-name", "--ds-select-anchor") &&
+  CSS.supports("anchor-name", "--ds-select--anchor") &&
   typeof HTMLElement !== "undefined" &&
   "showPopover" in HTMLElement.prototype;
 
@@ -46,7 +46,7 @@ function SelectView({
   label,
   isOpen,
   required,
-  error,
+  state,
   options,
   isFilterable,
   placeholder,
@@ -68,9 +68,6 @@ function SelectView({
   const eventInit = { bubbles: true, composed: true };
   const dispatchChange = useEvent<SelectChangeDetail>("ds-change", eventInit);
   const dispatchSearch = useEvent<SelectSearchDetail>("ds-search", eventInit);
-  /** @deprecated 1.x names, dispatched until 3.0 */
-  const dispatchLegacyChange = useEvent<SelectChangeDetail>("ChangeSelect", eventInit);
-  const dispatchLegacySearch = useEvent<SelectSearchDetail>("SearchSelect", eventInit);
 
   const all: SelectOptionData[] = Array.isArray(options) ? options : [];
   const isNumber = variant === "number";
@@ -107,7 +104,6 @@ function SelectView({
     if (!changed) return;
     const detail = { value: option.value, label: option.label };
     dispatchChange(detail);
-    dispatchLegacyChange(detail);
   };
 
   // Value to restore on form reset: the first value, set or preselected
@@ -221,7 +217,6 @@ function SelectView({
     // list autocomplete with automatic selection: Enter picks the first match
     setActiveIndex(next ? 0 : -1);
     dispatchSearch({ query: next });
-    dispatchLegacySearch({ query: next });
   };
 
   // Numeric variant: digits only, and never above the largest option
@@ -251,7 +246,7 @@ function SelectView({
           ref={inputRef}
           id="select-input"
           role="combobox"
-          aria-label={label ? undefined : ariaLabel}
+          aria-label={label ? undefined : ariaLabel || undefined}
           aria-expanded={isOpen ? "true" : "false"}
           aria-controls={listId}
           aria-haspopup="listbox"
@@ -259,7 +254,7 @@ function SelectView({
           aria-activedescendant={isOpen && active >= 0 ? `ds-select-option-${active}` : undefined}
           aria-describedby={helperText ? "select-helper" : undefined}
           aria-required={required ? "true" : undefined}
-          aria-invalid={error ? "true" : undefined}
+          aria-invalid={state === "error" ? "true" : undefined}
           disabled={isDisabled}
           className={`${isOpen ? "isOpen " : ""}${chosen ? "has-value" : ""}`}
           type={isFilterable ? "text" : "button"}
@@ -284,7 +279,7 @@ function SelectView({
           ref={listRef}
           id={listId}
           role="listbox"
-          aria-label={label || ariaLabel}
+          aria-label={label || ariaLabel || undefined}
           popover={anchored ? "manual" : undefined}
           className={`options-list ${anchored ? "anchored" : "fallback"}${isOpen ? " open" : ""}`}
         >

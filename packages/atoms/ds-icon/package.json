@@ -41,22 +41,7 @@
       "types": "./types/index.d.ts",
       "default": "./lib/index.js"
     },
-    "./components/Icon": {
-      "types": "./types/components/Icon.d.ts",
-      "default": "./lib/components/Icon.js"
-    },
-    "./components/Icon.type": {
-      "types": "./types/components/Icon.type.d.ts",
-      "default": "./lib/components/Icon.type.js"
-    },
-    "./components/icons": {
-      "types": "./types/components/icons.d.ts",
-      "default": "./lib/components/icons.js"
-    },
-    "./css/icon.style": {
-      "types": "./types/css/icon.style.d.ts",
-      "default": "./lib/css/icon.style.js"
-    },
+    "./custom-elements.json": "./custom-elements.json",
     "./jsx": {
       "types": "./types/jsx.d.ts"
     }
@@ -70,18 +55,6 @@
   ],
   "typesVersions": {
     "*": {
-      "components/Icon": [
-        "types/components/Icon.d.ts"
-      ],
-      "components/Icon.type": [
-        "types/components/Icon.type.d.ts"
-      ],
-      "components/icons": [
-        "types/components/icons.d.ts"
-      ],
-      "css/icon.style": [
-        "types/css/icon.style.d.ts"
-      ],
       "jsx": [
         "types/jsx.d.ts"
       ]

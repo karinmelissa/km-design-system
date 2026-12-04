@@ -41,22 +41,7 @@
       "types": "./types/index.d.ts",
       "default": "./lib/index.js"
     },
-    "./components/Checkbox": {
-      "types": "./types/components/Checkbox.d.ts",
-      "default": "./lib/components/Checkbox.js"
-    },
-    "./components/Checkbox.type": {
-      "types": "./types/components/Checkbox.type.d.ts",
-      "default": "./lib/components/Checkbox.type.js"
-    },
-    "./components/form": {
-      "types": "./types/components/form.d.ts",
-      "default": "./lib/components/form.js"
-    },
-    "./css/checkbox.style": {
-      "types": "./types/css/checkbox.style.d.ts",
-      "default": "./lib/css/checkbox.style.js"
-    },
+    "./custom-elements.json": "./custom-elements.json",
     "./jsx": {
       "types": "./types/jsx.d.ts"
     }
@@ -65,18 +50,6 @@
   "customElements": "custom-elements.json",
   "typesVersions": {
     "*": {
-      "components/Checkbox": [
-        "types/components/Checkbox.d.ts"
-      ],
-      "components/Checkbox.type": [
-        "types/components/Checkbox.type.d.ts"
-      ],
-      "components/form": [
-        "types/components/form.d.ts"
-      ],
-      "css/checkbox.style": [
-        "types/css/checkbox.style.d.ts"
-      ],
       "jsx": [
         "types/jsx.d.ts"
       ]

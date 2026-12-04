@@ -9,7 +9,10 @@ describe("ds-modal", () => {
   test("props por defecto: cerrado hasta que se pide abrir", async () => {
     const el: any = fixture(html`<${Modal}></${Modal}>`);
     await el.mounted;
-    expect(el.title).toBe("Modal Title");
+    expect(el.title).toBe("");
+    await el.updated;
+    // without a title the dialog has no aria-labelledby pointing at an empty heading
+    expect(dialogOf(el).hasAttribute("aria-labelledby")).toBe(false);
     expect(el.subtitle).toBe("");
     await el.updated;
     expect(el.open).toBe(false);
@@ -79,7 +82,7 @@ describe("ds-modal", () => {
       await el.updated;
     });
 
-    test("el botón de cierre cierra, emite CloseModal y llama a onClose", async () => {
+    test("el botón de cierre cierra, emite ds-close y llama a onClose", async () => {
       let calls = 0;
       let events = 0;
       const el: any = fixture(html`<${Modal} open></${Modal}>`);
@@ -87,7 +90,7 @@ describe("ds-modal", () => {
       // on* attributes in templates become event listeners, so the callback prop is set as a property
       el.onClose = () => calls++;
       await el.updated;
-      el.addEventListener("CloseModal", () => events++);
+      el.addEventListener("ds-close", () => events++);
       el.shadowRoot.querySelector("ds-button.modal__close").click();
       await el.updated;
       expect(el.open).toBe(false);
@@ -100,7 +103,7 @@ describe("ds-modal", () => {
       const el: any = fixture(html`<${Modal} open></${Modal}>`);
       await el.mounted;
       let events = 0;
-      el.addEventListener("CloseModal", () => events++);
+      el.addEventListener("ds-close", () => events++);
       const cancel = new Event("cancel", { cancelable: true });
       dialogOf(el).dispatchEvent(cancel);
       await el.updated;
@@ -112,19 +115,17 @@ describe("ds-modal", () => {
 });
 
 describe("ds-modal 2.0", () => {
-  test("cerrar emite ds-close y después CloseModal (deprecado)", async () => {
+  test("cerrar emite solo ds-close (3.0 quitó CloseModal)", async () => {
     const el: any = fixture(html`<${Modal} open></${Modal}>`);
     await el.mounted;
     await el.updated;
     const order: string[] = [];
     const on = (e: Event) => order.push(e.type);
-    document.addEventListener("ds-close", on);
-    document.addEventListener("CloseModal", on);
+    for (const t of ["ds-close", "CloseModal"]) document.addEventListener(t, on);
     el.shadowRoot.querySelector("dialog").dispatchEvent(new Event("cancel", { cancelable: true }));
     await el.updated;
-    document.removeEventListener("ds-close", on);
-    document.removeEventListener("CloseModal", on);
-    expect(order).toEqual(["ds-close", "CloseModal"]);
+    for (const t of ["ds-close", "CloseModal"]) document.removeEventListener(t, on);
+    expect(order).toEqual(["ds-close"]);
     expect(el.open).toBe(false);
   });
 });

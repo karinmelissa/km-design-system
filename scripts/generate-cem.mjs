@@ -65,19 +65,6 @@ const declaresComponent = (f) => /export const \w+\s*=\s*c\(/.test(fs.readFileSy
 
 const uniq = (list) => [...new Set(list)];
 
-// 1.x event names, still dispatched during 2.x next to their ds-* replacement
-const DEPRECATED_EVENTS = {
-  ChangeCheckbox: "ds-change",
-  ClickChip: "ds-click",
-  OnInput: "ds-input",
-  OnChange: "ds-change",
-  ChangeSelect: "ds-change",
-  SearchSelect: "ds-search",
-  OptionClick: "ds-option-click",
-  CloseAlert: "ds-close",
-  CloseModal: "ds-close",
-};
-
 // Detail type of useEvent<T>: inline, primitive, or a local `type T = {...}` alias,
 // so the manifest (and the ./jsx types) carry its shape.
 function detailType(generic, src) {
@@ -95,9 +82,6 @@ function describeEvents(own) {
   return [...found].map(([name, detail]) => ({
     name,
     type: { text: detail ? `CustomEvent<${detail}>` : "CustomEvent" },
-    ...(DEPRECATED_EVENTS[name] && {
-      deprecated: `Use \`${DEPRECATED_EVENTS[name]}\`; removed in 3.0.`,
-    }),
   }));
 }
 const kebab = (s) => s.replace(/([a-z0-9])([A-Z])/g, "$1-$2").toLowerCase();

@@ -41,47 +41,13 @@
       "types": "./types/index.d.ts",
       "default": "./lib/index.js"
     },
-    "./button.style": {
-      "types": "./types/button.style.d.ts",
-      "default": "./lib/button.style.js"
-    },
-    "./components/Button": {
-      "types": "./types/components/Button.d.ts",
-      "default": "./lib/components/Button.js"
-    },
-    "./components/Button.type": {
-      "types": "./types/components/Button.type.d.ts",
-      "default": "./lib/components/Button.type.js"
-    },
-    "./css/button.state.tokens": {
-      "types": "./types/css/button.state.tokens.d.ts",
-      "default": "./lib/css/button.state.tokens.js"
-    },
-    "./css/button.tokens": {
-      "types": "./types/css/button.tokens.d.ts",
-      "default": "./lib/css/button.tokens.js"
-    },
+    "./custom-elements.json": "./custom-elements.json",
     "./jsx": {
       "types": "./types/jsx.d.ts"
     }
   },
   "typesVersions": {
     "*": {
-      "button.style": [
-        "types/button.style.d.ts"
-      ],
-      "components/Button": [
-        "types/components/Button.d.ts"
-      ],
-      "components/Button.type": [
-        "types/components/Button.type.d.ts"
-      ],
-      "css/button.state.tokens": [
-        "types/css/button.state.tokens.d.ts"
-      ],
-      "css/button.tokens": [
-        "types/css/button.tokens.d.ts"
-      ],
       "jsx": [
         "types/jsx.d.ts"
       ]

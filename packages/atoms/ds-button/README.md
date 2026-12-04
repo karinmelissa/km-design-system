@@ -83,7 +83,6 @@ _Generated from `custom-elements.json` by `pnpm run docs`. Do not edit this sect
 | Property | Attribute | Type | Default | Reflects |
 |---|---|---|---|---|
 | `ariaLabel` | `aria-label` | `string` |  |  |
-| `name` | `name` | `string` |  |  |
 | `type` | `type` | `"button" \| "submit" \| "reset"` | `"button"` | yes |
 | `variant` | `variant` | `"primary" \| "secondary" \| "tertiary"` | `"primary"` | yes |
 | `size` | `size` | `"lg" \| "md" \| "sm"` | `"md"` | yes |

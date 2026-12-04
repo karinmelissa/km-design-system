@@ -132,13 +132,18 @@ describe("Checkbox", () => {
       expect(el.shadowRoot.querySelector(".ds-checkbox-label").textContent).toBe("Acepto");
       expect(el.shadowRoot.querySelector(".ds-checkbox-helper").textContent).toBe("Obligatorio");
       expect(wrapper(el).classList.contains("label-left")).toBe(true);
+      // the label names the box; the helper text describes it instead of joining the name
+      const label = el.shadowRoot.getElementById(wrapper(el).getAttribute("aria-labelledby"));
+      const helper = el.shadowRoot.getElementById(wrapper(el).getAttribute("aria-describedby"));
+      expect(label.textContent).toBe("Acepto");
+      expect(helper.textContent).toBe("Obligatorio");
     });
 
-    test("emite ChangeCheckbox con checked, value y name", async () => {
+    test("emite ds-change con checked, value y name", async () => {
       const el: any = await fixture(html`<${Checkbox} name="terms" value="yes" />`);
       await el.mounted;
       let detail: any = null;
-      el.addEventListener("ChangeCheckbox", (e: CustomEvent) => (detail = e.detail));
+      el.addEventListener("ds-change", (e: CustomEvent) => (detail = e.detail));
       wrapper(el).click();
       await el.updated;
       expect(detail).toEqual({ checked: true, value: "yes", name: "terms" });
@@ -155,22 +160,16 @@ describe("ds-checkbox 2.0", () => {
     return { form, el, box: () => el.shadowRoot.querySelector('[role="checkbox"]') as HTMLElement };
   };
 
-  test("emite ds-change y después ChangeCheckbox (deprecado) con el mismo detail", async () => {
+  test("emite solo ds-change con el detail (3.0 quitó ChangeCheckbox)", async () => {
     const el: any = fixture(html`<${Checkbox} name="t" value="y"></${Checkbox}>`);
     await el.mounted;
     const seen: [string, unknown][] = [];
     const on = (e: Event) => seen.push([e.type, (e as CustomEvent).detail]);
-    document.addEventListener("ds-change", on);
-    document.addEventListener("ChangeCheckbox", on);
+    for (const t of ["ds-change", "ChangeCheckbox"]) document.addEventListener(t, on);
     el.shadowRoot.querySelector('[role="checkbox"]').click();
     await el.updated;
-    document.removeEventListener("ds-change", on);
-    document.removeEventListener("ChangeCheckbox", on);
-    const detail = { checked: true, value: "y", name: "t" };
-    expect(seen).toEqual([
-      ["ds-change", detail],
-      ["ChangeCheckbox", detail],
-    ]);
+    for (const t of ["ds-change", "ChangeCheckbox"]) document.removeEventListener(t, on);
+    expect(seen).toEqual([["ds-change", { checked: true, value: "y", name: "t" }]]);
   });
 
   test('envía name=value solo mientras está marcado (value por defecto "on")', async () => {

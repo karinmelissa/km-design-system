@@ -47,11 +47,6 @@ export const Checkbox = c(
       bubbles: true,
       composed: true,
     });
-    /** @deprecated 1.x name, dispatched until 3.0 */
-    const dispatchLegacyChange = useEvent<CheckboxChangeDetail>("ChangeCheckbox", {
-      bubbles: true,
-      composed: true,
-    });
 
     useFormReset(() => {
       setChecked(initial.checked);
@@ -80,7 +75,6 @@ export const Checkbox = c(
       setIndeterminate(false);
       const detail = { checked: next, value: value ?? "", name: name ?? "" };
       dispatchChange(detail);
-      dispatchLegacyChange(detail);
     };
 
     const hasText = label || helperText;
@@ -94,6 +88,9 @@ export const Checkbox = c(
           aria-checked={indeterminate ? "mixed" : checked ? "true" : "false"}
           aria-disabled={isDisabled ? "true" : undefined}
           aria-required={required ? "true" : undefined}
+          // the label names the box; the helper text describes it (not part of the name)
+          aria-labelledby={label ? "label" : undefined}
+          aria-describedby={helperText ? "helper" : undefined}
           tabindex={isDisabled ? "-1" : "0"}
           onclick={toggle}
           onkeydown={(e: KeyboardEvent) => {
@@ -132,8 +129,16 @@ export const Checkbox = c(
 
           {hasText && (
             <div className="ds-checkbox-text">
-              {label && <span className="ds-checkbox-label">{label}</span>}
-              {helperText && <span className="ds-checkbox-helper">{helperText}</span>}
+              {label && (
+                <span id="label" className="ds-checkbox-label">
+                  {label}
+                </span>
+              )}
+              {helperText && (
+                <span id="helper" className="ds-checkbox-helper">
+                  {helperText}
+                </span>
+              )}
             </div>
           )}
         </div>

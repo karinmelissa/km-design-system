@@ -44,26 +44,13 @@
       "types": "./types/index.d.ts",
       "default": "./lib/index.js"
     },
-    "./components/Modal": {
-      "types": "./types/components/Modal.d.ts",
-      "default": "./lib/components/Modal.js"
-    },
-    "./components/Modal.type": {
-      "types": "./types/components/Modal.type.d.ts",
-      "default": "./lib/components/Modal.type.js"
-    },
+    "./custom-elements.json": "./custom-elements.json",
     "./jsx": {
       "types": "./types/jsx.d.ts"
     }
   },
   "typesVersions": {
     "*": {
-      "components/Modal": [
-        "types/components/Modal.d.ts"
-      ],
-      "components/Modal.type": [
-        "types/components/Modal.type.d.ts"
-      ],
       "jsx": [
         "types/jsx.d.ts"
       ]

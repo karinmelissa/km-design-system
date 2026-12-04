@@ -12,7 +12,7 @@ _Generated from `custom-elements.json` by `pnpm run docs`. Do not edit this sect
 | Property | Attribute | Type | Default | Reflects |
 |---|---|---|---|---|
 | `title` | `title` | `string` | `""` | yes |
-| `show` | `show` | `boolean` | `true` | yes |
+| `open` | `open` | `boolean` | `true` | yes |
 | `type` | `type` | `"error" \| "info" \| "success" \| "warning"` | `"success"` | yes |
 | `closeButton` | `close-button` | `boolean` | `false` | yes |
 | `closeLabel` | `close-label` | `string` | `"Cerrar alerta"` |  |
@@ -22,7 +22,6 @@ _Generated from `custom-elements.json` by `pnpm run docs`. Do not edit this sect
 | Event | Type | Description |
 |---|---|---|
 | `ds-close` | `CustomEvent` |  |
-| `CloseAlert` | `CustomEvent` | Deprecated: Use `ds-close`; removed in 3.0. |
 
 #### Slots
 

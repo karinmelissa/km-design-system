@@ -29,7 +29,6 @@ _Generated from `custom-elements.json` by `pnpm run docs`. Do not edit this sect
 | Event | Type | Description |
 |---|---|---|
 | `ds-change` | `CustomEvent<{ checked: boolean; value: string; name: string }>` |  |
-| `ChangeCheckbox` | `CustomEvent<{ checked: boolean; value: string; name: string }>` | Deprecated: Use `ds-change`; removed in 3.0. |
 
 #### CSS custom properties
 

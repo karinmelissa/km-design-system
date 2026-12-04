@@ -4,7 +4,7 @@ export const ModalT = {
   title: {
     type: String,
     reflect: true,
-    value: (): string => "Modal Title",
+    value: (): string => "",
   },
   subtitle: {
     type: String,
