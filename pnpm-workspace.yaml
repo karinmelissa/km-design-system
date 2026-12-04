@@ -7,13 +7,13 @@ packages:
 # One version per shared dependency: package.json files reference it as "catalog:".
 # pnpm replaces "catalog:" and "workspace:" with real versions when publishing.
 catalog:
-  "@atomico/exports": "^1.13.2"
+  "@atomico/exports": "^2.1.0"
   "@atomico/hooks": "^4.0.0"
   "@atomico/tsconfig": "^1.1.2"
   "@atomico/vite": "^3.1.0"
   "@open-wc/testing": "^4.0.0"
   "@vitest/coverage-v8": "^5.1.2"
-  "atomico": "^1.79.2"
+  "atomico": "^2.2.0"
   "jsdom": "^26.1.0"
   "typescript": "^5.9.3"
   "vite": "^7.3.8"
