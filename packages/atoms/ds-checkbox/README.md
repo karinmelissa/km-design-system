@@ -16,17 +16,19 @@ _Generated from `custom-elements.json` by `pnpm run docs`. Do not edit this sect
 | `checked` | `checked` | `boolean` | `false` | yes |
 | `disabled` | `disabled` | `boolean` | `false` | yes |
 | `indeterminate` | `indeterminate` | `boolean` | `false` | yes |
+| `required` | `required` | `boolean` | `false` | yes |
 | `label` | `label` | `string` | `""` | yes |
 | `helperText` | `helper-text` | `string` | `""` | yes |
 | `labelPosition` | `label-position` | `'left' \| 'right'` | `"right"` | yes |
 | `name` | `name` | `string` | `""` | yes |
-| `value` | `value` | `string` | `""` | yes |
+| `value` | `value` | `string` | `"on"` | yes |
 
 #### Events
 
 | Event | Type | Description |
 |---|---|---|
-| `ChangeCheckbox` | `CustomEvent` |  |
+| `ds-change` | `CustomEvent<{ checked: boolean; value: string; name: string }>` |  |
+| `ChangeCheckbox` | `CustomEvent<{ checked: boolean; value: string; name: string }>` | Deprecated: Use `ds-change`; removed in 3.0. |
 
 #### CSS custom properties
 

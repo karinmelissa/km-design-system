@@ -1,5 +1,5 @@
-import { html } from "atomico"
-import { fixture } from "atomico/test-dom"
+import { html } from "@karinmelissa/config/html"
+import { fixture } from "@karinmelissa/config/test-dom"
 import {Input } from "../index"
 
  describe("Input component", () => {
@@ -214,3 +214,87 @@ import {Input } from "../index"
 }) 
 
 
+
+describe('ds-input 2.0', () => {
+	const typeInto = async (el: any, text: string) => {
+		const field = el.shadowRoot.querySelector('input') as HTMLInputElement;
+		field.value = text;
+		field.dispatchEvent(new Event('input', { bubbles: true, composed: true }));
+		await el.updated;
+		return field;
+	};
+
+	test('emite ds-input/ds-change y después OnInput/OnChange (deprecados) con el texto', async () => {
+		const el: any = fixture(html`<${Input} name="q"></${Input}>`);
+		await el.mounted;
+		const seen: [string, unknown][] = [];
+		const on = (e: Event) => seen.push([e.type, (e as CustomEvent).detail]);
+		for (const type of ['ds-input', 'OnInput', 'ds-change', 'OnChange']) document.addEventListener(type, on);
+		const field = await typeInto(el, 'hola');
+		field.dispatchEvent(new Event('change', { bubbles: true }));
+		await el.updated;
+		for (const type of ['ds-input', 'OnInput', 'ds-change', 'OnChange']) document.removeEventListener(type, on);
+		expect(seen).toEqual([
+			['ds-input', 'hola'],
+			['OnInput', 'hola'],
+			['ds-change', 'hola'],
+			['OnChange', 'hola']
+		]);
+	});
+
+	test('envía name=value, expone form y vuelve al valor inicial con form.reset()', async () => {
+		const form: HTMLFormElement = fixture(
+			html`<form><${Input} name="email" value="a@b.c"></${Input}></form>`
+		);
+		const el: any = form.querySelector('ds-input');
+		await el.mounted;
+		await el.updated;
+		expect(el.form).toBe(form);
+		expect(new FormData(form).get('email')).toBe('a@b.c');
+		await typeInto(el, 'x@y.z');
+		expect(new FormData(form).get('email')).toBe('x@y.z');
+		form.reset();
+		await el.updated;
+		await el.updated;
+		expect(el.value).toBe('a@b.c');
+		expect(new FormData(form).get('email')).toBe('a@b.c');
+	});
+
+	test('el atributo form asocia el campo a un formulario fuera de su árbol', async () => {
+		const root: HTMLElement = fixture(
+			html`<div><form id="ds-input-f"></form><${Input} name="q" form="ds-input-f" value="x"></${Input}></div>`
+		);
+		const el: any = root.querySelector('ds-input');
+		await el.mounted;
+		await el.updated;
+		expect(new FormData(root.querySelector('form')!).get('q')).toBe('x');
+	});
+
+	test('refleja la validez nativa: required y pattern', async () => {
+		const form: HTMLFormElement = fixture(
+			html`<form><${Input} name="zip" pattern="[0-9]{5}" required></${Input}></form>`
+		);
+		const el: any = form.querySelector('ds-input');
+		await el.mounted;
+		await el.updated;
+		expect(el.validity.valueMissing).toBe(true);
+		expect(form.checkValidity()).toBe(false);
+		await typeInto(el, '12a');
+		expect(el.validity.patternMismatch).toBe(true);
+		await typeInto(el, '12345');
+		expect(form.checkValidity()).toBe(true);
+	});
+
+	test('un fieldset deshabilitado deshabilita el input interno y lo excluye del formulario', async () => {
+		const form: HTMLFormElement = fixture(
+			html`<form><fieldset disabled><${Input} name="q" value="x"></${Input}></fieldset></form>`
+		);
+		const el: any = form.querySelector('ds-input');
+		await el.mounted;
+		await el.updated;
+		await el.updated;
+		expect(el.shadowRoot.querySelector('input').disabled).toBe(true);
+		expect(el.disabled).toBe(false);
+		expect(new FormData(form).has('q')).toBe(false);
+	});
+});

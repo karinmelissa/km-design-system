@@ -19,12 +19,18 @@ export const SelectT = {
 	ariaLabel: {
 		type: String,
 		reflect: true,
-		value: 'select'
+		value: (): string => 'select'
+	},
+	/** Name submitted with the form (the element is form-associated). */
+	name: {
+		type: String,
+		reflect: true,
+		value: (): string => ''
 	},
 	label: {
 		type: String,
 		reflect: true,
-		value: (): string | null => null
+		value: (): string => ''
 	},
 	helperText: {
 		type: String,
@@ -44,7 +50,7 @@ export const SelectT = {
 	disabled: {
 		type: Boolean,
 		reflect: true,
-		value: false
+		value: (): boolean => false
 	},
 	options: {
 		type: Array,

@@ -14,7 +14,8 @@ _Generated from `custom-elements.json` by `pnpm run docs`. Do not edit this sect
 | `required` | `required` | `boolean` | `false` | yes |
 | `variant` | `variant` | `'string' \| 'number'` | `"string"` | yes |
 | `ariaLabel` | `aria-label` | `string` | `"select"` | yes |
-| `label` | `label` | `string \| null` | `null` | yes |
+| `name` | `name` | `string` | `""` | yes |
+| `label` | `label` | `string` | `""` | yes |
 | `helperText` | `helper-text` | `string` | `""` | yes |
 | `isOpen` | `is-open` | `boolean` | `false` | yes |
 | `error` | `error` | `boolean` | `false` | yes |
@@ -28,8 +29,10 @@ _Generated from `custom-elements.json` by `pnpm run docs`. Do not edit this sect
 
 | Event | Type | Description |
 |---|---|---|
-| `ChangeSelect` | `CustomEvent` |  |
-| `SearchSelect` | `CustomEvent` |  |
+| `ds-change` | `CustomEvent<{ value: string; label: string }>` |  |
+| `ds-search` | `CustomEvent<{ query: string }>` |  |
+| `ChangeSelect` | `CustomEvent<{ value: string; label: string }>` | Deprecated: Use `ds-change`; removed in 3.0. |
+| `SearchSelect` | `CustomEvent<{ query: string }>` | Deprecated: Use `ds-search`; removed in 3.0. |
 
 #### CSS custom properties
 
@@ -66,7 +69,7 @@ _Generated from `custom-elements.json` by `pnpm run docs`. Do not edit this sect
 |---|---|---|---|---|
 | `key` | `key` | `string` | `""` | yes |
 | `value` | `value` | `string` | `""` | yes |
-| `label` | `label` | `string \| null` | `""` | yes |
+| `label` | `label` | `string` | `""` | yes |
 | `selected` | `selected` | `boolean` | `false` | yes |
 | `active` | `active` | `boolean` | `false` | yes |
 
@@ -74,7 +77,8 @@ _Generated from `custom-elements.json` by `pnpm run docs`. Do not edit this sect
 
 | Event | Type | Description |
 |---|---|---|
-| `OptionClick` | `CustomEvent` |  |
+| `ds-option-click` | `CustomEvent` |  |
+| `OptionClick` | `CustomEvent` | Deprecated: Use `ds-option-click`; removed in 3.0. |
 
 #### Slots
 

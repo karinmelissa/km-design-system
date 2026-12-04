@@ -7,7 +7,7 @@ export const AlertT = {
   show: {
   type: Boolean,
   reflect: true,
-  value: true,
+  value: (): boolean => true,
 },
 type: {
   type: String,
@@ -17,6 +17,6 @@ type: {
 closeButton: {
   type: Boolean,
   reflect: true,
-  value: false,
+  value: (): boolean => false,
 },
 }

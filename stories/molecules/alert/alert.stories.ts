@@ -1,7 +1,7 @@
 import { define } from '@atomico/storybook';
 import { Alert } from '@karinmelissa/ds-alert';
 import '@karinmelissa/ds-button';
-import { html } from 'atomico';
+import { html } from '@karinmelissa/config/html';
 import { expect, fn, waitFor } from 'storybook/test';
 import { part, shadowOf } from '../../shadow';
 
@@ -16,7 +16,7 @@ const { args, argTypes } = define(Alert, {
 	},
 });
 
-type AlertArgs = typeof Alert.props & { content: string; withActions: boolean; onCloseAlert: () => void };
+type AlertArgs = typeof Alert.props & { content: string; withActions: boolean; onDsClose: () => void };
 
 export default {
 	title: 'Molecules/Alert',
@@ -28,7 +28,7 @@ export default {
 		show: true,
 		content: 'Your profile was updated. The changes are visible to your team.',
 		withActions: false,
-		onCloseAlert: fn(),
+		onDsClose: fn(),
 	},
 	argTypes,
 	render: (props: AlertArgs) =>
@@ -37,7 +37,7 @@ export default {
 			title=${props.title}
 			show=${props.show}
 			closeButton=${props.closeButton}
-			onCloseAlert=${props.onCloseAlert}
+			onds-close=${props.onDsClose}
 		>
 			<div slot="content">${props.content}</div>
 			${props.withActions
@@ -63,7 +63,7 @@ export const Dismissible = {
 		await expect(part(root, '[role="status"]')).toBeVisible();
 		await userEvent.click(part(root, 'button.close-icon'));
 		await waitFor(() => expect(root.querySelector('.alert-wrapper')).toBeNull());
-		await expect(args.onCloseAlert).toHaveBeenCalledTimes(1);
+		await expect(args.onDsClose).toHaveBeenCalledTimes(1);
 	},
 };
 

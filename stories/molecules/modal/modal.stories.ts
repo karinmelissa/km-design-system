@@ -1,6 +1,6 @@
 import { define } from '@atomico/storybook';
 import { Modal } from '@karinmelissa/ds-modal';
-import { html } from 'atomico';
+import { html } from '@karinmelissa/config/html';
 import { expect, fn, waitFor } from 'storybook/test';
 import { part, shadowOf } from '../../shadow';
 
@@ -14,7 +14,7 @@ const { args, argTypes } = define(Modal, {
 	},
 });
 
-type ModalArgs = typeof Modal.props & { content: string; withFooter: boolean; onCloseModal: () => void };
+type ModalArgs = typeof Modal.props & { content: string; withFooter: boolean; onDsClose: () => void };
 
 export default {
 	title: 'Molecules/Modal',
@@ -26,11 +26,11 @@ export default {
 		open: true,
 		content: 'The project and its 12 files will be deleted for everyone on your team.',
 		withFooter: true,
-		onCloseModal: fn(),
+		onDsClose: fn(),
 	},
 	argTypes,
 	render: (props: ModalArgs) =>
-		html`<ds-modal title=${props.title} subtitle=${props.subtitle} open=${props.open} onCloseModal=${props.onCloseModal}>
+		html`<ds-modal title=${props.title} subtitle=${props.subtitle} open=${props.open} onds-close=${props.onDsClose}>
 			${props.content}
 			${props.withFooter
 				? html`<div slot="footer">
@@ -57,7 +57,7 @@ export const CloseWithButton = {
 		await userEvent.click(part(close.shadowRoot as ShadowRoot, 'button'));
 		await waitFor(() => expect(dialog.open).toBe(false));
 		await expect(host).not.toHaveAttribute('open');
-		await expect(args.onCloseModal).toHaveBeenCalledTimes(1);
+		await expect(args.onDsClose).toHaveBeenCalledTimes(1);
 	},
 };
 
@@ -74,7 +74,7 @@ export const EscapeCloses = {
 		dialog.dispatchEvent(new Event('cancel', { cancelable: true }));
 		await waitFor(() => expect(dialog.open).toBe(false));
 		await expect(host).not.toHaveAttribute('open');
-		await expect(args.onCloseModal).toHaveBeenCalledTimes(1);
+		await expect(args.onDsClose).toHaveBeenCalledTimes(1);
 	},
 };
 

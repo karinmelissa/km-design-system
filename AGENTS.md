@@ -43,6 +43,7 @@ pnpm run docs                 # README API sections + llms.txt from the manifest
 pnpm run test:stories         # every story as a test in Chrome: render + play + axe
 pnpm run check:components     # the component contract (CI)
 pnpm run check:tokens         # every var(--x) a component reads exists (CI, after a build)
+pnpm run check:jsx-types      # the generated ./jsx types compile in a React 19 usage (CI)
 pnpm run lint && pnpm run typecheck
 pnpm run storybook            # http://localhost:6006 (MCP server at /mcp)
 ```
@@ -52,10 +53,21 @@ before running story tests or docs after changing a component.
 
 ## Conventions
 
-- **Atomico, not React:** `c(Component)`, `Component.props = {...}` with
-  `{ type, reflect, value }`, hooks from `atomico` (`useProp`, `useEvent`, `useRef`…),
-  `<host shadowDom>`. Register in `src/index.tsx` with a
-  `customElements.get` guard.
+- **Atomico 2, not React:** `export const X = c(XView, { props: XT, styles: [...] })`
+  (`form: true` for form fields), with `XT` in `<Name>.type.ts` as
+  `{ type, reflect, value }` and **every default `value` written as a function**
+  (`value: (): boolean => false`; a literal default is ignored). Type the view with
+  `InferProps<typeof XT>`; there are no `Props`/`Host` types and no `X.props =`. Hooks from
+  `atomico` (`useProp`, `useEvent`, `useRef`, `useSlot`, `useInternals`…), `<host shadowDom>`.
+  Register in `src/index.tsx` with a `customElements.get` guard.
+- **Specs and stories** use `html` from `@karinmelissa/config/html` and `fixture` from
+  `@karinmelissa/config/test-dom` (Atomico 2.2.0 dropped `html` and its `h` loses positional
+  children, which breaks `atomico/test-dom`).
+- **No framework wrappers:** packages publish the element plus `./jsx` (React 19 JSX types
+  generated from the manifest). Never add `@atomico/react`/`@atomico/vue` or `--wrappers`.
+- **Form fields** (`ds-input`, `ds-checkbox`, `ds-select`) are form-associated: value through
+  `internals.setFormValue`, `useFormReset`, `useFormDisabled`, validity with
+  `internals.setValidity` (see `src/components/form.ts`).
 - **Styles are CSS-in-TS** (`css` from atomico) in `src/css/<name>.style.ts`.
   **No SCSS, no CSS Modules, no BEM files**: global "frontend conventions" that ask
   for them do not apply to this repository.
@@ -65,8 +77,10 @@ before running story tests or docs after changing a component.
   hard-code colours, and never reference primitive palette steps from a component.
 - **Naming:** package `@karinmelissa/ds-<kebab>`, tag `<ds-<kebab>>`, files
   `<Name>.tsx`, `<Name>.type.ts`, `<Name>.spec.tsx`, `css/<name>.style.ts`.
-- **Events:** `useEvent('<PascalName>', { bubbles: true, composed: true })`. Existing
-  names are kept for compatibility (`ChangeCheckbox`, `ClickChip`, `OnInput`…).
+- **Events:** `useEvent('ds-<verb>', { bubbles: true, composed: true })` (`ds-change`,
+  `ds-input`, `ds-click`, `ds-close`, `ds-search`…), with a typed `detail`. The 1.x names
+  (`ChangeCheckbox`, `ClickChip`, `OnInput`…) are dispatched right after, as `@deprecated`
+  aliases, until 3.0; never add a new non-`ds-` name (the contract check fails).
 - **Accessibility is a gate:** roles, `aria-*` and keyboard support in the component;
   axe runs on every story in CI.
 - **Changesets:** every change to a published package needs one (`.changeset/*.md`).
@@ -96,7 +110,10 @@ before running story tests or docs after changing a component.
   labels). `color-contrast` is disabled only in story tests until the tokens change.
 - `ds-button` in `loading` loses its accessible name unless `ariaLabel` is set.
 - Components still on v1 tokens: migrating them to the v2 semantic roles is pending.
-- Atomico 2 and @atomico/exports 2 are deliberately deferred (breaking changes for consumers).
+- Atomico 2.2.0 defects worked around locally: `h()` drops positional children (helpers in
+  `packages/config`, decorator in `.storybook/atomico-decorator.js`) and core `useSlot`
+  throws when its slot is not rendered (ds-alert reads the slot on demand instead).
+- `@atomico/storybook` 2.6 is written for Atomico 1: only its `define()` (argTypes) is used.
 
 ## Storybook
 

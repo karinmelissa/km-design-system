@@ -1,4 +1,4 @@
-import { decorator } from '@atomico/storybook';
+import { withAtomico } from './atomico-decorator';
 import { MINIMAL_VIEWPORTS } from 'storybook/viewport';
 import theme from './uikit-theming';
 import {
@@ -8,16 +8,6 @@ import {
 	DEFAULT_THEME,
 } from './theme-decorators';
 
-// @atomico/storybook's decorator reads parameters.fileName and
-// parameters.docs.source, which Storybook sets in the UI but not when stories run
-// as tests (@storybook/addon-vitest). Fill them in so it works in both.
-const atomicoDecorator = decorator({ source: 'html' });
-const withAtomico = (Story, context) => {
-	context.parameters.fileName ??= '';
-	context.parameters.docs ??= {};
-	context.parameters.docs.source ??= {};
-	return atomicoDecorator(Story, context);
-};
 
 const preview = {
 	decorators: [withAtomico, withBrandTheme(), withColorMode],

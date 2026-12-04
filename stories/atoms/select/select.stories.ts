@@ -1,6 +1,6 @@
 import { define } from '@atomico/storybook';
 import { Select } from '@karinmelissa/ds-select';
-import { html } from 'atomico';
+import { html } from '@karinmelissa/config/html';
 import { expect, fn, waitFor } from 'storybook/test';
 import { part, shadowOf } from '../../shadow';
 
@@ -22,8 +22,8 @@ const { argTypes } = define(Select, {
 });
 
 type SelectArgs = typeof Select.props & {
-	onChangeSelect: () => void;
-	onSearchSelect: () => void;
+	onDsChange: () => void;
+	onDsSearch: () => void;
 };
 
 const fruits = [
@@ -49,8 +49,8 @@ export default {
 		isFilterable: false,
 		variant: 'string',
 		options: fruits,
-		onChangeSelect: fn(),
-		onSearchSelect: fn(),
+		onDsChange: fn(),
+		onDsSearch: fn(),
 	},
 	argTypes,
 	render: (props: SelectArgs) =>
@@ -67,8 +67,8 @@ export default {
 			isFilterable=${props.isFilterable}
 			variant=${props.variant}
 			options=${props.options}
-			onChangeSelect=${props.onChangeSelect}
-			onSearchSelect=${props.onSearchSelect}
+			onds-change=${props.onDsChange}
+			onds-search=${props.onDsSearch}
 		></ds-select>`,
 	parameters: {
 		docs: { canvas: { sourceState: 'shown' } },
@@ -115,7 +115,7 @@ export const Filterable = {
 		await userEvent.type(part(root, '[role="combobox"]'), 'ban');
 		await waitFor(() => expect(root.querySelectorAll('ds-select-option')).toHaveLength(1));
 		await expect(part(root, 'ds-select-option')).toHaveTextContent('Banana');
-		await expect(args.onSearchSelect).toHaveBeenCalled();
+		await expect(args.onDsSearch).toHaveBeenCalled();
 	},
 };
 
@@ -135,8 +135,8 @@ export const KeyboardSelection = {
 		await userEvent.keyboard('{Enter}');
 		await waitFor(() => expect((host as SelectHost).value).toBe('banana'));
 		await expect(combobox).toHaveAttribute('aria-expanded', 'false');
-		await expect(args.onChangeSelect).toHaveBeenCalledTimes(1);
-		await expect(args.onChangeSelect.mock.calls[0][0].detail).toEqual({
+		await expect(args.onDsChange).toHaveBeenCalledTimes(1);
+		await expect(args.onDsChange.mock.calls[0][0].detail).toEqual({
 			value: 'banana',
 			label: 'Banana',
 		});
@@ -155,7 +155,7 @@ export const EscapeCloses = {
 		await waitFor(() => expect(combobox).toHaveAttribute('aria-expanded', 'false'));
 		// Escape keeps the chosen option and dispatches nothing
 		await expect((host as SelectHost).value).toBe('cherry');
-		await expect(args.onChangeSelect).not.toHaveBeenCalled();
+		await expect(args.onDsChange).not.toHaveBeenCalled();
 	},
 };
 
@@ -209,5 +209,35 @@ export const Disabled = {
 	play: async ({ canvasElement }) => {
 		const { root } = await shadowOf(canvasElement, 'ds-select');
 		await expect(part(root, '[role="combobox"]')).toBeDisabled();
+	},
+};
+
+export const InForm = {
+	args: { label: 'Fruit', helperText: 'Required', required: true },
+	render: (props: SelectArgs) =>
+		html`<form aria-label="Order" onsubmit=${(e: Event) => e.preventDefault()}>
+			<ds-select
+				name="fruit"
+				label=${props.label}
+				placeholder=${props.placeholder}
+				helperText=${props.helperText}
+				required=${props.required}
+				options=${props.options}
+				onds-change=${props.onDsChange}
+			></ds-select>
+			<button type="reset">Reset</button>
+		</form>`,
+	play: async ({ canvasElement, userEvent }) => {
+		// form-associated: required validity, submitted value and form.reset()
+		const form = canvasElement.querySelector('form') as HTMLFormElement;
+		const { host, root } = await shadowOf(canvasElement, 'ds-select');
+		await expect(form.checkValidity()).toBe(false);
+		part(root, '[role="combobox"]').focus();
+		await userEvent.keyboard('{ArrowDown}{ArrowDown}{Enter}');
+		await waitFor(() => expect(new FormData(form).get('fruit')).toBe('banana'));
+		await expect(form.checkValidity()).toBe(true);
+		await userEvent.click(form.querySelector('button[type="reset"]') as HTMLButtonElement);
+		await waitFor(() => expect((host as SelectHost).value).toBe(''));
+		await expect(new FormData(form).has('fruit')).toBe(false);
 	},
 };

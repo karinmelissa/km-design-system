@@ -1,6 +1,6 @@
 import { define } from '@atomico/storybook';
 import { Button } from '@karinmelissa/ds-button';
-import { html } from 'atomico';
+import { html } from '@karinmelissa/config/html';
 import { expect, fn, waitFor } from 'storybook/test';
 import { part, shadowOf } from '../../shadow';
 

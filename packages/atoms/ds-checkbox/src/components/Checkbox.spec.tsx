@@ -1,5 +1,5 @@
-import { html } from 'atomico';
-import { fixture } from 'atomico/test-dom';
+import { html } from '@karinmelissa/config/html';
+import { fixture } from '@karinmelissa/config/test-dom';
 import { Checkbox } from '../index';
 import { describe, test, expect } from 'vitest';
 
@@ -139,5 +139,84 @@ describe('Checkbox', () => {
 			await el.updated;
 			expect(detail).toEqual({ checked: true, value: "yes", name: "terms" });
 		});
+	});
+});
+
+describe('ds-checkbox 2.0', () => {
+	const formWith = async (inner: unknown) => {
+		const form: HTMLFormElement = fixture(html`<form>${inner}</form>`);
+		const el: any = form.querySelector('ds-checkbox');
+		await el.mounted;
+		await el.updated;
+		return { form, el, box: () => el.shadowRoot.querySelector('[role="checkbox"]') as HTMLElement };
+	};
+
+	test('emite ds-change y después ChangeCheckbox (deprecado) con el mismo detail', async () => {
+		const el: any = fixture(html`<${Checkbox} name="t" value="y"></${Checkbox}>`);
+		await el.mounted;
+		const seen: [string, unknown][] = [];
+		const on = (e: Event) => seen.push([e.type, (e as CustomEvent).detail]);
+		document.addEventListener('ds-change', on);
+		document.addEventListener('ChangeCheckbox', on);
+		el.shadowRoot.querySelector('[role="checkbox"]').click();
+		await el.updated;
+		document.removeEventListener('ds-change', on);
+		document.removeEventListener('ChangeCheckbox', on);
+		const detail = { checked: true, value: 'y', name: 't' };
+		expect(seen).toEqual([
+			['ds-change', detail],
+			['ChangeCheckbox', detail]
+		]);
+	});
+
+	test('envía name=value solo mientras está marcado (value por defecto "on")', async () => {
+		const { form, box } = await formWith(html`<${Checkbox} name="terms"></${Checkbox}>`);
+		expect(new FormData(form).has('terms')).toBe(false);
+		box().click();
+		await (form.querySelector('ds-checkbox') as any).updated;
+		expect(new FormData(form).get('terms')).toBe('on');
+	});
+
+	test('form.reset() vuelve al estado inicial sin emitir eventos', async () => {
+		const { form, el, box } = await formWith(
+			html`<${Checkbox} name="terms" value="yes" checked></${Checkbox}>`
+		);
+		box().click();
+		await el.updated;
+		expect(el.checked).toBe(false);
+		let events = 0;
+		el.addEventListener('ds-change', () => events++);
+		form.reset();
+		await el.updated;
+		await el.updated;
+		expect(el.checked).toBe(true);
+		expect(new FormData(form).get('terms')).toBe('yes');
+		expect(events).toBe(0);
+	});
+
+	test('un fieldset deshabilitado lo deshabilita sin cambiar la prop disabled', async () => {
+		const form: HTMLFormElement = fixture(
+			html`<form><fieldset><${Checkbox} name="terms"></${Checkbox}></fieldset></form>`
+		);
+		const el: any = form.querySelector('ds-checkbox');
+		await el.mounted;
+		form.querySelector('fieldset')!.disabled = true;
+		await el.updated;
+		await el.updated;
+		const box = el.shadowRoot.querySelector('[role="checkbox"]');
+		expect(box.getAttribute('aria-disabled')).toBe('true');
+		box.click();
+		await el.updated;
+		expect(el.checked).toBe(false);
+		expect(el.disabled).toBe(false);
+	});
+
+	test('required sin marcar invalida el formulario', async () => {
+		const { form, el, box } = await formWith(html`<${Checkbox} name="terms" required></${Checkbox}>`);
+		expect(form.checkValidity()).toBe(false);
+		expect(el.validity.valueMissing).toBe(true);
+		box().click();
+		await el.updated;
+		expect(form.checkValidity()).toBe(true);
 	});
 });

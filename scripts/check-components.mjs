@@ -49,6 +49,23 @@ for (const level of LEVELS) {
     if (!manifest) fail(`custom-elements.json missing: run pnpm run build-all`);
     else if (!tags.includes(tag)) fail(`custom-elements.json does not declare <${tag}>`);
     if (!(read(path.join(pkgDir, "README.md")) ?? "").includes("<!-- api:start -->")) fail(`README.md needs the API section: run pnpm run docs`);
+
+    // Atomico 2 shape (2.0): config passed to c(), ds-* events, no wrappers, ./jsx types
+    const code = src
+      .filter((f) => /\.tsx?$/.test(f) && !/\.(spec|test)\.tsx?$/.test(f))
+      .map((f) => ({ f, text: read(path.join(pkgDir, "src", f)) ?? "" }));
+    for (const { f, text } of code) {
+      if (/\w+\.(props|styles)\s*=/.test(text))
+        fail(`src/${f}: Atomico 1 shape (X.props = / X.styles =); pass them to c(view, { props, styles })`);
+      for (const m of text.matchAll(/useEvent(?:<[^>]*>)?\(\s*['"]([A-Za-z-]+)['"]/g)) {
+        const deprecatedAlias = /@deprecated/.test(text.slice(Math.max(0, m.index - 200), m.index));
+        if (!m[1].startsWith("ds-") && !deprecatedAlias)
+          fail(`src/${f}: event "${m[1]}" must be named ds-<verb> (1.x names only as @deprecated aliases)`);
+      }
+    }
+    if (pkg.peerDependencies?.["@atomico/react"] || pkg.peerDependencies?.["@atomico/vue"])
+      fail(`no framework wrappers: remove the @atomico/react / @atomico/vue peers`);
+    if (manifest && !pkg.exports?.["./jsx"]) fail(`package.json must export ./jsx: run pnpm run build-all`);
   }
 }
 

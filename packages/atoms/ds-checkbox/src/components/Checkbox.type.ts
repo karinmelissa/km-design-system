@@ -2,41 +2,46 @@ export const CheckboxT = {
 	checked: {
 		type: Boolean,
 		reflect: true,
-		value: false,
+		value: (): boolean => false
 	},
 	disabled: {
 		type: Boolean,
 		reflect: true,
-		value: false,
+		value: (): boolean => false
 	},
 	indeterminate: {
 		type: Boolean,
 		reflect: true,
-		value: false,
+		value: (): boolean => false
+	},
+	required: {
+		type: Boolean,
+		reflect: true,
+		value: (): boolean => false
 	},
 	label: {
 		type: String,
 		reflect: true,
-		value: '',
+		value: (): string => ''
 	},
 	helperText: {
 		type: String,
 		reflect: true,
-		value: '',
+		value: (): string => ''
 	},
 	labelPosition: {
 		type: String,
 		reflect: true,
-		value: (): 'left' | 'right' => 'right',
+		value: (): 'left' | 'right' => 'right'
 	},
 	name: {
 		type: String,
 		reflect: true,
-		value: '',
+		value: (): string => ''
 	},
 	value: {
 		type: String,
 		reflect: true,
-		value: '',
-	},
+		value: (): string => 'on'
+	}
 };

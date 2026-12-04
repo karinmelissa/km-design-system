@@ -1,9 +1,23 @@
-import { c, useRef, useProp, useEvent, useState, useEffect, useHost } from 'atomico';
-import type { Props, Host } from 'atomico';
+import {
+	c,
+	useRef,
+	useProp,
+	useEvent,
+	useState,
+	useEffect,
+	useHost,
+	useFormReset,
+	useFormDisabled,
+	type InferProps
+} from 'atomico';
+import { useFormField } from './form';
 import { selectHostVartStyle, selectStyle } from '../css/select.style';
 import { SelectT, type SelectOptionData } from './Select.type';
 import { useClickListenerEffect } from './hooks';
 import { SelectOption } from './SelectOption';
+
+export type SelectChangeDetail = { value: string; label: string };
+export type SelectSearchDetail = { query: string };
 
 /**
  * Whether the list can be anchored to the combobox with CSS anchor positioning
@@ -21,9 +35,10 @@ export const canAnchor = (): boolean =>
  * Select / combobox following the ARIA APG combobox pattern: the chosen option is
  * derived from `value` + `options`, events fire only on user action, and the
  * active option is exposed with `aria-activedescendant` while focus stays on the
- * combobox.
+ * combobox. Form-associated: submits `name=value`, restores its initial value on
+ * form reset, follows a disabled fieldset and reports `required`.
  */
-function SelectComponent({
+function SelectView({
 	disabled,
 	ariaLabel,
 	helperText,
@@ -36,26 +51,25 @@ function SelectComponent({
 	isFilterable,
 	placeholder,
 	variant
-}: Props<typeof SelectComponent.props>): Host<{
-	onChangeSelect: CustomEvent<{ value: string; label: string }>;
-	onSearchSelect: CustomEvent<{ query: string }>;
-}> {
+}: InferProps<typeof SelectT>) {
 	const host = useHost();
+	const internals = useFormField();
+	const inputRef = useRef<HTMLInputElement>();
 	const listRef = useRef<HTMLUListElement>();
 	const [, setValue] = useProp<string>('value');
 	const [, setIsOpen] = useProp<boolean>('isOpen');
 	const [query, setQuery] = useState('');
 	const [activeIndex, setActiveIndex] = useState(-1);
 	const [anchored] = useState(canAnchor);
+	const [fieldsetDisabled, setFieldsetDisabled] = useState(false);
+	const isDisabled = Boolean(disabled || fieldsetDisabled);
 
-	const dispatchChange = useEvent<{ value: string; label: string }>('ChangeSelect', {
-		bubbles: true,
-		composed: true
-	});
-	const dispatchSearch = useEvent<{ query: string }>('SearchSelect', {
-		bubbles: true,
-		composed: true
-	});
+	const eventInit = { bubbles: true, composed: true };
+	const dispatchChange = useEvent<SelectChangeDetail>('ds-change', eventInit);
+	const dispatchSearch = useEvent<SelectSearchDetail>('ds-search', eventInit);
+	/** @deprecated 1.x names, dispatched until 3.0 */
+	const dispatchLegacyChange = useEvent<SelectChangeDetail>('ChangeSelect', eventInit);
+	const dispatchLegacySearch = useEvent<SelectSearchDetail>('SearchSelect', eventInit);
 
 	const all: SelectOptionData[] = Array.isArray(options) ? options : [];
 	const isNumber = variant === 'number';
@@ -74,7 +88,7 @@ function SelectComponent({
 	const startIndex = chosenIndex >= 0 ? chosenIndex : isFilterable ? -1 : 0;
 
 	const open = (index: number) => {
-		if (disabled) return;
+		if (isDisabled) return;
 		setIsOpen(true);
 		setActiveIndex(index);
 	};
@@ -89,8 +103,30 @@ function SelectComponent({
 		const changed = option.value !== value;
 		setValue(option.value);
 		close();
-		if (changed) dispatchChange({ value: option.value, label: option.label });
+		if (!changed) return;
+		const detail = { value: option.value, label: option.label };
+		dispatchChange(detail);
+		dispatchLegacyChange(detail);
 	};
+
+	// Value to restore on form reset: the first value, set or preselected
+	const [initialValue] = useState(
+		() => value || (Array.isArray(options) ? options.find((option) => option.selected)?.value : '') || ''
+	);
+	useFormReset(() => {
+		setValue(initialValue);
+		close();
+	});
+	useFormDisabled((state: boolean) => setFieldsetDisabled(Boolean(state)));
+
+	useEffect(() => {
+		internals.setFormValue(value || null);
+		if (required && !value) {
+			internals.setValidity({ valueMissing: true }, 'Selecciona una opción.', inputRef.current);
+		} else {
+			internals.setValidity({});
+		}
+	}, [value, required]);
 
 	// An option marked `selected` sets the initial value, as a default, without an event
 	useEffect(() => {
@@ -122,14 +158,14 @@ function SelectComponent({
 	});
 
 	const toggle = () => {
-		if (disabled) return;
+		if (isDisabled) return;
 		if (isOpen) {
 			if (!isFilterable) close();
 		} else open(startIndex);
 	};
 
 	const onKeyDown = (event: KeyboardEvent) => {
-		if (disabled) return;
+		if (isDisabled) return;
 		const last = visible.length - 1;
 		switch (event.key) {
 			case 'ArrowDown':
@@ -177,6 +213,7 @@ function SelectComponent({
 		// list autocomplete with automatic selection: Enter picks the first match
 		setActiveIndex(next ? 0 : -1);
 		dispatchSearch({ query: next });
+		dispatchLegacySearch({ query: next });
 	};
 
 	// Numeric variant: digits only, and never above the largest option
@@ -203,6 +240,7 @@ function SelectComponent({
 			<div className="input-wrapper">
 				{label && label.length > 0 && <label htmlFor="select-input">{label}</label>}
 				<input
+					ref={inputRef}
 					id="select-input"
 					role="combobox"
 					aria-label={label ? undefined : ariaLabel}
@@ -214,7 +252,7 @@ function SelectComponent({
 					aria-describedby={helperText ? 'select-helper' : undefined}
 					aria-required={required ? 'true' : undefined}
 					aria-invalid={error ? 'true' : undefined}
-					disabled={disabled}
+					disabled={isDisabled}
 					className={`${isOpen ? 'isOpen ' : ''}${chosen ? 'has-value' : ''}`}
 					type={isFilterable ? 'text' : 'button'}
 					inputmode={isNumber ? 'numeric' : 'text'}
@@ -257,7 +295,7 @@ function SelectComponent({
 							value={option.value}
 							selected={option.value === value}
 							active={index === active}
-							onOptionClick={() => pick(option)}
+							onds-option-click={() => pick(option)}
 						>
 							{option.label}
 						</SelectOption>
@@ -273,8 +311,8 @@ function SelectComponent({
 	);
 }
 
-SelectComponent.props = SelectT;
-
-SelectComponent.styles = [selectHostVartStyle, selectStyle];
-
-export const Select = c(SelectComponent);
+export const Select = c(SelectView, {
+	props: SelectT,
+	styles: [selectHostVartStyle, selectStyle],
+	form: true
+});

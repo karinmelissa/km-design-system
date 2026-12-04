@@ -10,7 +10,7 @@
     "start": "vite",
     "build:types": "tsc -p tsconfig.build.json",
     "build:compile": "library \"src/**/*\"",
-    "build:exports": "exports \"lib/**/*\" \"types/**/*\" --wrappers",
+    "build:exports": "exports \"lib/**/*\" \"types/**/*\"",
     "build": "pnpm run build:types && pnpm run build:compile && pnpm run build:exports",
     "test": "vitest run",
     "test:watch": "vitest",
@@ -19,7 +19,6 @@
     "typecheck": "tsc -p tsconfig.build.json --noEmit --emitDeclarationOnly false"
   },
   "dependencies": {
-    "@atomico/hooks": "catalog:",
     "@karinmelissa/ds-button": "workspace:^",
     "atomico": "catalog:"
   },
@@ -33,56 +32,26 @@
     "vite": "catalog:",
     "vitest": "catalog:"
   },
-  "peerDependencies": {
-    "@atomico/react": "catalog:",
-    "@atomico/vue": "catalog:"
-  },
-  "peerDependenciesMeta": {
-    "@atomico/react": {
-      "optional": true
-    },
-    "@atomico/vue": {
-      "optional": true
-    }
-  },
   "exports": {
     ".": {
       "types": "./types/index.d.ts",
       "default": "./lib/index.js"
     },
-    "./react": {
-      "types": "./wrapper/react.d.ts",
-      "default": "./wrapper/react.js"
-    },
-    "./preact": {
-      "types": "./wrapper/preact.d.ts",
-      "default": "./wrapper/preact.js"
-    },
-    "./vue": {
-      "types": "./wrapper/vue.d.ts",
-      "default": "./wrapper/vue.js"
-    },
     "./components/Modal": {
       "types": "./types/components/Modal.d.ts",
       "default": "./lib/components/Modal.js"
+    },
+    "./jsx": {
+      "types": "./types/jsx.d.ts"
     }
   },
   "typesVersions": {
     "*": {
-      "index": [
-        "./types/index.d.ts"
-      ],
-      "react": [
-        "wrapper/react.d.ts"
-      ],
-      "preact": [
-        "wrapper/preact.d.ts"
-      ],
-      "vue": [
-        "wrapper/vue.d.ts"
-      ],
       "components/Modal": [
         "types/components/Modal.d.ts"
+      ],
+      "jsx": [
+        "types/jsx.d.ts"
       ]
     }
   },
@@ -91,7 +60,6 @@
   "files": [
     "lib",
     "types",
-    "wrapper",
     "custom-elements.json"
   ]
 }

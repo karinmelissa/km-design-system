@@ -363,7 +363,8 @@ _Generated from `custom-elements.json` by `pnpm run docs`. Do not edit this sect
 
 | Event | Type | Description |
 |---|---|---|
-| `ClickChip` | `CustomEvent` |  |
+| `ds-click` | `CustomEvent<{ selected: boolean }>` |  |
+| `ClickChip` | `CustomEvent<{ selected: boolean }>` | Deprecated: Use `ds-click`; removed in 3.0. |
 
 #### Slots
 

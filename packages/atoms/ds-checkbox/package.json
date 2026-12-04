@@ -10,7 +10,7 @@
     "start": "vite",
     "build:types": "tsc -p tsconfig.build.json",
     "build:compile": "library \"src/**/*\"",
-    "build:exports": "exports \"lib/**/*\" \"types/**/*\" --wrappers",
+    "build:exports": "exports \"lib/**/*\" \"types/**/*\"",
     "build": "pnpm run build:types && pnpm run build:compile && pnpm run build:exports",
     "test": "vitest run",
     "test:watch": "vitest",
@@ -18,7 +18,6 @@
     "typecheck": "tsc -p tsconfig.build.json --noEmit --emitDeclarationOnly false"
   },
   "dependencies": {
-    "@atomico/hooks": "catalog:",
     "atomico": "catalog:"
   },
   "devDependencies": {
@@ -31,30 +30,10 @@
     "vite": "catalog:",
     "vitest": "catalog:"
   },
-  "peerDependencies": {
-    "@atomico/react": "catalog:",
-    "@atomico/vue": "catalog:"
-  },
-  "peerDependenciesMeta": {
-    "@atomico/react": {
-      "optional": true
-    },
-    "@atomico/vue": {
-      "optional": true
-    }
-  },
   "exports": {
     ".": {
       "types": "./types/index.d.ts",
       "default": "./lib/index.js"
-    },
-    "./react": {
-      "types": "./wrapper/react.d.ts",
-      "default": "./wrapper/react.js"
-    },
-    "./vue": {
-      "types": "./wrapper/vue.d.ts",
-      "default": "./wrapper/vue.js"
     },
     "./components/Checkbox": {
       "types": "./types/components/Checkbox.d.ts",
@@ -64,13 +43,16 @@
       "types": "./types/components/Checkbox.type.d.ts",
       "default": "./lib/components/Checkbox.type.js"
     },
+    "./components/form": {
+      "types": "./types/components/form.d.ts",
+      "default": "./lib/components/form.js"
+    },
     "./css/checkbox.style": {
       "types": "./types/css/checkbox.style.d.ts",
       "default": "./lib/css/checkbox.style.js"
     },
-    "./preact": {
-      "types": "./wrapper/preact.d.ts",
-      "default": "./wrapper/preact.js"
+    "./jsx": {
+      "types": "./types/jsx.d.ts"
     }
   },
   "types": "types/index.d.ts",
@@ -83,24 +65,20 @@
       "components/Checkbox.type": [
         "types/components/Checkbox.type.d.ts"
       ],
+      "components/form": [
+        "types/components/form.d.ts"
+      ],
       "css/checkbox.style": [
         "types/css/checkbox.style.d.ts"
       ],
-      "react": [
-        "wrapper/react.d.ts"
-      ],
-      "preact": [
-        "wrapper/preact.d.ts"
-      ],
-      "vue": [
-        "wrapper/vue.d.ts"
+      "jsx": [
+        "types/jsx.d.ts"
       ]
     }
   },
   "files": [
     "lib",
     "types",
-    "wrapper",
     "custom-elements.json"
   ]
 }

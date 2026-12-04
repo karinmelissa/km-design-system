@@ -22,7 +22,7 @@ Get, or derive from the request or design and confirm in one short summary:
 - **Name** (kebab-case, without `ds-`) and **level**: atom (no DS dependencies) or molecule
   (composes atoms).
 - **Props:** name, type (literal unions for variants), default, reflect.
-- **Slots**, **events** (PascalCase name + `detail`), **states** (variants, disabled, loading,
+- **Slots**, **events** (`ds-<verb>` name + typed `detail`), **states** (variants, disabled, loading,
   error, empty), **accessibility** (role, keyboard, accessible name).
 - **Tokens:** which v2 semantic roles each visual property uses.
 
@@ -53,9 +53,9 @@ README, the story and a changeset, and adds the root dependency. Never create th
 
 Replace the placeholders in `packages/<level>/ds-<name>/src/`:
 
-- `components/<Name>.type.ts`: the props of step 0 (`{ type, reflect, value }`).
+- `components/<Name>.type.ts`: the props of step 0 (`{ type, reflect, value }`, every `value` a function: `value: (): boolean => false`).
 - `components/<Name>.tsx`: markup in `<host shadowDom>`, roles/aria/keyboard, events with
-  `useEvent('<Event>', { bubbles: true, composed: true })`.
+  `useEvent('ds-<verb>', { bubbles: true, composed: true })`; export with `c(<Name>View, { props, styles })` (`form: true` for a form field).
 - `css/<name>.style.ts`: `--ds-<name>--*` tokens pointing at `--ds-color-*` roles, variants
   via `:host([variant='…'])`.
 - Molecule: add `"@karinmelissa/ds-<atom>": "workspace:*"` and `import '@karinmelissa/ds-<atom>'`
@@ -74,7 +74,8 @@ pnpm --filter @karinmelissa/ds-<name> test:coverage   # 70% thresholds
 ## 5. Stories
 
 Edit `stories/<level>/<name>/<name>.stories.ts` (CSF3): one story per state, every event as a `fn()`
-arg, `play` functions with `shadowOf()`/`part()` from `stories/shadow.ts` for every interaction.
+arg bound as `onds-<verb>=${props.onDsVerb}`, `html` from `@karinmelissa/config/html`, `play` functions
+with `shadowOf()`/`part()` from `stories/shadow.ts` for every interaction.
 
 ## 6. Docs and gates
 

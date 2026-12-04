@@ -14,7 +14,7 @@
   "scripts": {
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build",
-    "build-all": "node scripts/clean-build.mjs && pnpm -r --if-present run build && node scripts/prune-exports.cjs && node scripts/generate-cem.mjs",
+    "build-all": "node scripts/clean-build.mjs && pnpm -r --if-present run build && node scripts/generate-cem.mjs && node scripts/generate-jsx-types.mjs && node scripts/prune-exports.cjs",
     "exports-all": "pnpm -r --if-present run exports",
     "build-exports-all": "pnpm -r --if-present run build-wc",
     "prepublishOnly-all": "pnpm -r --if-present run prepublishOnly",
@@ -30,7 +30,9 @@
     "docs:check": "node scripts/generate-docs.mjs --check",
     "check:components": "node scripts/check-components.mjs",
     "check:tokens": "node scripts/check-tokens.mjs",
-    "new:component": "node scripts/create-component.mjs"
+    "new:component": "node scripts/create-component.mjs",
+    "jsx-types": "node scripts/generate-jsx-types.mjs",
+    "check:jsx-types": "tsc -p scripts/jsx-types-check"
   },
   "devDependencies": {
     "@atomico/exports": "catalog:",
@@ -39,6 +41,7 @@
     "@atomico/vite": "catalog:",
     "@changesets/cli": "^3.1.0",
     "@eslint/js": "^10.0.1",
+    "@karinmelissa/config": "workspace:*",
     "@karinmelissa/ds-alert": "workspace:*",
     "@karinmelissa/ds-button": "workspace:*",
     "@karinmelissa/ds-checkbox": "workspace:*",
@@ -53,6 +56,7 @@
     "@storybook/addon-themes": "11.0.2",
     "@storybook/addon-vitest": "^11.0.2",
     "@storybook/web-components-vite": "11.0.2",
+    "@types/react": "^19.3.3",
     "@vitest/browser": "catalog:",
     "@vitest/browser-playwright": "catalog:",
     "atomico": "catalog:",
@@ -60,6 +64,7 @@
     "eslint-plugin-jsx-a11y": "^6.10.2",
     "eslint-plugin-storybook": "11.0.2",
     "globals": "^17.15.0",
+    "htm": "catalog:",
     "husky": "^9.1.7",
     "jsdom": "^31.0.1",
     "lint-staged": "^17.6.3",

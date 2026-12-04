@@ -1,16 +1,37 @@
-import { c, css, useRef, useEffect, useProp, useEvent, Props } from 'atomico';
+import { c, css, callback, useRef, useEffect, useProp, useEvent, type InferProps } from 'atomico';
 import '@karinmelissa/ds-button';
 
 /**
  * Modal dialog built on the native <dialog> element: `showModal()` provides the
  * backdrop, focus containment, Escape to close and the inert page behind it.
- * Closing (close button or Escape) sets `open` to false, dispatches `CloseModal`
- * and calls the optional `onClose` callback.
+ * Closing (close button or Escape) sets `open` to false, dispatches `ds-close`
+ * (and the deprecated `CloseModal`) and calls the optional `onClose` callback.
  */
-function ModalComponent({ title, subtitle, onClose, open }: Props<typeof ModalComponent.props>) {
+const ModalProps = {
+    title: {
+        type: String,
+        reflect: true,
+        value: (): string => "Modal Title",
+    },
+    subtitle: {
+        type: String,
+        reflect: true,
+        value: (): string => "",
+    },
+    open: {
+        type: Boolean,
+        reflect: true,
+        value: (): boolean => false,
+    },
+    onClose: callback<() => void>(),
+};
+
+function ModalView({ title, subtitle, onClose, open }: InferProps<typeof ModalProps>) {
     const dialogRef = useRef<HTMLDialogElement>();
     const [, setOpen] = useProp<boolean>('open');
-    const dispatchClose = useEvent('CloseModal', { bubbles: true, composed: true });
+    const dispatchClose = useEvent('ds-close', { bubbles: true, composed: true });
+    /** @deprecated 1.x name, dispatched until 3.0 */
+    const dispatchLegacyClose = useEvent('CloseModal', { bubbles: true, composed: true });
 
     useEffect(() => {
         const dialog = dialogRef.current;
@@ -22,6 +43,7 @@ function ModalComponent({ title, subtitle, onClose, open }: Props<typeof ModalCo
     const close = () => {
         setOpen(false);
         dispatchClose();
+        dispatchLegacyClose();
         if (typeof onClose === 'function') onClose();
     };
 
@@ -64,26 +86,8 @@ function ModalComponent({ title, subtitle, onClose, open }: Props<typeof ModalCo
     );
 }
 
-ModalComponent.props = {
-    title: {
-        type: String,
-        reflect: true,
-        value: (): string => "Modal Title",
-    },
-    subtitle: {
-        type: String,
-        reflect: true,
-        value: (): string => "",
-    },
-    open: {
-        type: Boolean,
-        reflect: true,
-        value: false,
-    },
-    onClose: Function,
-};
 
-ModalComponent.styles = [
+const ModalStyles = [
     css`
         .modal {
             padding:20px;
@@ -150,4 +154,4 @@ ModalComponent.styles = [
     `
 ];
 
-export const Modal = c(ModalComponent);
+export const Modal = c(ModalView, { props: ModalProps, styles: ModalStyles });
