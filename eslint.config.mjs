@@ -17,6 +17,7 @@ export default tseslint.config(
       "packages/*/*/types/**",
       "packages/*/*/wrapper/**",
       "packages/*/*/coverage/**",
+      "packages/ds-core/{lib,types,coverage}/**",
       "packages/*/*/dist/**",
       "packages/ds-tokens/build/**",
       "packages/ds-tokens/index.js",

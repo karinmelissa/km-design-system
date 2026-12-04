@@ -1,18 +1,12 @@
-import { c, css, useEvent, type InferProps } from "atomico";
+import { c, useEvent, type InferProps } from "atomico";
+import { SelectOptionT } from "./SelectOption.type";
+import { SelectOptionStyles } from "../css/select-option.style";
 
 /**
  * One option of ds-select. Rendered by ds-select from its `options`; `active` marks
  * the option highlighted with the keyboard (referenced by `aria-activedescendant`).
  */
-const SelectOptionProps = {
-  key: { type: String, reflect: true, value: (): string => "" },
-  value: { type: String, reflect: true, value: (): string => "" },
-  label: { type: String, reflect: true, value: (): string => "" },
-  selected: { type: Boolean, reflect: true, value: (): boolean => false },
-  active: { type: Boolean, reflect: true, value: (): boolean => false },
-};
-
-function SelectOptionView({ selected, label }: InferProps<typeof SelectOptionProps>) {
+function SelectOptionView({ selected, label }: InferProps<typeof SelectOptionT>) {
   const dispatchOptionClick = useEvent("ds-option-click", { bubbles: true, composed: true });
   return (
     <host
@@ -32,28 +26,8 @@ function SelectOptionView({ selected, label }: InferProps<typeof SelectOptionPro
   );
 }
 
-const SelectOptionStyles = css`
-  :host {
-    display: block;
-    font: var(--ds-select--options-font);
-    letter-spacing: 0rem;
-    text-align: left;
-    padding: 8px 16px;
-    background: var(--ds-select--option-background-color);
-    cursor: pointer;
-  }
-  :host(:hover),
-  :host([active]) {
-    background-color: var(--ds-select--option-background-color-hover);
-  }
-  :host([active]) {
-    outline: 2px solid var(--ds-select--input-border-color-focus);
-    outline-offset: -2px;
-  }
-`;
-
 export const SelectOption = c(SelectOptionView, {
-  props: SelectOptionProps,
+  props: SelectOptionT,
   styles: SelectOptionStyles,
 });
 if (!customElements.get("ds-select-option"))

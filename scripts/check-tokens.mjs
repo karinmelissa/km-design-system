@@ -10,7 +10,9 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+// DS_ROOT: run the check on another tree (the script tests use fixture copies)
+const root =
+  process.env.DS_ROOT ?? path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const LEVELS = ["atoms", "molecules", "organisms"];
 const DECL = /(--[a-z0-9-]+)\s*:/gi;
 const USE = /var\(\s*(--[a-z0-9-]+)\s*(,)?/gi;

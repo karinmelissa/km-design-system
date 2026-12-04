@@ -22,6 +22,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          # full history: the story-test step compares the PR with its base branch
+          fetch-depth: 0
 
       # pnpm version comes from "packageManager" in package.json
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
@@ -80,10 +83,27 @@ jobs:
       - name: Script tests
         run: pnpm run test:scripts
 
+      # The same specs in Firefox and WebKit (Playwright builds; Chrome is preinstalled)
+      - name: Unit tests in Firefox and WebKit
+        run: |
+          pnpm exec playwright install --with-deps firefox webkit
+          pnpm run test:browsers
+
       # Every story rendered in Chrome (preinstalled on ubuntu-latest) with axe checks,
-      # colour contrast included, in the 4 brand themes x light/dark (8 projects in sequence)
+      # colour contrast included. On main, and on a PR that touches tokens or the
+      # Storybook setup: the 4 brand themes x light/dark (8 projects in sequence).
+      # Any other PR: theme 1 in light and dark, which covers every component change.
       - name: Story tests (Chrome + accessibility)
-        run: pnpm run test:stories
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          if [ "${{ github.event_name }}" = "pull_request" ] &&
+            ! git diff --name-only "origin/$BASE_REF...HEAD" |
+              grep -qE '^(packages/ds-tokens/|\.storybook/|vitest\.config\.ts$|stories/shadow\.ts$)'; then
+            pnpm exec vitest run --project storybook:theme1-light --project storybook:theme1-dark
+          else
+            pnpm run test:stories
+          fi
 
       # Gate on what consumers install. Dev-tooling advisories are tracked by Dependabot.
       - name: Audit runtime dependencies

@@ -29,7 +29,6 @@ const preview = {
       test: "error",
       // every rule, color-contrast included, in every theme and mode
     },
-    actions: { argTypesRegex: "^on[A-Z].*" },
     controls: {
       matchers: {
         color: /(background|color)$/i,

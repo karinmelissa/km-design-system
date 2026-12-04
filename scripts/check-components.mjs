@@ -7,7 +7,9 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+// DS_ROOT: run the check on another tree (the script tests use fixture copies)
+const root =
+  process.env.DS_ROOT ?? path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const LEVELS = ["atoms", "molecules", "organisms"];
 const rootPkg = JSON.parse(fs.readFileSync(path.join(root, "package.json"), "utf8"));
 const rootLicense = rootPkg.license;
@@ -57,6 +59,14 @@ for (const level of LEVELS) {
         fail(`stories must set component: '${tag}' (links them to the manifest)`);
       if (!/\bplay:\s*async/.test(story)) fail(`stories need at least one play function`);
     }
+    // atoms are independent: only the icon set and the shared hooks
+    if (level === "atoms")
+      for (const dep of Object.keys(pkg.dependencies ?? {}))
+        if (
+          dep.startsWith("@karinmelissa/") &&
+          !["@karinmelissa/ds-icon", "@karinmelissa/ds-core"].includes(dep)
+        )
+          fail(`an atom may depend only on ds-icon and ds-core, not ${dep}`);
     if (rootPkg.devDependencies?.[pkg.name] !== "workspace:*")
       fail(`root package.json needs "${pkg.name}": "workspace:*"`);
     if (!manifest) fail(`custom-elements.json missing: run pnpm run build-all`);
@@ -99,6 +109,34 @@ for (const level of LEVELS) {
       for (const m of text.matchAll(/(?:^|[\s{;])(--[a-zA-Z][\w-]*)\s*:/gm))
         if (!/^--ds-[a-z][a-z0-9-]*?--[a-z0-9]/.test(m[1]))
           fail(`src/${f}: declares ${m[1]}; component custom properties are --ds-<name>--*`);
+    }
+    // One way to write a component: props in <Name>.type.ts, styles in src/css/, no
+    // hard-coded visible text, a typed detail for every event that carries one
+    for (const { f, text } of code) {
+      if (/\.tsx$/.test(f) && /\bcss`/.test(text))
+        fail(`src/${f}: styles belong in src/css/<name>.style.ts, not in the component file`);
+      if (/\bcss`/.test(text) && !f.startsWith("css/")) fail(`src/${f}: styles belong in src/css/`);
+      for (const m of text.matchAll(/\bc\(\s*\w+\s*,\s*\{[^}]*?\bprops:\s*(\w+)/g)) {
+        const fromType = new RegExp(
+          `import\\s*\\{[^}]*\\b${m[1]}\\b[^}]*\\}\\s*from\\s*["']\\./\\w+\\.type["']`,
+        );
+        if (!fromType.test(text))
+          fail(`src/${f}: props (${m[1]}) must be imported from ./<Name>.type`);
+      }
+      if (/\.tsx$/.test(f)) {
+        // text between tags, and literal accessible names: use a prop with a default instead
+        for (const t of text.matchAll(/>\s*([\p{L}][^<>{}]*?)\s*<\//gu))
+          fail(`src/${f}: visible text "${t[1]}" in JSX; make it a prop (see AGENTS.md)`);
+        for (const a of text.matchAll(/\b(aria-label|title|placeholder|alt)="([^"]*\p{L}[^"]*)"/gu))
+          fail(`src/${f}: literal ${a[1]}="${a[2]}"; make it a prop (see AGENTS.md)`);
+      }
+      for (const m of text.matchAll(/const\s+(\w+)\s*=\s*useEvent\(\s*["'](ds-[\w-]+)["']/g)) {
+        const call = new RegExp(`\\b${m[1]}\\(\\s*[^)\\s]`);
+        if (call.test(text))
+          fail(
+            `src/${f}: ${m[2]} carries a detail; declare its type: useEvent<Detail>("${m[2]}", …)`,
+          );
+      }
     }
     if (pkg.peerDependencies?.["@atomico/react"] || pkg.peerDependencies?.["@atomico/vue"])
       fail(`no framework wrappers: remove the @atomico/react / @atomico/vue peers`);

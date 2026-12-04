@@ -1,15 +1,6 @@
-import {
-  c,
-  useProp,
-  useEvent,
-  useRef,
-  useState,
-  useEffect,
-  useFormReset,
-  useFormDisabled,
-} from "atomico";
+import { c, useProp, useEvent, useRef, useState, useEffect, useFormReset } from "atomico";
+import { useFieldsetDisabled, useFormField } from "@karinmelissa/ds-core";
 import { CheckboxT } from "./Checkbox.type";
-import { useFormField } from "./form";
 import { checkboxStyle } from "../css/checkbox.style";
 
 export type CheckboxChangeDetail = { checked: boolean; value: string; name: string };
@@ -40,7 +31,7 @@ export const Checkbox = c(
       checked: Boolean(checked),
       indeterminate: Boolean(indeterminate),
     }));
-    const [fieldsetDisabled, setFieldsetDisabled] = useState(false);
+    const fieldsetDisabled = useFieldsetDisabled();
     const isDisabled = Boolean(disabled || fieldsetDisabled);
 
     const dispatchChange = useEvent<CheckboxChangeDetail>("ds-change", {
@@ -52,7 +43,6 @@ export const Checkbox = c(
       setChecked(initial.checked);
       setIndeterminate(initial.indeterminate);
     });
-    useFormDisabled((state: boolean) => setFieldsetDisabled(Boolean(state)));
 
     useEffect(() => {
       internals.setFormValue(checked ? value || "on" : null);

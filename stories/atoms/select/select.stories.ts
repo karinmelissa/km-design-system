@@ -1,4 +1,4 @@
-import { define } from "@atomico/storybook";
+import { define } from "../../define";
 import { Select } from "@karinmelissa/ds-select";
 import { html } from "@karinmelissa/config/html";
 import { expect, fn, waitFor } from "storybook/test";

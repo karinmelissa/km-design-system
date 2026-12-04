@@ -7,10 +7,9 @@ import {
   useEffect,
   useHost,
   useFormReset,
-  useFormDisabled,
   type InferProps,
 } from "atomico";
-import { useFormField } from "./form";
+import { useFieldsetDisabled, useFormField } from "@karinmelissa/ds-core";
 import { selectHostVartStyle, selectStyle } from "../css/select.style";
 import { SelectT, type SelectOptionData } from "./Select.type";
 import { useClickListenerEffect } from "./hooks";
@@ -62,7 +61,7 @@ function SelectView({
   const [query, setQuery] = useState("");
   const [activeIndex, setActiveIndex] = useState(-1);
   const [anchored] = useState(canAnchor);
-  const [fieldsetDisabled, setFieldsetDisabled] = useState(false);
+  const fieldsetDisabled = useFieldsetDisabled();
   const isDisabled = Boolean(disabled || fieldsetDisabled);
 
   const eventInit = { bubbles: true, composed: true };
@@ -117,7 +116,6 @@ function SelectView({
     setValue(initialValue);
     close();
   });
-  useFormDisabled((state: boolean) => setFieldsetDisabled(Boolean(state)));
 
   useEffect(() => {
     internals.setFormValue(value || null);

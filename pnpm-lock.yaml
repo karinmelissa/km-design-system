@@ -186,9 +186,6 @@ catalogs:
     '@atomico/exports':
       specifier: ^2.1.0
       version: 2.1.0
-    '@atomico/storybook':
-      specifier: ^2.5.0
-      version: 2.6.3
     '@atomico/tsconfig':
       specifier: ^1.1.2
       version: 1.1.2
@@ -230,9 +227,6 @@ importers:
       '@atomico/exports':
         specifier: 'catalog:'
         version: 2.1.0
-      '@atomico/storybook':
-        specifier: 'catalog:'
-        version: 2.6.3(atomico@2.2.0)
       '@atomico/tsconfig':
         specifier: 'catalog:'
         version: 1.1.2
@@ -260,6 +254,9 @@ importers:
       '@karinmelissa/ds-chip':
         specifier: workspace:*
         version: link:packages/atoms/ds-chip
+      '@karinmelissa/ds-core':
+        specifier: workspace:*
+        version: link:packages/ds-core
       '@karinmelissa/ds-icon':
         specifier: workspace:*
         version: link:packages/atoms/ds-icon
@@ -353,6 +350,9 @@ importers:
 
   packages/atoms/ds-button:
     dependencies:
+      '@karinmelissa/ds-core':
+        specifier: workspace:^
+        version: link:../../ds-core
       atomico:
         specifier: 'catalog:'
         version: 2.2.0
@@ -384,6 +384,9 @@ importers:
 
   packages/atoms/ds-checkbox:
     dependencies:
+      '@karinmelissa/ds-core':
+        specifier: workspace:^
+        version: link:../../ds-core
       atomico:
         specifier: 'catalog:'
         version: 2.2.0
@@ -480,6 +483,9 @@ importers:
 
   packages/atoms/ds-input:
     dependencies:
+      '@karinmelissa/ds-core':
+        specifier: workspace:^
+        version: link:../../ds-core
       '@karinmelissa/ds-icon':
         specifier: workspace:^
         version: link:../ds-icon
@@ -514,6 +520,9 @@ importers:
 
   packages/atoms/ds-select:
     dependencies:
+      '@karinmelissa/ds-core':
+        specifier: workspace:^
+        version: link:../../ds-core
       '@karinmelissa/ds-icon':
         specifier: workspace:^
         version: link:../ds-icon
@@ -569,6 +578,36 @@ importers:
       playwright:
         specifier: 'catalog:'
         version: 1.65.1
+      vite:
+        specifier: 'catalog:'
+        version: 7.3.8(yaml@2.9.1)
+      vitest:
+        specifier: 'catalog:'
+        version: 5.1.2(@vitest/browser-playwright@5.1.2)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(jsdom@31.0.1)(vite@7.3.8(yaml@2.9.1))
+
+  packages/ds-core:
+    devDependencies:
+      '@atomico/exports':
+        specifier: 'catalog:'
+        version: 2.1.0
+      '@atomico/tsconfig':
+        specifier: 'catalog:'
+        version: 1.1.2
+      '@atomico/vite':
+        specifier: 'catalog:'
+        version: 3.1.0(atomico@2.2.0)
+      '@karinmelissa/config':
+        specifier: workspace:*
+        version: link:../config
+      '@vitest/coverage-v8':
+        specifier: 'catalog:'
+        version: 5.1.2(@vitest/browser@5.1.2)(vitest@5.1.2)
+      atomico:
+        specifier: 'catalog:'
+        version: 2.2.0
+      typescript:
+        specifier: 'catalog:'
+        version: 5.9.3
       vite:
         specifier: 'catalog:'
         version: 7.3.8(yaml@2.9.1)
@@ -671,15 +710,6 @@ packages:
     resolution: {integrity: sha512-7zMuAodogIsfJlasMzt8lTWjdv1xjTstGSJEl5i7UxkmuYpoVHdB3MtWZ/BoiP13aUeTtDu5GtYecDlQuFOUIg==}
     peerDependencies:
       postcss: latest
-
-  '@atomico/storybook@2.6.3':
-    resolution: {integrity: sha512-9nmBjcrag8UcrRVGfdDWLvzBWPhOLVv6gHR1FCrG6oQTcXtAptZHFqMjuN6A6Zx4pjw+nUxVEtzYKqyjLGQA6g==}
-    peerDependencies:
-      '@atomico/react': '*'
-      atomico: '*'
-    peerDependenciesMeta:
-      '@atomico/react':
-        optional: true
 
   '@atomico/tsconfig@1.1.2':
     resolution: {integrity: sha512-sfZJtTrD9Sw8oL8XEV3m+at9KzNA8NUNjn509Crw1EadYVTUxPGetEjwyVoNm2BS3hMXN3kM+/cga9RO9yVh2g==}
@@ -3341,10 +3371,6 @@ snapshots:
   '@atomico/postcss-imported@1.2.2(postcss@8.5.34)':
     dependencies:
       postcss: 8.5.34
-
-  '@atomico/storybook@2.6.3(atomico@2.2.0)':
-    dependencies:
-      atomico: 2.2.0
 
   '@atomico/tsconfig@1.1.2': {}
 

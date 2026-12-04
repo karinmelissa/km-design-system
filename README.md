@@ -139,8 +139,8 @@ Storybook 11 with `@storybook/web-components-vite`. In the toolbar:
 - **Mode**: System / Light / Dark (sets `data-mode` on `<html>`).
 - **Accessibility** panel (`@storybook/addon-a11y`): runs axe on the current story.
 
-`@atomico/storybook` still imports two Storybook 8 packages; `.storybook/main.js` aliases them
-to their Storybook core equivalents.
+Controls come from each package's `custom-elements.json`; `stories/define.ts` gives the stories
+their default args from the component props.
 
 ## ✨ Create a component
 

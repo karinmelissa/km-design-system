@@ -8,7 +8,9 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+// DS_ROOT: run the check on another tree (the script tests use fixture copies)
+const root =
+  process.env.DS_ROOT ?? path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const dir = path.join(root, "public/themes/css");
 const FEEDBACK = ["success", "error", "warning", "info"];
 

@@ -6,12 +6,11 @@ import {
   useProp,
   useRef,
   useFormReset,
-  useFormDisabled,
   type InferProps,
 } from "atomico";
+import { useFieldsetDisabled, useFormField } from "@karinmelissa/ds-core";
 import { InputHostStyle, InputStyle } from "../css/input.style";
 import { InputT } from "./Input.type";
-import { useFormField } from "./form";
 
 /**
  * Text field with label, helper message, validation states and a password toggle.
@@ -34,7 +33,7 @@ function InputView({
   const [, setValue] = useProp<string>("value");
   const [visible, setVisible] = useState<boolean>(false);
   const [initialValue] = useState(() => props.value ?? "");
-  const [fieldsetDisabled, setFieldsetDisabled] = useState(false);
+  const fieldsetDisabled = useFieldsetDisabled();
   const fieldRef = useRef<HTMLInputElement>();
   const isDisabled = Boolean(disabled || fieldsetDisabled);
 
@@ -42,7 +41,6 @@ function InputView({
   const dispatchChange = useEvent<string>("ds-change", { bubbles: true, composed: true });
 
   useFormReset(() => setValue(initialValue));
-  useFormDisabled((state: boolean) => setFieldsetDisabled(Boolean(state)));
 
   // form value and validity mirror the inner <input> after every render
   useEffect(() => {
@@ -101,7 +99,8 @@ function InputView({
             maxLength={props.maxLength}
             minLength={props.minLength}
             autocapitalize={autocapitalize}
-            inputMode={props.inputMode}
+            // attribute, not property: Firefox desktop does not reflect the inputMode property
+            inputmode={props.inputMode}
             spellcheck={props.spellcheck}
             size={props.size}
             onchange={(e: Event) => handleChangeInput(e)}

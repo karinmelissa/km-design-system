@@ -11,17 +11,23 @@ import { fileURLToPath } from "node:url";
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const OUTPUT = ["lib", "types", "wrapper", "custom-elements.json"];
 
+const packageDirs = [
+  path.join(root, "packages", "ds-core"),
+  ...["atoms", "molecules", "organisms"].flatMap((level) => {
+    const levelDir = path.join(root, "packages", level);
+    return fs.existsSync(levelDir)
+      ? fs.readdirSync(levelDir).map((pkg) => path.join(levelDir, pkg))
+      : [];
+  }),
+];
+
 let removed = 0;
-for (const level of ["atoms", "molecules", "organisms"]) {
-  const levelDir = path.join(root, "packages", level);
-  if (!fs.existsSync(levelDir)) continue;
-  for (const pkg of fs.readdirSync(levelDir)) {
-    for (const out of OUTPUT) {
-      const target = path.join(levelDir, pkg, out);
-      if (!fs.existsSync(target)) continue;
-      fs.rmSync(target, { recursive: true, force: true });
-      removed++;
-    }
+for (const dir of packageDirs) {
+  for (const out of OUTPUT) {
+    const target = path.join(dir, out);
+    if (!fs.existsSync(target)) continue;
+    fs.rmSync(target, { recursive: true, force: true });
+    removed++;
   }
 }
 console.log(`clean-build: removed ${removed} build output entries`);
