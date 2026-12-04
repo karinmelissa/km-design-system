@@ -4,7 +4,7 @@
     "registry": "https://npm.pkg.github.com"
   },
   "type": "module",
-  "description": "Tokens",
+  "description": "Design tokens: brand themes, semantic colour roles and dark mode (Style Dictionary)",
   "license": "MIT",
   "repository": {
     "type": "git",
@@ -18,8 +18,8 @@
     "exports": "node roles.js && node ./build.js && node writeTokens",
     "clean": "rm -rf build",
     "prepublishOnly": "pnpm run build",
-    "test": "echo no-test-needed",
-    "test:coverage": "echo no-test-needed",
+    "test": "node --test build.test.mjs",
+    "test:coverage": "node --test build.test.mjs",
     "build-wc": "pnpm run build"
   },
   "devDependencies": {

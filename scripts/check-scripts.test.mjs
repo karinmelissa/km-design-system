@@ -1,0 +1,190 @@
+// pnpm run test:scripts (after build-all: the fixtures copy built manifests and themes)
+//
+// The check-*.mjs scripts guard the component contract in CI; these tests make sure they
+// still catch what they are meant to. Each test copies a small part of the repository to a
+// temporary folder, breaks one thing and runs the script on it through DS_ROOT.
+import { after, test } from "node:test";
+import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+
+const fixtures = [];
+after(() => fixtures.forEach((dir) => fs.rmSync(dir, { recursive: true, force: true })));
+
+function fixture(paths) {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "ds-check-"));
+  fixtures.push(dir);
+  for (const p of paths) {
+    const from = path.join(repo, p);
+    if (fs.existsSync(from)) fs.cpSync(from, path.join(dir, p), { recursive: true });
+  }
+  return dir;
+}
+
+function run(script, root) {
+  const r = spawnSync(process.execPath, [path.join(repo, "scripts", script)], {
+    env: { ...process.env, DS_ROOT: root },
+    encoding: "utf8",
+  });
+  return { ok: r.status === 0, out: r.stdout + r.stderr };
+}
+
+const edit = (root, file, change) => {
+  const f = path.join(root, file);
+  fs.writeFileSync(f, change(fs.readFileSync(f, "utf8")));
+};
+
+// --- check-components ---------------------------------------------------------------
+const CHIP = "packages/atoms/ds-chip";
+function chipFixture() {
+  return fixture([
+    "package.json",
+    `${CHIP}/package.json`,
+    `${CHIP}/README.md`,
+    `${CHIP}/custom-elements.json`,
+    `${CHIP}/src`,
+    "stories/atoms/chip/chip.stories.ts",
+  ]);
+}
+const CHIP_TSX = `${CHIP}/src/components/Chip.tsx`;
+
+test("check-components passes on a component that follows the contract", () => {
+  const r = run("check-components.mjs", chipFixture());
+  assert.ok(r.ok, r.out);
+  assert.match(r.out, /1 packages follow the component contract/);
+});
+
+const contract = [
+  [
+    "an event outside ds-*",
+    (s) =>
+      s.replace(`useEvent<ChipClickDetail>("ds-click"`, `useEvent<ChipClickDetail>("ClickChip"`),
+    /event "ClickChip" must be named ds-<verb>/,
+  ],
+  [
+    "styles inside the component file",
+    (s) => `${s}\nconst extra = css\`:host { display: block; }\`;\n`,
+    /styles belong in src\/css/,
+  ],
+  [
+    "visible text hard-coded in JSX",
+    (s) => s.replace(`<slot className="ds-chip-slot-label"></slot>`, `<span>Quitar</span>`),
+    /visible text "Quitar" in JSX/,
+  ],
+  [
+    "a literal accessible name",
+    (s) => s.replace(`aria-label={ariaLabel || undefined}`, `aria-label="Filtro"`),
+    /literal aria-label="Filtro"/,
+  ],
+  [
+    "an event detail without a type",
+    (s) => s.replace(`useEvent<ChipClickDetail>("ds-click"`, `useEvent("ds-click"`),
+    /ds-click carries a detail; declare its type/,
+  ],
+  [
+    "props declared outside <Name>.type.ts",
+    (s) =>
+      s
+        .replace(`import { ChipPropsType } from "./Chip.type";`, ``)
+        .replace(`function ChipView`, `const ChipPropsType = {};\nfunction ChipView`),
+    /props \(ChipPropsType\) must be imported from \.\/<Name>\.type/,
+  ],
+];
+for (const [what, change, message] of contract)
+  test(`check-components fails on ${what}`, () => {
+    const root = chipFixture();
+    edit(root, CHIP_TSX, change);
+    const r = run("check-components.mjs", root);
+    assert.equal(r.ok, false);
+    assert.match(r.out, message);
+  });
+
+test("check-components fails on 2.x token prefixes and unprefixed custom properties", () => {
+  const root = chipFixture();
+  edit(
+    root,
+    `${CHIP}/src/css/chip.style.ts`,
+    (s) => `${s}\nexport const extra = \`:host { --chip-gap: 4px; --ds-chips-gap: 4px; }\`;\n`,
+  );
+  const r = run("check-components.mjs", root);
+  assert.equal(r.ok, false);
+  assert.match(r.out, /declares --chip-gap/);
+  assert.match(r.out, /--ds-chips-gap uses the 2\.x token prefix/);
+});
+
+test("check-components fails on a hard-coded colour", () => {
+  const root = chipFixture();
+  edit(
+    root,
+    `${CHIP}/src/css/chip.style.ts`,
+    (s) => `${s}\nexport const extra = \`:host { --ds-chip--x: #ff0000; }\`;\n`,
+  );
+  const r = run("check-components.mjs", root);
+  assert.equal(r.ok, false);
+  assert.match(r.out, /literal colour #ff0000 outside a role fallback/);
+});
+
+test("check-components fails when an atom depends on another component", () => {
+  const root = chipFixture();
+  edit(root, `${CHIP}/package.json`, (s) => {
+    const pkg = JSON.parse(s);
+    pkg.dependencies["@karinmelissa/ds-button"] = "workspace:^";
+    return JSON.stringify(pkg, null, 2);
+  });
+  const r = run("check-components.mjs", root);
+  assert.equal(r.ok, false);
+  assert.match(
+    r.out,
+    /an atom may depend only on ds-icon and ds-core, not @karinmelissa\/ds-button/,
+  );
+});
+
+// --- check-tokens ---------------------------------------------------------------------
+const TOKEN_SOURCES = [
+  "public/themes/css",
+  "packages/ds-tokens/v2",
+  "packages/ds-tokens/typography",
+  "packages/ds-tokens/layout",
+  `${CHIP}/src`,
+];
+
+test("check-tokens passes when every token a component reads exists", () => {
+  const r = run("check-tokens.mjs", fixture(TOKEN_SOURCES));
+  assert.ok(r.ok, r.out);
+});
+
+test("check-tokens fails on a token that does not exist, and allows a fallback", () => {
+  const root = fixture(TOKEN_SOURCES);
+  edit(
+    root,
+    `${CHIP}/src/css/chip.style.ts`,
+    (s) =>
+      `${s}\nexport const extra = \`:host { color: var(--ds-color-nope); gap: var(--ds-nope-2, 4px); }\`;\n`,
+  );
+  const r = run("check-tokens.mjs", root);
+  assert.equal(r.ok, false);
+  assert.match(r.out, /--ds-color-nope/);
+  assert.doesNotMatch(r.out, /--ds-nope-2/);
+});
+
+// --- check-contrast -------------------------------------------------------------------
+test("check-contrast passes on the generated themes", () => {
+  const r = run("check-contrast.mjs", fixture(["public/themes/css"]));
+  assert.ok(r.ok, r.out);
+});
+
+test("check-contrast fails when a role pair drops below AA", () => {
+  const root = fixture(["public/themes/css"]);
+  // a light grey text on the light surface
+  edit(root, "public/themes/css/theme1.css", (s) =>
+    s.replace(/(:root\s*\{[^}]*?--ds-color-text-primary:)[^;]+;/, "$1 #cccccc;"),
+  );
+  const r = run("check-contrast.mjs", root);
+  assert.equal(r.ok, false);
+  assert.match(r.out, /theme1\.css light: --ds-color-text-primary on/);
+});
