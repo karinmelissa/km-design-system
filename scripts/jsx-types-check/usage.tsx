@@ -11,7 +11,18 @@ import type {} from "@karinmelissa/ds-modal/jsx";
 export function Form() {
   return (
     <form>
-      <ds-input name="email" label="Email" required onds-input={(e) => e.detail.toUpperCase()} />
+      <ds-input
+        name="email"
+        type="email"
+        inputMode="email"
+        autocomplete="email"
+        autocapitalize="none"
+        label="Email"
+        required
+        onds-input={(e) => e.detail.toUpperCase()}
+      />
+      <ds-input name="age" type="number" inputMode="numeric" autocapitalize="sentences" />
+      <ds-button type="submit">Send</ds-button>
       <ds-checkbox name="terms" value="yes" onds-change={(e) => e.detail.checked === true} />
       <ds-select
         name="fruit"
@@ -38,6 +49,10 @@ export function Errors() {
       <ds-select optionz={[]} />
       {/* @ts-expect-error: wrong union value */}
       <ds-button variant="ghost" />
+      {/* @ts-expect-error: "latin" is not an HTML inputmode */}
+      <ds-input inputMode="latin" />
+      {/* @ts-expect-error: "image" is not a supported input type */}
+      <ds-input type="image" />
       {/* @ts-expect-error: the detail of ds-change on ds-checkbox has no "label" */}
       <ds-checkbox onds-change={(e) => e.detail.label} />
     </>

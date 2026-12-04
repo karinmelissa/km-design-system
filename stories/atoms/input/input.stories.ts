@@ -6,7 +6,10 @@ import { part, shadowOf } from "../../shadow";
 
 const { args, argTypes } = define(Input, {
   argTypes: {
-    type: { control: "select", options: ["text", "password", "number", "email", "url"] },
+    type: {
+      control: "select",
+      options: ["text", "password", "email", "number", "search", "tel", "url"],
+    },
     state: { control: "select", options: ["default", "success", "error"] },
     label: { control: "text" },
     placeholder: { control: "text" },
@@ -82,6 +85,39 @@ export const Password = {
     await userEvent.click(toggle);
     await waitFor(() => expect(input).toHaveAttribute("type", "text"));
     await expect(toggle).toHaveAttribute("aria-pressed", "true");
+  },
+};
+
+export const Email = {
+  args: {
+    label: "Email",
+    placeholder: "name@example.com",
+    helperMessage: "We send the receipt here",
+    name: "email",
+  },
+  render: (props: InputArgs) =>
+    html`<ds-input
+      type="email"
+      inputMode="email"
+      autocomplete="email"
+      autocapitalize="none"
+      label=${props.label}
+      placeholder=${props.placeholder}
+      helperMessage=${props.helperMessage}
+      name=${props.name}
+    ></ds-input>`,
+  play: async ({ canvasElement, userEvent }) => {
+    // the HTML type, keyboard and autofill hints reach the inner input; validity follows the type
+    const { host, root } = await shadowOf(canvasElement, "ds-input");
+    const input = part<HTMLInputElement>(root, "input");
+    await expect(input).toHaveAttribute("type", "email");
+    await expect(input).toHaveAttribute("inputmode", "email");
+    await expect(input).toHaveAttribute("autocomplete", "email");
+    const field = host as HTMLElement & { validity: ValidityState };
+    await userEvent.type(input, "jdoe");
+    await waitFor(() => expect(field.validity.typeMismatch).toBe(true));
+    await userEvent.type(input, "@example.com");
+    await waitFor(() => expect(field.validity.valid).toBe(true));
   },
 };
 

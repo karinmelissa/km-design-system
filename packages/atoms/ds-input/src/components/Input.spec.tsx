@@ -278,4 +278,37 @@ describe("ds-input 2.0", () => {
     expect(el.disabled).toBe(false);
     expect(new FormData(form).has("q")).toBe(false);
   });
+
+  test("el evento input nativo sale del host una sola vez, con el host como target", async () => {
+    const el: any = fixture(html`<${Input} name="q"></${Input}>`);
+    await el.mounted;
+    const targets: EventTarget[] = [];
+    const on = (e: Event) => targets.push(e.target!);
+    document.addEventListener("input", on);
+    const field = el.shadowRoot.querySelector("input") as HTMLInputElement;
+    field.value = "a";
+    field.dispatchEvent(new InputEvent("input", { bubbles: true, composed: true }));
+    await el.updated;
+    document.removeEventListener("input", on);
+    expect(targets).toEqual([el]);
+  });
+
+  test("type, inputMode y autocapitalize llegan al input interno; email valida el formato", async () => {
+    const form: HTMLFormElement = fixture(
+      html`<form><${Input} name="mail" type="email" inputMode="email" autocapitalize="none" autocomplete="email"></${Input}></form>`,
+    );
+    const el: any = form.querySelector("ds-input");
+    await el.mounted;
+    await el.updated;
+    const field = el.shadowRoot.querySelector("input") as HTMLInputElement;
+    expect(field.type).toBe("email");
+    expect(field.inputMode).toBe("email");
+    expect(field.getAttribute("autocapitalize")).toBe("none");
+    expect(field.autocomplete).toBe("email");
+    field.value = "no-es-un-correo";
+    field.dispatchEvent(new Event("input", { bubbles: true, composed: true }));
+    await el.updated;
+    expect(el.validity.typeMismatch).toBe(true);
+    expect(form.checkValidity()).toBe(false);
+  });
 });

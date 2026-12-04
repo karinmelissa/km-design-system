@@ -1,6 +1,18 @@
 export type AutocompleteMode =
   | "off"
   | "on"
+  | "email"
+  | "username"
+  | "tel"
+  | "tel-country-code"
+  | "tel-national"
+  | "url"
+  | "bday"
+  | "bday-day"
+  | "bday-month"
+  | "bday-year"
+  | "impp"
+  | "photo"
   | "name"
   | "honorific-prefix"
   | "given-name"
@@ -28,6 +40,10 @@ export type AutocompleteMode =
   | "cc-number"
   | "cc-csc"
   | "cc-type"
+  | "cc-exp"
+  | "cc-exp-month"
+  | "cc-exp-year"
+  | "transaction-amount"
   | "transaction-currency"
   | "language"
   | "sex"
@@ -35,5 +51,10 @@ export type AutocompleteMode =
   | "current-password"
   | "one-time-code";
 
+/** The HTML `inputmode` values: which virtual keyboard to show. */
 export type InputModeType =
-  "verbatim" | "latin" | "latin-name" | "latin-prose" | "full-width-latin" | "kana" | "katakana";
+  "none" | "text" | "decimal" | "numeric" | "tel" | "search" | "email" | "url";
+
+export type InputType = "text" | "password" | "email" | "number" | "search" | "tel" | "url";
+
+export type AutocapitalizeMode = "none" | "off" | "on" | "sentences" | "words" | "characters";

@@ -16,10 +16,10 @@
 
 ## 3. ds-input HTML types and native input event
 
-- [ ] 3.1 Fix `InputModeType`, `AutocompleteMode`, `autocapitalize` and `type` unions in `types.ts`/`Input.type.ts`
-- [ ] 3.2 Stop calling `stopPropagation`/`stopImmediatePropagation` in the input and change handlers
-- [ ] 3.3 Specs: native `input` reaches a parent once with the host as target; `type="email"` reports `typeMismatch`; extend `scripts/jsx-types-check` with the valid values
-- [ ] 3.4 Story: email field
+- [x] 3.1 Fix `InputModeType`, `AutocompleteMode`, `autocapitalize` and `type` unions in `types.ts`/`Input.type.ts`
+- [x] 3.2 Stop calling `stopPropagation`/`stopImmediatePropagation` in the input and change handlers
+- [x] 3.3 Specs: native `input` reaches a parent once with the host as target; `type="email"` reports `typeMismatch`; extend `scripts/jsx-types-check` with the valid values
+- [x] 3.4 Story: email field
 
 ## 4. Text props and alert type
 

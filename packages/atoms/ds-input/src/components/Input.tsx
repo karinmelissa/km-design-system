@@ -55,17 +55,15 @@ function InputView({
   });
 
   const handleChangeInput = (e: Event) => {
-    e.stopPropagation();
-    e.stopImmediatePropagation();
     const text = (e.target as HTMLInputElement).value;
     setValue(text);
     dispatchChange(text);
     dispatchLegacyChange(text);
   };
 
+  // the native `input` event is composed: it keeps bubbling out of the host, as with a
+  // native field; `change` is not composed and stays inside the shadow root
   const handleOnInput = (e: Event) => {
-    e.stopPropagation();
-    e.stopImmediatePropagation();
     const text = (e.target as HTMLInputElement).value;
     setValue(text);
     dispatchInput(text);

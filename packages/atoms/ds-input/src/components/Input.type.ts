@@ -1,5 +1,5 @@
 import { type } from "atomico";
-import { AutocompleteMode, InputModeType } from "./types";
+import { AutocapitalizeMode, AutocompleteMode, InputModeType, InputType } from "./types";
 
 export const InputT = {
   label: {
@@ -20,7 +20,7 @@ export const InputT = {
   type: {
     type: String,
     reflect: true,
-    value: (): "text" | "password" => "text",
+    value: (): InputType => "text",
   },
   state: {
     type: String,
@@ -87,7 +87,7 @@ export const InputT = {
   autocapitalize: {
     type: String,
     reflect: true,
-    value: (): "none" | "sentence" | "words" | "characters" | "on" | "off" => "on",
+    value: (): AutocapitalizeMode => "on",
   },
   inputMode: {
     type: type<InputModeType>(String),
