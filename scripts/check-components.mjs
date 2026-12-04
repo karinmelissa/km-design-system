@@ -13,7 +13,9 @@ const rootPkg = JSON.parse(fs.readFileSync(path.join(root, "package.json"), "utf
 const rootLicense = rootPkg.license;
 const read = (file) => (fs.existsSync(file) ? fs.readFileSync(file, "utf8") : null);
 const sources = (dir) =>
-  fs.existsSync(dir) ? fs.readdirSync(dir, { recursive: true }).map((f) => String(f).replaceAll("\\", "/")) : [];
+  fs.existsSync(dir)
+    ? fs.readdirSync(dir, { recursive: true }).map((f) => String(f).replaceAll("\\", "/"))
+    : [];
 
 const problems = [];
 let count = 0;
@@ -29,28 +31,38 @@ for (const level of LEVELS) {
     const src = sources(path.join(pkgDir, "src"));
     const story = read(path.join(root, "stories", level, name, `${name}.stories.ts`));
     const manifest = JSON.parse(read(path.join(pkgDir, "custom-elements.json")) ?? "null");
-    const tags = (manifest?.modules ?? []).flatMap((m) => m.declarations ?? []).map((d) => d.tagName);
+    const tags = (manifest?.modules ?? [])
+      .flatMap((m) => m.declarations ?? [])
+      .map((d) => d.tagName);
     const fail = (msg) => problems.push(`${level}/${dirName}: ${msg}`);
     count++;
 
     if (!/^ds-[a-z][a-z0-9-]*$/.test(dirName)) fail(`folder must be named ds-<kebab-case>`);
     if (pkg.name !== `@karinmelissa/${tag}`) fail(`package.json name must be @karinmelissa/${tag}`);
     if (!pkg.description) fail(`package.json needs a description (used by llms.txt)`);
-    if (pkg.license !== rootLicense) fail(`package.json needs "license": "${rootLicense}" (see LICENSE)`);
-    if (!(read(path.join(pkgDir, "src/index.tsx")) ?? "").includes(`customElements.define('${tag}'`) &&
-        !(read(path.join(pkgDir, "src/index.tsx")) ?? "").includes(`customElements.define("${tag}"`))
+    if (pkg.license !== rootLicense)
+      fail(`package.json needs "license": "${rootLicense}" (see LICENSE)`);
+    if (
+      !(read(path.join(pkgDir, "src/index.tsx")) ?? "").includes(
+        `customElements.define('${tag}'`,
+      ) &&
+      !(read(path.join(pkgDir, "src/index.tsx")) ?? "").includes(`customElements.define("${tag}"`)
+    )
       fail(`src/index.tsx must register <${tag}> with customElements.define`);
-    if (!src.some((f) => /\.(spec|test)\.tsx?$/.test(f))) fail(`needs unit tests (src/components/<Name>.spec.tsx)`);
+    if (!src.some((f) => /\.(spec|test)\.tsx?$/.test(f)))
+      fail(`needs unit tests (src/components/<Name>.spec.tsx)`);
     if (!story) fail(`needs stories at stories/${level}/${name}/${name}.stories.ts`);
     else {
       if (!story.includes(`component: '${tag}'`) && !story.includes(`component: "${tag}"`))
         fail(`stories must set component: '${tag}' (links them to the manifest)`);
       if (!/\bplay:\s*async/.test(story)) fail(`stories need at least one play function`);
     }
-    if (rootPkg.devDependencies?.[pkg.name] !== "workspace:*") fail(`root package.json needs "${pkg.name}": "workspace:*"`);
+    if (rootPkg.devDependencies?.[pkg.name] !== "workspace:*")
+      fail(`root package.json needs "${pkg.name}": "workspace:*"`);
     if (!manifest) fail(`custom-elements.json missing: run pnpm run build-all`);
     else if (!tags.includes(tag)) fail(`custom-elements.json does not declare <${tag}>`);
-    if (!(read(path.join(pkgDir, "README.md")) ?? "").includes("<!-- api:start -->")) fail(`README.md needs the API section: run pnpm run docs`);
+    if (!(read(path.join(pkgDir, "README.md")) ?? "").includes("<!-- api:start -->"))
+      fail(`README.md needs the API section: run pnpm run docs`);
 
     // Atomico 2 shape (2.0): config passed to c(), ds-* events, no wrappers, ./jsx types
     const code = src
@@ -58,11 +70,15 @@ for (const level of LEVELS) {
       .map((f) => ({ f, text: read(path.join(pkgDir, "src", f)) ?? "" }));
     for (const { f, text } of code) {
       if (/\w+\.(props|styles)\s*=/.test(text))
-        fail(`src/${f}: Atomico 1 shape (X.props = / X.styles =); pass them to c(view, { props, styles })`);
+        fail(
+          `src/${f}: Atomico 1 shape (X.props = / X.styles =); pass them to c(view, { props, styles })`,
+        );
       for (const m of text.matchAll(/useEvent(?:<[^>]*>)?\(\s*['"]([A-Za-z-]+)['"]/g)) {
         const deprecatedAlias = /@deprecated/.test(text.slice(Math.max(0, m.index - 200), m.index));
         if (!m[1].startsWith("ds-") && !deprecatedAlias)
-          fail(`src/${f}: event "${m[1]}" must be named ds-<verb> (1.x names only as @deprecated aliases)`);
+          fail(
+            `src/${f}: event "${m[1]}" must be named ds-<verb> (1.x names only as @deprecated aliases)`,
+          );
       }
     }
     // Colours come from the semantic roles (--ds-color-*): no primitive palette step,
@@ -72,18 +88,24 @@ for (const level of LEVELS) {
       if (primitive) fail(`src/${f}: reads the primitive ${primitive[0]}; use a --ds-color-* role`);
       for (const m of text.matchAll(/#[0-9a-fA-F]{3,8}\b|\brgba?\(/g)) {
         const before = text.slice(Math.max(0, m.index - 80), m.index);
-        if (!/var\(--ds-color-[^,()]+,\s*$/.test(before))
-          fail(`src/${f}: literal colour ${m[0]} outside a role fallback; use var(--ds-color-<role>, ${m[0]}…)`);
+        // whitespace allowed: Prettier wraps long var(...) calls over several lines
+        if (!/var\(\s*--ds-color-[^,()]+,\s*$/.test(before))
+          fail(
+            `src/${f}: literal colour ${m[0]} outside a role fallback; use var(--ds-color-<role>, ${m[0]}…)`,
+          );
       }
     }
     if (pkg.peerDependencies?.["@atomico/react"] || pkg.peerDependencies?.["@atomico/vue"])
       fail(`no framework wrappers: remove the @atomico/react / @atomico/vue peers`);
-    if (manifest && !pkg.exports?.["./jsx"]) fail(`package.json must export ./jsx: run pnpm run build-all`);
+    if (manifest && !pkg.exports?.["./jsx"])
+      fail(`package.json must export ./jsx: run pnpm run build-all`);
   }
 }
 
 if (problems.length) {
-  console.error(`check-components: ${problems.length} problem(s)\n${problems.map((p) => `  - ${p}`).join("\n")}`);
+  console.error(
+    `check-components: ${problems.length} problem(s)\n${problems.map((p) => `  - ${p}`).join("\n")}`,
+  );
   process.exit(1);
 }
 console.log(`check-components: ${count} packages follow the component contract`);
