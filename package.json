@@ -23,6 +23,8 @@
     "lint": "eslint .",
     "release": "changeset publish",
     "lint:fix": "eslint . --fix",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
     "typecheck": "pnpm -r --if-present run typecheck",
     "prepare": "husky",
     "test:stories": "vitest run --project 'storybook:*'",
@@ -72,6 +74,7 @@
     "jsdom": "^31.0.1",
     "lint-staged": "^17.6.3",
     "playwright": "catalog:",
+    "prettier": "^3.10.2",
     "storybook": "11.0.2",
     "typescript": "catalog:",
     "typescript-eslint": "^8.74.0",
@@ -79,6 +82,10 @@
     "vitest": "catalog:"
   },
   "lint-staged": {
-    "*.{js,mjs,cjs,ts,tsx,mts}": "eslint --max-warnings=0"
+    "*.{js,mjs,cjs,ts,tsx,mts}": [
+      "eslint --max-warnings=0",
+      "prettier --write"
+    ],
+    "*.{json,yml,yaml,css,md}": "prettier --write"
   }
 }

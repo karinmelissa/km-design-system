@@ -1,0 +1,9 @@
+# LF everywhere, also in Windows checkouts (core.autocrlf would otherwise make every
+# build show the package.json files as modified)
+* text=auto eol=lf
+
+*.png binary
+*.jpg binary
+*.ico binary
+*.woff binary
+*.woff2 binary
