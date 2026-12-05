@@ -1,5 +1,6 @@
 import { define } from "../../define";
 import { Chip } from "@karinmelissa/ds-chip";
+import "@karinmelissa/ds-icon";
 import { html } from "@karinmelissa/config/html";
 import { expect, fn, waitFor } from "storybook/test";
 import { part, shadowOf } from "../../shadow";
@@ -27,14 +28,9 @@ export default {
       disabled=${props.disabled}
       ariaLabel=${props.ariaLabel}
       onds-click=${props.onDsClick}
-      >${
-        props.withIcon
-          ? html`<svg slot="icon" aria-hidden="true" viewBox="0 0 16 16" width="16" height="16">
-              <circle cx="8" cy="5" r="3" fill="currentColor" />
-              <path d="M2 15c0-3.3 2.7-5 6-5s6 1.7 6 5z" fill="currentColor" />
-            </svg>`
-          : ""
-      }<span>${props.label}</span></ds-chip
+      >${props.withIcon ? html`<ds-icon slot="icon" name="code" size="16"></ds-icon>` : ""}<span
+        >${props.label}</span
+      ></ds-chip
     >`,
   parameters: {
     docs: { canvas: { sourceState: "shown" } },
@@ -60,6 +56,8 @@ export const Selected = {
     const { root } = await shadowOf(canvasElement, "ds-chip");
     const chip = part(root, "button");
     await expect(chip).toHaveAttribute("aria-pressed", "true");
+    // KM: the selected chip shows a leading check
+    await expect(part<HTMLElement & { name: string }>(root, ".ds-chip-check").name).toBe("check");
     chip.focus();
     await userEvent.keyboard("{Enter}");
     await waitFor(() => expect(chip).toHaveAttribute("aria-pressed", "false"));
@@ -79,7 +77,8 @@ export const KeyboardFocus = {
     // the focus ring needs a defined colour token, or the outline is dropped
     const outline = getComputedStyle(chip);
     await expect(outline.outlineStyle).toBe("solid");
-    await expect(outline.outlineWidth).toBe("4px");
+    await expect(outline.outlineWidth).toBe("2px");
+    await expect(outline.outlineOffset).toBe("2px");
   },
 };
 
