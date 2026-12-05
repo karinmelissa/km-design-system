@@ -157,8 +157,11 @@ describe("Input component", () => {
       expect(label.htmlFor).toBe(input.id);
       expect(label.textContent).toBe("Correo");
       expect(input.labels[0]).toBe(label);
-      // the outline fieldset is presentational: no group announced before the field
-      expect(el.shadowRoot.querySelector("fieldset").getAttribute("role")).toBe("presentation");
+      // KM anatomy: the label sits above the box, and no fieldset/group wraps the field
+      expect(el.shadowRoot.querySelector("fieldset")).toBeNull();
+      expect(label.compareDocumentPosition(el.shadowRoot.querySelector(".box"))).toBe(
+        Node.DOCUMENT_POSITION_FOLLOWING,
+      );
       expect(input.getAttribute("aria-describedby")).toBe("helper");
       expect(el.shadowRoot.getElementById("helper").textContent.trim()).toBe(
         "Usa tu correo de trabajo",
@@ -328,5 +331,50 @@ describe("ds-input: textos del botón de contraseña", () => {
     toggle().click();
     await el.updated;
     expect(toggle().getAttribute("aria-label")).toBe("Hide password");
+  });
+});
+
+describe("Input KM", () => {
+  const box = (el: any) => el.shadowRoot.querySelector(".box") as HTMLElement;
+
+  test("la caja: surface-raised, border-control, radio de control y 44 px de alto", async () => {
+    const wrapper: any = fixture(
+      html`<div style="--ds-color-surface-raised: rgb(1, 2, 3); --ds-color-border-control: rgb(4, 5, 6); --ds-radius-control: 999px; --ds-border-width: 2px"><${Input} label="Correo"></${Input}></div>`,
+    );
+    const el: any = wrapper.querySelector("ds-input");
+    await el.mounted;
+    const style = getComputedStyle(box(el));
+    expect(style.backgroundColor).toBe("rgb(1, 2, 3)");
+    expect(style.borderTopColor).toBe("rgb(4, 5, 6)");
+    expect(style.borderTopWidth).toBe("2px");
+    expect(style.borderTopLeftRadius).toBe("999px");
+    expect(box(el).getBoundingClientRect().height).toBeGreaterThanOrEqual(44);
+  });
+
+  test("error colorea el borde y la ayuda con --ds-color-error", async () => {
+    const wrapper: any = fixture(
+      html`<div style="--ds-color-error: rgb(200, 0, 0); --ds-motion-fast: 0s"><${Input} state="error" helperText="Revisa el correo"></${Input}></div>`,
+    );
+    const el: any = wrapper.querySelector("ds-input");
+    await el.mounted;
+    await el.updated;
+    expect(getComputedStyle(box(el)).borderTopColor).toBe("rgb(200, 0, 0)");
+    expect(getComputedStyle(el.shadowRoot.getElementById("helper")).color).toBe("rgb(200, 0, 0)");
+  });
+
+  test("deshabilitado: surface-disabled en la caja", async () => {
+    const wrapper: any = fixture(
+      html`<div style="--ds-color-surface-disabled: rgb(9, 9, 9); --ds-motion-fast: 0s"><${Input} disabled></${Input}></div>`,
+    );
+    const el: any = wrapper.querySelector("ds-input");
+    await el.mounted;
+    await el.updated;
+    expect(getComputedStyle(box(el)).backgroundColor).toBe("rgb(9, 9, 9)");
+  });
+
+  test("sin helperText no hay elemento de ayuda", async () => {
+    const el: any = fixture(html`<${Input} label="Nombre"></${Input}>`);
+    await el.mounted;
+    expect(el.shadowRoot.getElementById("helper")).toBeNull();
   });
 });
