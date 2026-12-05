@@ -1,5 +1,20 @@
 # @karinmelissa/ds-select
 
+## 4.0.0
+
+### Major Changes
+
+- 0279af7: KM 1.0: the select takes KM's field anatomy, shared with ds-input. The label sits above (`--ds-type-field-label`) instead of in the outline notch; the combobox is a 44 px box on `surface-raised` with a `--ds-border-width` line in `border-control` and `--ds-radius-control` corners, the text keeps 40 px clear of the 20 px chevron; the helper text is below (`--ds-type-caption`). The list is `surface-raised` with a `border` line and `--ds-radius-container` corners, options in `--ds-type-body` with `surface-band` on hover. Error colours the border and helper text; disabled (also by a disabled fieldset) uses `surface-disabled` and `text-disabled`; focus draws a 2 px `focus-ring` outline offset by 2 px.
+  
+  **Breaking:** the public CSS API is now `--ds-select--width`, `-background`, `-border-color`, `-border-width`, `-radius`, `-text-color`, `-label-color`, `-helper-color`, `-list-background` and `-option-background-hover`. Removed: `--ds-select--label-color-disabled`, `-helper-color-disabled`, `-placeholder-color*`, `-input-color*`, `-input-typing-color`, `-input-border-color*` (use `-border-color`), `-input-icon-color*`, `-option-background-color` (use `-list-background`), `-option-background-color-hover` (use `-option-background-hover`), `-options-border-color`, `-options-font` and `-options-scroll-*`. The label is no longer absolutely positioned over the border.
+
+### Patch Changes
+
+- Updated dependencies [0279af7]
+- Updated dependencies [0279af7]
+  - @karinmelissa/ds-core@1.0.0
+  - @karinmelissa/ds-icon@1.0.0
+
 ## 3.0.0
 
 ### Major Changes
