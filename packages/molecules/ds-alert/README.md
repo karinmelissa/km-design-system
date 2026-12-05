@@ -34,24 +34,8 @@ _Generated from `custom-elements.json` by `pnpm run docs`. Do not edit this sect
 
 | Property | Description |
 |---|---|
-| `--ds-alert--background-color` |  |
-| `--ds-alert--border-width` |  |
-| `--ds-alert--content-font` |  |
-| `--ds-alert--content-font-size` |  |
-| `--ds-alert--font-color` |  |
-| `--ds-alert--font-family` |  |
-| `--ds-alert--gap-element` |  |
-| `--ds-alert--min-width-desktop` |  |
-| `--ds-alert--min-width-mobile` |  |
-| `--ds-alert--spacing-0` |  |
-| `--ds-alert--spacing-16` |  |
-| `--ds-alert--spacing-24` |  |
-| `--ds-alert--spacing-4` |  |
-| `--ds-alert--spacing-8` |  |
-| `--ds-alert--title-font` |  |
-| `--ds-alert--title-font-size` |  |
-| `--ds-alert--title-font-weight` |  |
-| `--ds-alert--title-line-height` |  |
-| `--ds-icon--close-color` |  |
-| `--ds-icon--start-color` |  |
+| `--ds-alert--background` | Background (default: --ds-color-<type>-subtle) |
+| `--ds-alert--border-width` | Border width (default: --ds-border-width) |
+| `--ds-alert--color` | Border, icon, title and text (default: --ds-color-<type>) |
+| `--ds-alert--radius` | Corner radius (default: --ds-radius-container) |
 <!-- api:end -->

@@ -9,13 +9,23 @@ import {
   type InferProps,
 } from "atomico";
 import { useFieldsetDisabled, useFormField } from "@karinmelissa/ds-core";
-import { InputHostStyle, InputStyle } from "../css/input.style";
+import { inputStyle } from "../css/input.style";
 import { InputT } from "./Input.type";
 
 /**
- * Text field with label, helper message, validation states and a password toggle.
- * Form-associated: submits `name=value`, restores its initial value on form reset,
- * follows a disabled fieldset and reports the native constraints of its input.
+ * Text field with label, helper message, validation states and a password toggle, in
+ * KM's anatomy: the label above a box on surface-raised (44 px high or more), the helper
+ * text below. Form-associated: submits `name=value`, restores its initial value on form
+ * reset, follows a disabled fieldset and reports the native constraints of its input.
+ *
+ * @cssprop --ds-input--width - Width of the field (default: 320px)
+ * @cssprop --ds-input--background - Box background (default: --ds-color-surface-raised)
+ * @cssprop --ds-input--border-color - Box border (default: --ds-color-border-control)
+ * @cssprop --ds-input--border-width - Box border width (default: --ds-border-width)
+ * @cssprop --ds-input--radius - Box corner radius (default: --ds-radius-control)
+ * @cssprop --ds-input--text-color - Typed text (default: --ds-color-text-primary)
+ * @cssprop --ds-input--label-color - Label (default: --ds-color-text-primary)
+ * @cssprop --ds-input--helper-color - Helper text (default: --ds-color-text-secondary)
  */
 function InputView({
   type,
@@ -67,19 +77,14 @@ function InputView({
 
   return (
     <host shadowDom={true}>
-      <div className="input-wrapper">
-        {/* the fieldset only draws the outline (its legend makes the notch): not a group */}
-        <fieldset role="presentation">
-          <legend className={isDisabled ? "font-small-style disabled" : "font-small-style"}>
-            {label && (
-              <label id="label" htmlFor="field">
-                {label}
-              </label>
-            )}
-          </legend>
-          <div>
-            <slot name="start"></slot>
-          </div>
+      <div className="field">
+        {label && (
+          <label id="label" className="label" htmlFor="field">
+            {label}
+          </label>
+        )}
+        <div className="box">
+          <slot name="start"></slot>
           <input
             ref={fieldRef}
             type={type === "password" ? (!visible ? "password" : "text") : type}
@@ -107,34 +112,29 @@ function InputView({
             oninput={(e: Event) => handleOnInput(e)}
           />
           {type === "password" ? (
-            <div className="icon-end">
-              <button
-                type="button"
-                className="password-toggle"
-                aria-label={
-                  visible
-                    ? hidePasswordLabel || "Ocultar contraseña"
-                    : showPasswordLabel || "Mostrar contraseña"
-                }
-                aria-pressed={visible ? "true" : "false"}
-                disabled={isDisabled}
-                onclick={() => setVisible(!visible)}
-              >
-                <ds-icon name={visible && !isDisabled ? "eye" : "eye-off"}></ds-icon>
-              </button>
-            </div>
+            <button
+              type="button"
+              className="password-toggle"
+              aria-label={
+                visible
+                  ? hidePasswordLabel || "Ocultar contraseña"
+                  : showPasswordLabel || "Mostrar contraseña"
+              }
+              aria-pressed={visible ? "true" : "false"}
+              disabled={isDisabled}
+              onclick={() => setVisible(!visible)}
+            >
+              <ds-icon name={visible && !isDisabled ? "eye" : "eye-off"} size={20}></ds-icon>
+            </button>
           ) : (
-            <div className="icon-end">
-              <slot name="end"></slot>
-            </div>
+            <slot name="end"></slot>
           )}
-        </fieldset>
-      </div>
-      <div className="helper-container">
-        <span id="helper" className="font-small-style">
-          {" "}
-          {helperText}{" "}
-        </span>
+        </div>
+        {helperText && (
+          <span id="helper" className="helper">
+            {helperText}
+          </span>
+        )}
       </div>
     </host>
   );
@@ -142,6 +142,6 @@ function InputView({
 
 export const Input = c(InputView, {
   props: InputT,
-  styles: [InputHostStyle, InputStyle],
+  styles: [inputStyle],
   form: true,
 });

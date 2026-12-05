@@ -10,6 +10,7 @@ KM design system (KM 1.0): the four brand-hue themes are replaced by the four KM
 - New shape layer per style: `--ds-radius-control|container|check|badge|round`, `--ds-border-width`, `--ds-icon-stroke|cap|join`, `--ds-font-display-weight`, `--ds-tracking-display|label`, `--ds-motion-fast|base|easing`.
 - Type: Space Grotesk (`--ds-globals-font-family-primary`) and JetBrains Mono (new `--ds-globals-font-family-mono`); sizes 13, 17, 26, 44, 84 and 104 px, weights 500 and 800; text styles `--ds-type-<name>-size|line-height|weight|tracking|family`. Apps load the fonts.
 - New global steps: radius `75` and `full`, stroke `1-5`, spacing `900` and `1100`.
+- KM spacing `--ds-space-{1,2,3,4,6,8,12,18,22}` (N × 4 px) and the form text styles `field-label` (14 px, 500) and `caption` (13 px), in every style block. Components read these instead of the global scales.
 - `--ds-stripe-signature`: the three accents in equal hard-stop segments.
 
 **Breaking:**

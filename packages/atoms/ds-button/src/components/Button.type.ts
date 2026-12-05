@@ -10,16 +10,21 @@ export const ButtonT = {
     reflect: true,
     value: (): "button" | "submit" | "reset" => "button",
   },
+  /** KM variant. The calls to action `cta-1`, `cta-2`, `cta-3` are for one action per view. */
   variant: {
     type: String,
     reflect: true,
-    value: (): "primary" | "secondary" | "tertiary" => "primary",
+    value: (): "primary" | "secondary" | "tertiary" | "cta-1" | "cta-2" | "cta-3" => "primary",
   },
   size: {
     type: String,
     reflect: true,
     value: (): "lg" | "md" | "sm" => "md",
   },
+  /**
+   * @deprecated 4.0: KM has no state buttons; use a variant (a CTA for emphasis). Still maps
+   * error, warning, success and info to the feedback roles; removed in 5.0.
+   */
   state: {
     type: String,
     reflect: true,

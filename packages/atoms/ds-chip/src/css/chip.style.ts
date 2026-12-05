@@ -1,158 +1,103 @@
 import { css } from "atomico";
 
-// Colours point at the v2 semantic roles (theme1 light value as fallback). States:
-// default tinted, hover a stronger tint, selected and pressed filled with the
-// action colour, selected + hover the hover action colour.
+// KM chip: a filter button in mono 13 px on surface-raised with a border-control line and
+// the control radius; selected fills with action and shows a leading check; at least
+// 44 px high. Hover and press use the band and sunken surfaces, or the computed action
+// states when selected.
 export const chipStyle = css`
   :host {
-    /* default */
-    --ds-chip--background: var(--ds-color-action-subtle, #e7f1fc);
-    --ds-chip--icon-color: var(--ds-color-action, #17559b);
-    --ds-chip--label-color: var(--ds-color-action, #17559b);
-    --ds-chip--skip-color: var(--ds-color-action, #17559b);
-    /* selected */
-    --ds-chip--background-selected: var(--ds-color-action, #17559b);
-    --ds-chip--background-selected-hover: var(--ds-color-action-hover, #124177);
-    --ds-chip--icon-color-selected: var(--ds-color-on-action, #ffffff);
-    --ds-chip--label-color-selected: var(--ds-color-on-action, #ffffff);
-    --ds-chip--skip-color-selected: var(--ds-color-on-action, #ffffff);
-    /* hover */
-    --ds-chip--background-hover: color-mix(
-      in srgb,
-      var(--ds-color-action, #17559b) 22%,
-      var(--ds-color-surface, #ffffff)
-    );
-    --ds-chip--icon-color-hover: var(--ds-color-action, #17559b);
-    --ds-chip--label-color-hover: var(--ds-color-action, #17559b);
-    --ds-chip--skip-color-hover: var(--ds-color-action, #17559b);
-    /* pressed */
-    --ds-chip--background-pressed: var(--ds-color-action-active, #0d2f57);
-    --ds-chip--icon-color-pressed: var(--ds-color-on-action, #ffffff);
-    --ds-chip--label-color-pressed: var(--ds-color-on-action, #ffffff);
-    --ds-chip--skip-color-pressed: var(--ds-color-on-action, #ffffff);
-    /* disabled */
-    --ds-chip--background-disabled: var(--ds-color-surface-sunken, #e4e2dd);
-    --ds-chip--icon-color-disabled: var(--ds-color-text-disabled, #afaaa3);
-    --ds-chip--label-color-disabled: var(--ds-color-text-disabled, #afaaa3);
-    --ds-chip--skip-color-disabled: var(--ds-color-text-disabled, #afaaa3);
-    /* focused */
-    --ds-chip--border-primary-focused: var(--ds-color-focus-ring, #226bc0);
-    /* label */
-    --ds-chip--label-font-family: var(--ds-globals-font-family-primary);
-    --ds-chip--label-font-size: var(--ds-globals-font-size-14);
-    --ds-chip--label-font-weight: var(--ds-globals-font-weight-semibold-600);
-    --ds-chip--label-line-height: var(--ds-globals-font-line-height-24);
+    --ds-chip--background: var(--ds-color-surface-raised, #fbf9f4);
+    --ds-chip--color: var(--ds-color-text-primary, #17181c);
+    --ds-chip--border-color: var(--ds-color-border-control, #17181c);
+    --ds-chip--background-selected: var(--ds-color-action, #17181c);
+    --ds-chip--color-selected: var(--ds-color-on-action, #f3efe7);
+    --ds-chip--radius: var(--ds-radius-control, 0);
+    display: inline-flex;
   }
 
   .ds-chip-wrapper {
-    /* the current state's colours, set by the state rules below */
-    --_bg: var(--ds-chip--background);
-    --_label: var(--ds-chip--label-color);
-    --_icon: var(--ds-chip--icon-color);
-    --_skip: var(--ds-chip--skip-color);
+    --_chip-bg: var(--ds-chip--background);
+    --_chip-fg: var(--ds-chip--color);
+    --_chip-border: var(--ds-chip--border-color);
     display: inline-flex;
-    margin: 0;
-    border: 0;
-    font: inherit;
-    padding: 4px 8px;
-    justify-content: center;
     align-items: center;
+    justify-content: center;
+    gap: calc(var(--ds-space-1, 0.25rem) + 2px);
+    box-sizing: border-box;
+    min-height: 44px;
     width: max-content;
+    margin: 0;
+    padding: var(--ds-space-2, 0.5rem) var(--ds-space-3, 0.75rem);
+    border: var(--ds-border-width, 1.5px) solid var(--_chip-border);
+    border-radius: var(--ds-chip--radius);
+    background: var(--_chip-bg);
+    color: var(--_chip-fg);
+    font-family: var(--ds-type-label-family, "JetBrains Mono", ui-monospace, monospace);
+    font-size: var(--ds-type-label-size, 0.8125rem);
+    font-weight: var(--ds-type-label-weight, 400);
+    line-height: var(--ds-type-label-line-height, 1.4);
     cursor: pointer;
-    pointer-events: all;
-    gap: 8px;
     user-select: none;
-    border-radius: var(--ds-globals-border-radius-250, 20px);
-    background: var(--_bg);
+    transition:
+      background-color var(--ds-motion-fast, 160ms) var(--ds-motion-easing, ease),
+      color var(--ds-motion-fast, 160ms) var(--ds-motion-easing, ease);
   }
 
   .ds-chip-wrapper:hover {
-    --_bg: var(--ds-chip--background-hover);
-    --_label: var(--ds-chip--label-color-hover);
-    --_icon: var(--ds-chip--icon-color-hover);
-    --_skip: var(--ds-chip--skip-color-hover);
+    --_chip-bg: var(--ds-color-surface-band, #ece6da);
   }
-
-  .ds-chip-wrapper.selected {
-    --_bg: var(--ds-chip--background-selected);
-    --_label: var(--ds-chip--label-color-selected);
-    --_icon: var(--ds-chip--icon-color-selected);
-    --_skip: var(--ds-chip--skip-color-selected);
-  }
-
-  .ds-chip-wrapper.selected:hover {
-    --_bg: var(--ds-chip--background-selected-hover);
-  }
-
   .ds-chip-wrapper:active {
-    --_bg: var(--ds-chip--background-pressed);
-    --_label: var(--ds-chip--label-color-pressed);
-    --_icon: var(--ds-chip--icon-color-pressed);
-    --_skip: var(--ds-chip--skip-color-pressed);
+    --_chip-bg: var(--ds-color-surface-sunken, #e8e1d3);
   }
-
-  .ds-chip-wrapper.disabled {
-    --_bg: var(--ds-chip--background-disabled);
-    --_label: var(--ds-chip--label-color-disabled);
-    --_icon: var(--ds-chip--icon-color-disabled);
-    --_skip: var(--ds-chip--skip-color-disabled);
-    pointer-events: none;
+  .ds-chip-wrapper.selected {
+    --_chip-bg: var(--ds-chip--background-selected);
+    --_chip-fg: var(--ds-chip--color-selected);
+    --_chip-border: var(--ds-chip--background-selected);
+  }
+  .ds-chip-wrapper.selected:hover {
+    --_chip-bg: var(--ds-color-action-hover, #2c2d32);
+    --_chip-border: var(--ds-color-action-hover, #2c2d32);
+  }
+  .ds-chip-wrapper.selected:active {
+    --_chip-bg: var(--ds-color-action-active, #3b3c41);
+    --_chip-border: var(--ds-color-action-active, #3b3c41);
+  }
+  .ds-chip-wrapper:disabled {
+    --_chip-bg: var(--ds-color-surface-disabled, #e4ded2);
+    --_chip-fg: var(--ds-color-text-disabled, #7a766e);
+    --_chip-border: var(--ds-color-text-disabled, #7a766e);
     cursor: not-allowed;
-  }
-
-  /* remove button: the close icon takes its colour */
-  .ds-chip-x-button {
-    margin: 0;
-    padding: 0;
-    border: none;
-    border-radius: 0;
-    background-color: transparent;
-    cursor: pointer;
-    outline: none;
-    display: flex;
-    width: 16px;
-    height: 16px;
-    justify-content: center;
-    align-items: center;
-    color: var(--_skip);
-  }
-
-  ::slotted(*),
-  .ds-chip-slot-label {
-    color: var(--_label);
     pointer-events: none;
-    display: block;
-    font-family: var(--ds-chip--label-font-family);
-    font-size: var(--ds-chip--label-font-size);
-    font-style: normal;
-    font-weight: var(--ds-chip--label-font-weight);
-    line-height: var(--ds-chip--label-line-height);
-    user-select: none;
   }
 
+  .ds-chip-wrapper:focus-visible {
+    outline: 2px solid var(--ds-color-focus-ring, #17181c);
+    outline-offset: 2px;
+  }
+
+  ::slotted(*) {
+    color: inherit;
+    font: inherit;
+    pointer-events: none;
+  }
   ::slotted([slot="icon"]) {
+    display: inline-flex;
+    flex-shrink: 0;
     width: 16px;
     height: 16px;
-    line-height: normal;
-    font-size: 1rem;
-    display: flex;
-    text-align: center;
-    align-self: center;
-    justify-content: center;
-    flex-shrink: 0;
-    color: var(--_icon) !important;
-    fill: var(--_icon) !important;
   }
-
-  /* focused */
-  .ds-chip-wrapper:target,
-  .ds-chip-wrapper:focus-visible {
-    border-radius: 20px;
-    outline: 4px solid var(--ds-chip--border-primary-focused);
-    border: none;
+  /* selected: the check replaces the custom leading icon */
+  .selected ::slotted([slot="icon"]) {
+    display: none;
   }
 
   :host([disabled]) {
     cursor: not-allowed;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ds-chip-wrapper {
+      transition: none;
+    }
   }
 `;

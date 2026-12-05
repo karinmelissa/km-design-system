@@ -1,3 +1,4 @@
+import "@karinmelissa/ds-icon";
 import { Checkbox } from "./components/Checkbox";
 export { Checkbox } from "./components/Checkbox";
 

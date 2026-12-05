@@ -22,7 +22,7 @@ With an AI agent, ask for the component instead: the `uikit-create-component` sk
 
 `scripts/create-component.mjs` creates everything described below: the package
 (`package.json` with the dependency versions of `ds-checkbox`, shared configs), the
-component, its prop types, styles that use the v2 semantic tokens, a spec, a README,
+component, its prop types, styles that use the KM tokens (roles, shape, text styles, spacing), a spec, a README,
 the story and a changeset. The generated component passes every CI gate as is;
 replace its placeholder props, markup and tokens with the real design. The rest of
 this guide explains each file.
@@ -38,7 +38,7 @@ Answer these questions before creating any files:
 | Which layer does it belong to?       | **atom** if it has no dependency on other DS components. **molecule** if it composes one or more atoms. |
 | What will it be named?               | Always `ds-{name}` in kebab-case. E.g. `ds-badge`, `ds-tooltip`                                         |
 | What props does it need?             | List types, default values, and whether each should reflect as an HTML attribute (`reflect: true`)      |
-| Does it consume design tokens?       | If it uses system colors or spacing, define tokens in `{name}.style.ts`                                 |
+| Does it consume design tokens?       | Read roles, shape, text styles and `--ds-space-*` in `{name}.style.ts`; never `--ds-globals-*`          |
 | Does it import another DS component? | Only allowed in molecules. Add the dependency in `package.json`                                         |
 
 ---
@@ -53,7 +53,7 @@ packages/{layer}/ds-{name}/
 │   │   ├── {Name}.type.ts      ← Prop definitions
 │   │   └── {Name}.spec.tsx     ← Tests
 │   ├── css/
-│   │   └── {name}.style.ts     ← CSS-in-TS tokens
+│   │   └── {name}.style.ts     ← static CSS-in-TS styles
 │   └── index.tsx               ← Barrel + customElements.define
 ├── package.json
 ├── tsconfig.json
@@ -192,41 +192,85 @@ export const BadgeT = {
 
 ### `src/css/{name}.style.ts`
 
-Defines the component's CSS tokens. The pattern is a function that receives the active variant and returns a CSS string with custom properties.
+The component's styles, as one static `css` block. Variants and states are host attribute
+selectors on reflected props (`:host([variant="success"])`), never a `<style>` element
+rebuilt on every render.
 
 ```ts
 // src/css/badge.style.ts
-export const getToken = (variant: string) => {
-  const baseTokens = `
-    :host {
-      --ds-badge--background: var(--ds-color-surface-band, #ECE6DA);
-      --ds-badge--color: var(--ds-color-text-primary, #17181C);
-      --ds-badge--border-radius: var(--ds-radius-badge, 0);
+import { css } from "atomico";
+
+export const badgeStyle = css`
+  :host {
+    /* public API (documented with @cssprop in Badge.tsx) */
+    --ds-badge--background: var(--ds-color-surface-band, #ece6da);
+    --ds-badge--color: var(--ds-color-text-primary, #17181c);
+    --ds-badge--radius: var(--ds-radius-badge, 0);
+    /* private helpers: --_<name>-<what>, not part of the API */
+    --_badge-pad-inline: var(--ds-space-3, 0.75rem);
+    display: inline-flex;
+  }
+  :host([variant="success"]) {
+    --ds-badge--background: var(--ds-color-success-subtle, #e7ead8);
+    --ds-badge--color: var(--ds-color-success, #4f5a2e);
+  }
+  :host([variant="error"]) {
+    --ds-badge--background: var(--ds-color-error-subtle, #f6e3dc);
+    --ds-badge--color: var(--ds-color-error, #9c3b26);
+  }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--ds-space-1, 0.25rem);
+    padding: var(--ds-space-1, 0.25rem) var(--_badge-pad-inline);
+    background: var(--ds-badge--background);
+    color: var(--ds-badge--color);
+    border-radius: var(--ds-badge--radius);
+    font-family: var(--ds-type-label-family, "JetBrains Mono", ui-monospace, monospace);
+    font-size: var(--ds-type-label-size, 0.8125rem);
+    letter-spacing: var(--ds-type-label-tracking, 0.04em);
+    line-height: 1;
+  }
+  .dismiss {
+    min-width: 44px;
+    min-height: 44px;
+    transition: color var(--ds-motion-fast, 160ms) var(--ds-motion-easing, ease);
+  }
+  .dismiss:focus-visible {
+    outline: 2px solid var(--ds-color-focus-ring, #17181c);
+    outline-offset: 2px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .dismiss {
+      transition: none;
     }
-  `;
-
-  const tokens: Record<string, string> = {
-    success: `
-      ${baseTokens}
-      :host {
-        --ds-badge--background: var(--ds-color-success-subtle, #E7EAD8);
-        --ds-badge--color: var(--ds-color-success, #4F5A2E);
-      }
-    `,
-    error: `
-      ${baseTokens}
-      :host {
-        --ds-badge--background: var(--ds-color-error-subtle, #F6E3DC);
-        --ds-badge--color: var(--ds-color-error, #9C3B26);
-      }
-    `,
-  };
-
-  return tokens[variant] ?? baseTokens;
-};
+  }
+`;
 ```
 
-**Custom property naming convention:** `--ds-{name}--{property}` (e.g. `--ds-badge--background`). Point colours at roles (`--ds-color-*`), radii and borders at the shape tokens (`--ds-radius-*`, `--ds-border-width`) and text at the text styles (`--ds-type-*`), never at the global scales, with the Terminal light value as fallback.
+**What a component may read** (all with the Terminal light value as fallback):
+
+| Layer   | Tokens                                                                                         |
+| ------- | ---------------------------------------------------------------------------------------------- |
+| Colour  | roles `--ds-color-*` (list in `packages/ds-tokens/roles.js`)                                   |
+| Shape   | `--ds-radius-control\|container\|check\|badge\|round`, `--ds-border-width`, `--ds-icon-stroke` |
+| Motion  | `--ds-motion-fast\|base`, `--ds-motion-easing`, with a `prefers-reduced-motion` block          |
+| Text    | text styles `--ds-type-<name>-size\|line-height\|weight\|tracking\|family`                     |
+| Spacing | `--ds-space-{1,2,3,4,6,8,12,18,22}` (multiples of 4 px; `calc()` for steps in between)         |
+
+Never read `--ds-globals-*` (the global scales) or a palette step, and never hard-code a colour:
+`check:components` fails.
+
+**Custom properties:** the public ones are `--ds-{name}--{property}` (e.g.
+`--ds-badge--background`) and each one has an `@cssprop` tag in the component's JSDoc,
+which is how it reaches `custom-elements.json`, the README API and Storybook. Keep the set
+small: the colours of the main states, radius, border width, a size that varies. Spacing,
+font sub-properties and in-between values are private helpers named `--_{name}-{what}`.
+`check:components` fails on a `--ds-{name}--*` declaration without `@cssprop`.
+
+**KM accessibility basics:** interactive targets are at least 44 × 44 px; focus is a 2 px
+`focus-ring` outline offset by 2 px.
 
 ---
 
@@ -236,13 +280,21 @@ The main component. Atomico 2 pattern: a view typed with `InferProps`, and `c(vi
 
 ```tsx
 // src/components/Badge.tsx
-import { c, css, useEvent, type InferProps } from "atomico";
+import { c, useEvent, type InferProps } from "atomico";
 import { BadgeT } from "./Badge.type";
-import { getToken } from "../css/badge.style";
+import { badgeStyle } from "../css/badge.style";
 
 export type BadgeDismissDetail = { label: string };
 
-function BadgeView({ variant, size, label }: InferProps<typeof BadgeT>) {
+/**
+ * Short status label.
+ *
+ * @slot - Text of the badge
+ * @cssprop --ds-badge--background - Background (surface-band; {variant}-subtle)
+ * @cssprop --ds-badge--color - Text colour (text-primary; {variant})
+ * @cssprop --ds-badge--radius - Corner radius (--ds-radius-badge)
+ */
+function BadgeView({ label, dismissLabel }: InferProps<typeof BadgeT>) {
   // events: ds-<verb>, bubbling and composed, with a typed detail (it ends up in ./jsx)
   const dispatchDismiss = useEvent<BadgeDismissDetail>("ds-dismiss", {
     bubbles: true,
@@ -250,62 +302,38 @@ function BadgeView({ variant, size, label }: InferProps<typeof BadgeT>) {
   });
   return (
     <host shadowDom>
-      <style>{getToken(variant ?? "default")}</style>
-      <span class={`badge badge--${size}`}>
+      <span className="badge">
         <slot>{label}</slot>
         <button
           type="button"
-          aria-label="Dismiss"
+          className="dismiss"
+          aria-label={dismissLabel}
           onclick={() => dispatchDismiss({ label: label ?? "" })}
         >
-          ×
+          <ds-icon name="close" size={16}></ds-icon>
         </button>
       </span>
     </host>
   );
 }
 
-const badgeStyles = [
-  css`
-    :host {
-      display: inline-flex;
-    }
-
-    .badge {
-      background: var(--ds-badge--background);
-      color: var(--ds-badge--color);
-      border-radius: var(--ds-badge--border-radius);
-      font-family: var(--ds-type-label-family, inherit);
-      font-size: var(--ds-type-label-size);
-      letter-spacing: var(--ds-type-label-tracking);
-      line-height: 1;
-    }
-
-    .badge--sm {
-      padding: 2px 8px;
-      font-size: 12px;
-    }
-    .badge--md {
-      padding: 4px 12px;
-      font-size: 14px;
-    }
-  `,
-];
-
-export const Badge = c(BadgeView, { props: BadgeT, styles: badgeStyles });
+export const Badge = c(BadgeView, { props: BadgeT, styles: [badgeStyle] });
 ```
 
 **Component rules:**
 
 - Always use `<host shadowDom>` as the root — it enables the shadow DOM.
-- Inject `<style>{getToken(variant)}</style>` inside the host so reactive tokens re-evaluate on every render.
-- Static styles go in the `styles` of the config: `c(View, { props, styles: [css`...`] })`.
-  `View.props = …` / `View.styles = …` are Atomico 1 and are ignored (the contract check fails on them).
+- Styles are static: `c(View, { props, styles: [css`...`] })`, with variants as `:host([…])`
+  selectors. No `<style>` element in the view. `View.props = …` / `View.styles = …` are
+  Atomico 1 and are ignored (the contract check fails on them).
+- No visible text or literal `aria-label` in JSX: built-in texts are string props with a
+  Spanish default (`dismissLabel: { type: String, value: (): string => "Quitar" }`).
+- Icons are `<ds-icon name="…">`, never an inline SVG.
 - Use `<slot>` for projected content. Use `name="start"` / `name="end"` for named slots.
 - Events are `useEvent('ds-<verb>', { bubbles: true, composed: true })` with a typed detail.
 - A form field adds `form: true` to the config and uses `useInternals` (`setFormValue`,
-  `setValidity`), `useFormReset` and `useFormDisabled`; copy `ds-checkbox/src/components/form.ts`,
-  which also exposes `form`, `validity`, `checkValidity()`… on the element.
+  `setValidity`) and `useFormReset`; the host API and a disabled fieldset come from
+  `useFormField()` and `useFieldsetDisabled()` of `@karinmelissa/ds-core` (see `ds-checkbox`).
 
 ---
 
@@ -401,10 +429,12 @@ Before opening a PR with a new component, verify:
 ### Code
 
 - [ ] All props have `type`, `reflect`, and a `value` **function**
-- [ ] Tokens named as `--ds-{name}--{property}`
+- [ ] Public custom properties named `--ds-{name}--{property}`, each with an `@cssprop` tag; private helpers `--_{name}-{what}`
+- [ ] Reads only roles, shape, motion, text styles and `--ds-space-*` (no `--ds-globals-*`)
 - [ ] Component exported via `c()`: `export const {Name} = c({Name}View, { props, styles })`
 - [ ] Events named `ds-<verb>`, `bubbles` and `composed`, with a typed detail
-- [ ] Reactive tokens injected as `<style>{getToken(variant)}</style>` inside `<host>`
+- [ ] Static styles: variants as `:host([…])` selectors, no `<style>` in the view
+- [ ] 44 px touch targets, 2 px focus outline, transitions off under `prefers-reduced-motion`
 
 ### Tests
 

@@ -548,3 +548,43 @@ describe("Select: requiredMessage", () => {
     expect(el.validationMessage).toBe("Pick a fruit.");
   });
 });
+
+describe("Select KM", () => {
+  const opts = [
+    { label: "Producto digital", value: "p" },
+    { label: "EdTech", value: "e" },
+  ];
+
+  test("etiqueta encima y caja de 44 px en surface-raised con el radio de control", async () => {
+    const wrapper: any = fixture(
+      html`<div style="--ds-color-surface-raised: rgb(1, 2, 3); --ds-radius-control: 6px"><${Select} label="Tipo de proyecto" options=${opts}></${Select}></div>`,
+    );
+    const el: any = wrapper.querySelector("ds-select");
+    await el.mounted;
+    await el.updated;
+    const input = el.shadowRoot.querySelector("input") as HTMLElement;
+    const label = el.shadowRoot.querySelector("label") as HTMLElement;
+    const style = getComputedStyle(input);
+    expect(style.backgroundColor).toBe("rgb(1, 2, 3)");
+    expect(style.borderTopLeftRadius).toBe("6px");
+    expect(input.getBoundingClientRect().height).toBeGreaterThanOrEqual(44);
+    expect(label.getBoundingClientRect().bottom).toBeLessThanOrEqual(
+      input.getBoundingClientRect().top,
+    );
+  });
+
+  test("error colorea el borde y la ayuda", async () => {
+    const wrapper: any = fixture(
+      html`<div style="--ds-color-error: rgb(200, 0, 0); --ds-motion-fast: 0s"><${Select} state="error" helperText="Elige uno" options=${opts}></${Select}></div>`,
+    );
+    const el: any = wrapper.querySelector("ds-select");
+    await el.mounted;
+    await el.updated;
+    expect(getComputedStyle(el.shadowRoot.querySelector("input")).borderTopColor).toBe(
+      "rgb(200, 0, 0)",
+    );
+    expect(getComputedStyle(el.shadowRoot.querySelector(".helper-text")).color).toBe(
+      "rgb(200, 0, 0)",
+    );
+  });
+});

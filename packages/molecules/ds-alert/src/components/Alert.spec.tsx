@@ -58,21 +58,23 @@ describe("Alert test", () => {
     await expect(alert).to.have.property("title").to.be.equal(title);
   });
 
-  test("el header aplica los estilos del shadow root (flex, space-between, ancho completo)", async () => {
-    const alert = await fixture(html`<${Alert} />`);
+  test("KM: icono | título y texto | cierre, en fila, con el radio de contenedor", async () => {
+    const wrapper = await fixture(
+      html`<div style="--ds-radius-container: 20px"><${Alert} title="Hecho" closeButton></${Alert}></div>`,
+    );
+    const alert = wrapper.querySelector("ds-alert");
     await alert.mounted;
-    const header = alert.shadowRoot.querySelector(".header");
-    expect(header).to.exist;
-    const styles = getComputedStyle(header);
-    expect(styles.getPropertyValue("display")).to.be.equal("flex");
-    expect(styles.getPropertyValue("justify-content")).to.be.equal("space-between");
-    // a real browser resolves width to px: the header fills its container's content box
-    const parent = header.parentElement;
-    const { paddingLeft, paddingRight } = getComputedStyle(parent);
-    const contentWidth = parent.clientWidth - parseFloat(paddingLeft) - parseFloat(paddingRight);
-    expect(header.getBoundingClientRect().width).to.be.closeTo(contentWidth, 1);
+    const box = alert.shadowRoot.querySelector(".alert-wrapper");
+    const style = getComputedStyle(box);
+    expect(style.display).to.be.equal("flex");
+    expect(style.borderTopLeftRadius).to.be.equal("20px");
+    const icon = alert.shadowRoot.querySelector(".title-icon").getBoundingClientRect();
+    const title = alert.shadowRoot.querySelector(".title").getBoundingClientRect();
+    const close = alert.shadowRoot.querySelector(".close-icon").getBoundingClientRect();
+    expect(icon.right).toBeLessThanOrEqual(title.left);
+    expect(title.right).toBeLessThanOrEqual(close.left);
+    expect([close.width, close.height]).toEqual([44, 44]);
   });
-
   test("test alert handleClick props open change value true/false", async () => {
     const alert = await fixture(html`<${Alert} />`);
     await alert.mounted;
@@ -109,31 +111,29 @@ describe("Alert test", () => {
       expect(el.open).toBe(false);
     });
 
-    test("tolera botones del slot sin atributo variant y aplica el estado a todos", async () => {
+    test("no toca los botones del slot (state está obsoleto en 4.0)", async () => {
       const el = await fixture(html`<${Alert} type="error">
-        <div slot="content-button"><button>Uno</button><button variant="ghost">Dos</button><button>Tres</button><button>Cuatro</button></div>
+        <div slot="content-button"><button>Uno</button><button>Dos</button></div>
       </${Alert}>`);
       await el.mounted;
-      // useSlot picks up slotted nodes on "slotchange", which fires asynchronously
       await new Promise((r) => setTimeout(r, 0));
       await el.updated;
-      const buttons = el.querySelectorAll("button");
-      expect(buttons[0].getAttribute("state")).toBe("error");
-      expect(buttons[1].hasAttribute("state")).toBe(false);
-      expect(buttons[3].getAttribute("state")).toBe("error");
+      for (const button of el.querySelectorAll("button"))
+        expect(button.hasAttribute("state")).toBe(false);
     });
   });
-
-  test("los colores salen de los roles: texto, fondo sutil e ícono del tipo", async () => {
-    const el = await fixture(html`<${Alert} type="warning" title="Aviso"></${Alert}>`);
+  test("los colores salen de los roles: fondo {type}-subtle; borde, título e ícono {type}", async () => {
+    const wrapper = await fixture(
+      html`<div style="--ds-color-warning: rgb(1, 2, 3); --ds-color-warning-subtle: rgb(4, 5, 6)"><${Alert} type="warning" title="Aviso"></${Alert}></div>`,
+    );
+    const el = wrapper.querySelector("ds-alert");
     await el.mounted;
-    const css = el.shadowRoot.querySelector("style").textContent;
-    expect(css).toContain("--ds-alert--font-color: var(--ds-color-text-primary, #292826)");
-    expect(css).toContain("--ds-alert--background-color: var(--ds-color-warning-subtle,");
-    expect(css).toContain("--ds-icon--start-color: var(--ds-color-warning,");
-    expect(css).not.toMatch(/--ds-globals-color-/);
+    const box = el.shadowRoot.querySelector(".alert-wrapper");
+    expect(el.shadowRoot.querySelector("style")).toBeNull();
+    expect(getComputedStyle(box).backgroundColor).toBe("rgb(4, 5, 6)");
+    expect(getComputedStyle(box).borderTopColor).toBe("rgb(1, 2, 3)");
+    expect(getComputedStyle(el.shadowRoot.querySelector(".title")).color).toBe("rgb(1, 2, 3)");
   });
-
   test("el ícono de estado es un ds-icon con el nombre del tipo y el color del rol", async () => {
     const el = await fixture(html`<${Alert} type="error" title="Error" closeButton></${Alert}>`);
     await el.mounted;
@@ -162,7 +162,7 @@ describe("ds-alert 2.0", () => {
 });
 
 describe("ds-alert botones de acción", () => {
-  test("oculta con botones en content-button no falla y los tiñe al mostrarse", async () => {
+  test("oculta con botones en content-button no falla y los muestra al abrirse", async () => {
     const el: any = fixture(html`<${Alert} type="error" open=${false}>
 			<div slot="content-button"><button>Reintentar</button></div>
 		</${Alert}>`);
@@ -171,11 +171,10 @@ describe("ds-alert botones de acción", () => {
     expect(el.shadowRoot.querySelector(".alert-wrapper")).toBeNull();
     el.open = true;
     await el.updated;
-    await el.updated;
-    expect(el.querySelector("button").getAttribute("state")).toBe("error");
+    expect(el.shadowRoot.querySelector(".alert-wrapper")).not.toBeNull();
+    expect(el.querySelector("button").hasAttribute("state")).toBe(false);
   });
 });
-
 describe("Alert: closeLabel y type desconocido", () => {
   test("closeLabel cambia el nombre accesible del botón de cierre", async () => {
     const el: any = fixture(html`<${Alert} closeButton closeLabel="Dismiss alert"></${Alert}>`);

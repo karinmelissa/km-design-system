@@ -194,6 +194,7 @@ const SANS = "var(--ds-globals-font-family-primary)";
 const MONO = "var(--ds-globals-font-family-mono)";
 const DISPLAY = "var(--ds-font-display-weight)";
 const REGULAR = "var(--ds-globals-font-weight-regular-400)";
+const MEDIUM = "var(--ds-globals-font-weight-medium-500)";
 export const TYPE_STYLES = {
   display: [size(84), "1.02", DISPLAY, "var(--ds-tracking-display)", SANS],
   "heading-1": [size(56), "1.05", DISPLAY, "-0.03em", SANS],
@@ -201,10 +202,26 @@ export const TYPE_STYLES = {
   "heading-3": [size(26), "1.2", DISPLAY, "0", SANS],
   lead: [size(20), "1.55", REGULAR, "0", SANS],
   body: [size(16), "1.5", REGULAR, "0", SANS],
-  button: [size(17), "1.2", "var(--ds-globals-font-weight-medium-500)", "0", SANS],
+  button: [size(17), "1.2", MEDIUM, "0", SANS],
   label: [size(13), "1.4", REGULAR, "var(--ds-tracking-label)", MONO],
   nav: [size(14), "1.4", REGULAR, "0.04em", MONO],
   code: [size(14), "1.9", REGULAR, "0", MONO],
+  // form fields (KM TextField): label above the box and help text below
+  "field-label": [size(14), "1.4", MEDIUM, "0", SANS],
+  caption: [size(13), "1.4", REGULAR, "0", SANS],
+};
+
+// --- spacing (KM space-N, N x 4px): components read these, never the global steps -------
+export const SPACE = {
+  1: "50",
+  2: "100",
+  3: "150",
+  4: "200",
+  6: "300",
+  8: "400",
+  12: "600",
+  18: "900",
+  22: "1100",
 };
 
 const STRIPE =
@@ -245,6 +262,13 @@ export function renderStyle(style, { root }) {
         [`--ds-type-${name}-weight`, w],
         [`--ds-type-${name}-tracking`, t],
         [`--ds-type-${name}-family`, f],
+      ]),
+    ),
+    ...section(
+      "Spacing (KM space-N = N x 4px)",
+      Object.entries(SPACE).map(([n, step]) => [
+        `--ds-space-${n}`,
+        `var(--ds-globals-spacing-${step})`,
       ]),
     ),
     ...section("Accent stripe: three equal hard-stop segments, never a smooth gradient", [

@@ -52,45 +52,12 @@ _Generated from `custom-elements.json` by `pnpm run docs`. Do not edit this sect
 
 | Property | Description |
 |---|---|
-| `--ds-input--background-color` |  |
-| `--ds-input--background-color-hover` |  |
-| `--ds-input--border-color` |  |
-| `--ds-input--border-color-disabled` |  |
-| `--ds-input--border-color-error` |  |
-| `--ds-input--border-color-focus` |  |
-| `--ds-input--border-color-focus-error` |  |
-| `--ds-input--border-color-focus-success` |  |
-| `--ds-input--border-color-hover` |  |
-| `--ds-input--border-color-success` |  |
-| `--ds-input--border-radius` |  |
-| `--ds-input--border-style` |  |
-| `--ds-input--border-width` |  |
-| `--ds-input--border-width-focus` |  |
-| `--ds-input--font-color` |  |
-| `--ds-input--font-color-placeholder` |  |
-| `--ds-input--font-color-state` |  |
-| `--ds-input--font-family` |  |
-| `--ds-input--font-line-height` |  |
-| `--ds-input--font-size` |  |
-| `--ds-input--font-weight` |  |
-| `--ds-input--gap` |  |
-| `--ds-input--height` |  |
-| `--ds-input--helper-color-disabled` |  |
-| `--ds-input--icon-color` |  |
-| `--ds-input--icon-color-disabled` |  |
-| `--ds-input--label-width` |  |
-| `--ds-input--letter-spacing-8` |  |
-| `--ds-input--min-width` |  |
-| `--ds-input--spacing-0` |  |
-| `--ds-input--spacing-12` |  |
-| `--ds-input--spacing-16` |  |
-| `--ds-input--spacing-24` |  |
-| `--ds-input--spacing-32` |  |
-| `--ds-input--spacing-4` |  |
-| `--ds-input--spacing-40` |  |
-| `--ds-input--text-color` |  |
-| `--ds-input--text-color-disabled` |  |
-| `--ds-input--text-color-error` |  |
-| `--ds-input--text-color-success` |  |
-| `--ds-input--width` |  |
+| `--ds-input--background` | Box background (default: --ds-color-surface-raised) |
+| `--ds-input--border-color` | Box border (default: --ds-color-border-control) |
+| `--ds-input--border-width` | Box border width (default: --ds-border-width) |
+| `--ds-input--helper-color` | Helper text (default: --ds-color-text-secondary) |
+| `--ds-input--label-color` | Label (default: --ds-color-text-primary) |
+| `--ds-input--radius` | Box corner radius (default: --ds-radius-control) |
+| `--ds-input--text-color` | Typed text (default: --ds-color-text-primary) |
+| `--ds-input--width` | Width of the field (default: 320px) |
 <!-- api:end -->

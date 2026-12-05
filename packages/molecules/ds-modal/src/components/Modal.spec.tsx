@@ -140,3 +140,41 @@ describe("Modal: closeLabel", () => {
     );
   });
 });
+
+describe("ds-modal: aspecto KM", () => {
+  test("panel en surface-raised con borde, firma de 6 px y 520 px como máximo", async () => {
+    const wrapper = await fixture(
+      html`<div style="--ds-color-surface-raised: rgb(1, 2, 3); --ds-color-border: rgb(4, 5, 6); --ds-border-width: 2px; --ds-motion-base: 0s"><${Modal} open title="Eliminar"></${Modal}></div>`,
+    );
+    const el: any = wrapper.querySelector("ds-modal");
+    await el.mounted;
+    await el.updated;
+    const dialog = dialogOf(el);
+    const style = getComputedStyle(dialog);
+    expect(style.backgroundColor).toBe("rgb(1, 2, 3)");
+    expect(style.borderTopColor).toBe("rgb(4, 5, 6)");
+    expect(style.borderTopWidth).toBe("2px");
+    expect(dialog.getBoundingClientRect().width).toBeLessThanOrEqual(520);
+    expect(getComputedStyle(dialog, "::before").height).toBe("6px");
+  });
+
+  test("título en heading-3 y cierre de 44 × 44 px", async () => {
+    const wrapper = await fixture(
+      html`<div style="--ds-type-heading-3-size: 30px; --ds-motion-base: 0s"><${Modal} open title="Eliminar"></${Modal}></div>`,
+    );
+    const el: any = wrapper.querySelector("ds-modal");
+    await el.mounted;
+    await el.updated;
+    expect(getComputedStyle(el.shadowRoot.querySelector("h2")).fontSize).toBe("30px");
+    const host = el.shadowRoot.querySelector(".modal__close");
+    await host.updated;
+    const close = host.getBoundingClientRect();
+    expect([close.width, close.height]).toEqual([44, 44]);
+  });
+
+  test("sin <style> por render: estilos estáticos", async () => {
+    const el: any = fixture(html`<${Modal} open></${Modal}>`);
+    await el.mounted;
+    expect(el.shadowRoot.querySelector("style")).toBeNull();
+  });
+});

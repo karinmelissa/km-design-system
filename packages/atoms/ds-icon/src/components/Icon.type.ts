@@ -2,7 +2,7 @@ import { type } from "atomico";
 import type { IconName } from "./icons";
 
 export const IconT = {
-  /** Icon of the set: close, eye, eye-off, chevron-down, success, error, warning, info. */
+  /** Icon of the set: KM's line icons (see `iconNames`), e.g. close, check, chevron-down, info, success, warning, error. */
   name: {
     type: type<IconName>(String),
     reflect: true,

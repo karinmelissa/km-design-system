@@ -48,4 +48,11 @@ _Generated from `custom-elements.json` by `pnpm run docs`. Do not edit this sect
 | `name` | `name` | `string` |  | yes |
 | `size` | `size` | `number` | `24` | yes |
 | `label` | `label` | `string` | `""` |  |
+
+#### CSS custom properties
+
+| Property | Description |
+|---|---|
+| `--ds-icon--color` | Stroke colour (default: currentColor) |
+| `--ds-icon--stroke-width` | Stroke width in px (default: the style's --ds-icon-stroke) |
 <!-- api:end -->

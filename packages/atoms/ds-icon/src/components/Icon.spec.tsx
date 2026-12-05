@@ -29,7 +29,8 @@ describe("ds-icon", () => {
     const svg = svgOf(el)!;
     expect(svg.getAttribute("viewBox")).toBe(icons[name].viewBox);
     expect(svg.querySelector("path")!.getAttribute("d")).toBe(icons[name].d);
-    expect(svg.getAttribute("fill")).toBe("currentColor");
+    expect(svg.getAttribute("fill")).toBe("none");
+    expect(svg.getAttribute("stroke")).toBe("currentColor");
   });
 
   test("refleja name y size, y size define el ancho y el alto", async () => {
@@ -79,6 +80,46 @@ describe("ds-icon", () => {
 
     wrapper.style.setProperty("--ds-icon--color", "rgb(0, 0, 200)");
     expect(getComputedStyle(svgOf(el)!).color).toBe("rgb(0, 0, 200)");
+  });
+
+  test("el set es el de KM más success y eye-off, y conserva los nombres de 3.x", () => {
+    expect(iconNames).toHaveLength(37);
+    for (const name of [
+      "close",
+      "eye",
+      "eye-off",
+      "chevron-down",
+      "success",
+      "error",
+      "warning",
+      "info",
+      "check",
+      "minus",
+    ])
+      expect(iconNames).toContain(name);
+    for (const name of iconNames) expect(icons[name].viewBox).toBe("0 0 24 24");
+  });
+
+  test("el trazo sale del estilo (grosor, terminación y unión) y no escala con size", async () => {
+    const wrapper: any = fixture(
+      html`<div style="--ds-icon-stroke: 2; --ds-icon-cap: round; --ds-icon-join: round"><${Icon} name="check" size=${16}></${Icon}></div>`,
+    );
+    const el: any = wrapper.querySelector("ds-icon");
+    await el.mounted;
+    const path = getComputedStyle(svgOf(el)!.querySelector("path")!);
+    expect(path.strokeWidth).toBe("2px");
+    expect(path.strokeLinecap).toBe("round");
+    expect(path.strokeLinejoin).toBe("round");
+    expect(path.getPropertyValue("vector-effect")).toBe("non-scaling-stroke");
+  });
+
+  test("sin tokens de estilo usa el trazo de Terminal (1.5, cuadrado, en ángulo)", async () => {
+    const el: any = fixture(html`<${Icon} name="close"></${Icon}>`);
+    await el.mounted;
+    const path = getComputedStyle(svgOf(el)!.querySelector("path")!);
+    expect(path.strokeWidth).toBe("1.5px");
+    expect(path.strokeLinecap).toBe("square");
+    expect(path.strokeLinejoin).toBe("miter");
   });
 
   test("cargar el módulo dos veces no lanza error", async () => {

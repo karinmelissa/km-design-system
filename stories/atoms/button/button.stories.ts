@@ -1,5 +1,6 @@
 import { define } from "../../define";
 import { Button } from "@karinmelissa/ds-button";
+import "@karinmelissa/ds-icon";
 import { html } from "@karinmelissa/config/html";
 import { expect, fn, waitFor } from "storybook/test";
 import { part, shadowOf } from "../../shadow";
@@ -11,9 +12,16 @@ const { args, argTypes } = define(Button, {
       options: ["button", "submit", "reset"],
       description: "In a form: submit runs validation and submits it, reset resets it.",
     },
-    variant: { control: "select", options: ["primary", "secondary", "tertiary"] },
+    variant: {
+      control: "select",
+      options: ["primary", "secondary", "tertiary", "cta-1", "cta-2", "cta-3"],
+    },
     size: { control: "select", options: ["sm", "md", "lg"] },
-    state: { control: "select", options: ["default", "success", "warning", "info", "error"] },
+    state: {
+      control: "select",
+      options: ["default", "success", "warning", "info", "error"],
+      description: "Deprecated in 4.0 (removed in 5.0): use a variant.",
+    },
     disabled: { control: "boolean" },
     loading: { control: "boolean" },
     icon: {
@@ -27,13 +35,13 @@ const { args, argTypes } = define(Button, {
 
 type ButtonArgs = typeof Button.props & { label: string; withIcons?: boolean; onClick: () => void };
 
+// icons of the set, 20 px in controls (KM)
 const icon = (slot: "start" | "end") =>
-  html`<svg slot=${slot} aria-hidden="true" viewBox="0 0 16 16" width="16" height="16">
-    <path
-      fill="currentColor"
-      d="M8 1.5 9.9 6h4.6l-3.7 2.8 1.4 4.6L8 10.6l-4.2 2.8 1.4-4.6L1.5 6h4.6z"
-    />
-  </svg>`;
+  html`<ds-icon
+    slot=${slot}
+    name=${slot === "start" ? "plus" : "arrow-right"}
+    size="20"
+  ></ds-icon>`;
 
 export default {
   title: "Atoms/Button",
@@ -76,6 +84,28 @@ export const Secondary = { args: { variant: "secondary", label: "Secondary butto
 
 export const Tertiary = { args: { variant: "tertiary", label: "Tertiary button" } };
 
+/** Calls to action (KM): at most one per view. cta-1 converts («Contrátame»). */
+export const Cta1 = {
+  name: "CTA 1",
+  args: { variant: "cta-1", label: "Descargar CV" },
+  play: async ({ canvasElement }) => {
+    const { host, root } = await shadowOf(canvasElement, "ds-button");
+    const inner = part(root, "button");
+    host.style.setProperty("--ds-motion-fast", "0s");
+    const probe = document.createElement("span");
+    probe.style.color = "var(--ds-color-cta-1)";
+    canvasElement.append(probe);
+    await expect(getComputedStyle(inner).backgroundColor).toBe(getComputedStyle(probe).color);
+    probe.remove();
+  },
+};
+
+/** cta-2 is the loudest, for events and launches. */
+export const Cta2 = { name: "CTA 2", args: { variant: "cta-2", label: "Reserva tu plaza" } };
+
+/** cta-3 confirms a positive action. */
+export const Cta3 = { name: "CTA 3", args: { variant: "cta-3", label: "Confirmar" } };
+
 export const Sizes = {
   render: () =>
     html`<div style="display:flex;gap:1rem;align-items:center">
@@ -83,6 +113,13 @@ export const Sizes = {
       <ds-button size="md">Medium</ds-button>
       <ds-button size="lg">Large</ds-button>
     </div>`,
+  play: async ({ canvasElement }) => {
+    // KM: every size keeps a touch area of at least 44 px
+    for (const host of Array.from(canvasElement.querySelectorAll("ds-button"))) {
+      const { root } = await shadowOf(host.parentElement as HTMLElement, "ds-button");
+      await expect(part(root, "button").getBoundingClientRect().height).toBeGreaterThanOrEqual(44);
+    }
+  },
 };
 
 export const WithIcons = { args: { withIcons: true, label: "Favourite" } };
@@ -159,6 +196,7 @@ export const Link = {
   },
 };
 
+/* state is deprecated in 4.0 (removed in 5.0): these stories keep it covered until then */
 export const Success = { args: { state: "success", label: "Success" } };
 
 export const ErrorState = { name: "Error", args: { state: "error", label: "Error" } };

@@ -148,6 +148,9 @@ export const ErrorState = {
   play: async ({ canvasElement }) => {
     const { root } = await shadowOf(canvasElement, "ds-input");
     await expect(part(root, "input")).toHaveAttribute("aria-invalid", "true");
+    // KM: the label sits above the box; the box is at least 44 px high
+    await expect(part(root, "input")).toHaveAccessibleName("Email");
+    await expect(part(root, ".box").getBoundingClientRect().height).toBeGreaterThanOrEqual(44);
   },
 };
 

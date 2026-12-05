@@ -99,32 +99,36 @@ if (!customElements.get('${tag}')) customElements.define('${tag}', ${Name});
 
   [path.join(pkgDir, `src/css/${name}.style.ts`)]: `import { css } from 'atomico';
 
-// Component tokens: --ds-${name}--{property}. They point at the v2 semantic roles
-// (--ds-color-*), so themes and dark mode work without touching the component.
+// Public custom properties: --ds-${name}--{property}, each documented with @cssprop in
+// ${Name}.tsx. Private helpers: --_${name}-{what}. Read only roles (--ds-color-*), shape
+// (--ds-radius-*, --ds-border-width, --ds-motion-*), text styles (--ds-type-*) and spacing
+// (--ds-space-*), with the Terminal light value as fallback; never --ds-globals-*.
 export const ${Name.charAt(0).toLowerCase() + Name.slice(1)}Style = css\`
 	:host {
-		--ds-${name}--background: var(--ds-color-surface, #fff);
-		--ds-${name}--color: var(--ds-color-text-primary, #292826);
-		--ds-${name}--border-color: var(--ds-color-border, #d9d6d0);
-		--ds-${name}--border-radius: var(--ds-globals-border-radius-100, 0.5rem);
+		--ds-${name}--background: var(--ds-color-surface-raised, #fbf9f4);
+		--ds-${name}--color: var(--ds-color-text-primary, #17181c);
+		--ds-${name}--border-color: var(--ds-color-border, #17181c);
+		--ds-${name}--radius: var(--ds-radius-control, 0);
 		display: inline-block;
 	}
 
 	:host([variant='subtle']) {
-		--ds-${name}--background: var(--ds-color-surface-sunken, #e4e2dd);
+		--ds-${name}--background: var(--ds-color-surface-sunken, #e8e1d3);
 	}
 
 	:host([disabled]) {
-		--ds-${name}--color: var(--ds-color-text-disabled, #afaaa3);
+		--ds-${name}--color: var(--ds-color-text-disabled, #7a766e);
 	}
 
 	.${tag} {
 		background: var(--ds-${name}--background);
 		color: var(--ds-${name}--color);
-		border: 1px solid var(--ds-${name}--border-color);
-		border-radius: var(--ds-${name}--border-radius);
-		font-family: var(--ds-globals-font-family-primary, inherit);
-		padding: var(--ds-globals-spacing-100, 0.5rem) var(--ds-globals-spacing-200, 1rem);
+		border: var(--ds-border-width, 1.5px) solid var(--ds-${name}--border-color);
+		border-radius: var(--ds-${name}--radius);
+		font-family: var(--ds-type-body-family, 'Space Grotesk', system-ui, sans-serif);
+		font-size: var(--ds-type-body-size, 1rem);
+		line-height: var(--ds-type-body-line-height, 1.5);
+		padding: var(--ds-space-2, 0.5rem) var(--ds-space-4, 1rem);
 	}
 \`;
 `,
@@ -137,6 +141,10 @@ import { ${Name.charAt(0).toLowerCase() + Name.slice(1)}Style } from '../css/${n
  * ${description}
  *
  * @slot - Content of the ${tag}
+ * @cssprop --ds-${name}--background - Background (surface-raised)
+ * @cssprop --ds-${name}--color - Text colour (text-primary)
+ * @cssprop --ds-${name}--border-color - Border colour (border)
+ * @cssprop --ds-${name}--radius - Corner radius (--ds-radius-control)
  */
 function ${Name}View({ disabled }: InferProps<typeof ${Name}T>) {
 	return (

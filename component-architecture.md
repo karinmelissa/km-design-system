@@ -101,7 +101,9 @@ ds-button ──(import directo)────► ds-modal
 ds-icon   ──(import directo)────► ds-chip, ds-input, ds-select, ds-alert, ds-modal
 ```
 
-Las dependencias de import entre paquetes son `ds-modal → ds-button` y `ds-icon` en los componentes que muestran íconos. Los tokens llegan siempre por herencia de propiedades CSS en tiempo de ejecución, sin imports de build: los componentes leen solo los **roles semánticos** (`--ds-color-*`, definidos en `packages/ds-tokens/roles.js`), la **forma** (`--ds-radius-*`, `--ds-border-width`, `--ds-motion-*`) y los **estilos de texto** (`--ds-type-*`), nunca un paso de la paleta.
+Las dependencias de import entre paquetes son `ds-modal → ds-button` y `ds-icon` en los componentes que muestran íconos. Los tokens llegan siempre por herencia de propiedades CSS en tiempo de ejecución, sin imports de build: los componentes leen solo los **roles semánticos** (`--ds-color-*`, definidos en `packages/ds-tokens/roles.js`), la **forma** (`--ds-radius-*`, `--ds-border-width`, `--ds-motion-*`), los **estilos de texto** (`--ds-type-*`) y el **espaciado** (`--ds-space-*`), nunca un paso de la paleta ni las escalas globales (`--ds-globals-*`; `check:components` falla).
+
+Cada componente publica una API CSS pequeña: propiedades `--ds-<nombre>--<propiedad>` documentadas con `@cssprop` en el JSDoc del componente (llegan a `custom-elements.json`, al README y a Storybook). El resto son ayudantes privados `--_<nombre>-<qué>`. Los estilos son estáticos: variantes y estados son selectores `:host([variant="x"])` sobre props reflejadas, nunca un `<style>` reconstruido en cada render.
 
 ---
 

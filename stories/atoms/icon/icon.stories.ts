@@ -4,8 +4,8 @@ import { html } from "@karinmelissa/config/html";
 import { expect } from "storybook/test";
 import { part, shadowOf } from "../../shadow";
 
-// ds-icon draws one icon of the set with currentColor. The other components use it
-// for their close, eye, chevron and status icons.
+// ds-icon draws one KM line icon with currentColor and the stroke of the active style.
+// The other components use it for their check, close, eye, chevron and status icons.
 const { args, argTypes } = define(Icon, {
   argTypes: {
     name: { control: "select", options: iconNames },
@@ -94,5 +94,58 @@ export const ColourFromContext = {
     const { root } = await shadowOf(canvasElement, "ds-icon");
     const text = canvasElement.querySelector("span") as HTMLElement;
     await expect(getComputedStyle(part(root, "svg")).color).toBe(getComputedStyle(text).color);
+  },
+};
+
+/** The stroke follows the style: Terminal 1.5 square, Groovy 2 round, Tech 1.25, Andalusian 1.5. */
+export const StrokePerStyle = {
+  render: () =>
+    html`<div style="display: grid; grid-template-columns: repeat(4, auto); gap: 1.5rem">
+      ${["terminal", "groovy", "tech", "andalusian"].map(
+        (style) =>
+          html`<figure
+            data-style=${style}
+            style="margin: 0; display: grid; justify-items: center; gap: 0.5rem; color: var(--ds-color-text-primary)"
+          >
+            <span style="display: flex; gap: 0.5rem">
+              <ds-icon name="check"></ds-icon><ds-icon name="arrow-up-right"></ds-icon
+              ><ds-icon name="git-branch"></ds-icon>
+            </span>
+            <figcaption style="font: 12px/16px monospace">${style}</figcaption>
+          </figure>`,
+      )}
+    </div>`,
+  play: async ({ canvasElement }) => {
+    const groovy = canvasElement.querySelector('[data-style="groovy"]') as HTMLElement;
+    const { root } = await shadowOf(groovy, "ds-icon");
+    const path = getComputedStyle(part(root, "svg path"));
+    await expect(path.strokeWidth).toBe("2px");
+    await expect(path.strokeLinecap).toBe("round");
+  },
+};
+
+/** State icons keep KM's shapes, so colour is never the only signal. */
+export const StateShapes = {
+  render: () =>
+    html`<div style="display: flex; gap: 1.5rem">
+      ${[
+        ["info", "info"],
+        ["success", "success"],
+        ["warning", "warning"],
+        ["error", "error"],
+      ].map(
+        ([name, role]) =>
+          html`<ds-icon
+            name=${name}
+            label=${name}
+            style="color: var(--ds-color-${role})"
+          ></ds-icon>`,
+      )}
+    </div>`,
+  play: async ({ canvasElement }) => {
+    const icons = canvasElement.querySelectorAll("ds-icon");
+    await expect(icons).toHaveLength(4);
+    const { root } = await shadowOf(canvasElement, "ds-icon");
+    await expect(part(root, "svg")).toHaveAccessibleName("info");
   },
 };

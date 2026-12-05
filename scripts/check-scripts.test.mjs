@@ -117,6 +117,31 @@ test("check-components fails on 2.x token prefixes and unprefixed custom propert
   assert.match(r.out, /--ds-chips-gap uses the 2\.x token prefix/);
 });
 
+test("check-components fails on a global scale read and an undocumented public property", () => {
+  const root = chipFixture();
+  edit(
+    root,
+    `${CHIP}/src/css/chip.style.ts`,
+    (s) =>
+      `${s}\nexport const extra = \`:host { --ds-chip--zz: var(--ds-globals-spacing-100); }\`;\n`,
+  );
+  const r = run("check-components.mjs", root);
+  assert.equal(r.ok, false);
+  assert.match(r.out, /reads --ds-globals-spacing-100; use the shape tokens/);
+  assert.match(r.out, /declares --ds-chip--zz without an @cssprop tag/);
+});
+
+test("check-components accepts private --_<name>-* helpers", () => {
+  const root = chipFixture();
+  edit(
+    root,
+    `${CHIP}/src/css/chip.style.ts`,
+    (s) => `${s}\nexport const extra = \`:host { --_chip-zz: var(--ds-space-2, 0.5rem); }\`;\n`,
+  );
+  const r = run("check-components.mjs", root);
+  assert.ok(r.ok, r.out);
+});
+
 test("check-components fails on a hard-coded colour", () => {
   const root = chipFixture();
   edit(

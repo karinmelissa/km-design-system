@@ -112,10 +112,14 @@ export const Warning = {
 export const WithButtons = {
   args: { withActions: true, closeButton: true },
   play: async ({ canvasElement }) => {
-    // the alert tints the buttons of the content-button slot with its type
-    await shadowOf(canvasElement, "ds-alert");
+    // 4.0: the alert leaves its buttons as the app set them (no state tinting)
+    const { root } = await shadowOf(canvasElement, "ds-alert");
     const buttons = canvasElement.querySelectorAll('[slot="content-button"] ds-button');
-    await waitFor(() => buttons.forEach((b) => expect(b).toHaveAttribute("state", "success")));
+    // ds-button keeps its own default (state="default"); the alert does not set its type
+    buttons.forEach((b) => expect(b).toHaveAttribute("state", "default"));
+    // the close button keeps a 44 px touch area
+    const close = part(root, "button.close-icon").getBoundingClientRect();
+    await expect([close.width, close.height]).toEqual([44, 44]);
   },
 };
 

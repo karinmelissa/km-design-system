@@ -1,10 +1,17 @@
-import { c, useRef, useEvent, useProp, useEffect, type InferProps } from "atomico";
+import { c, useEvent, useProp, type InferProps } from "atomico";
 import { ALERT_TYPES, AlertT, type AlertType } from "./Alert.type";
-import { alertStyle, customProperties } from "../css/alert.style";
+import { alertStyle } from "../css/alert.style";
 
 /**
- * Inline alert (success, error, info, warning) with optional close button and
- * action buttons. Closing dispatches `ds-close` (and the deprecated `CloseAlert`).
+ * Inline alert (success, error, info, warning) in KM's style: the state's subtle
+ * background, a border, title and text in the state colour and a line icon whose shape
+ * says the state (circle, circle with check, triangle, square). Optional close button
+ * (44 px) and action buttons. Closing dispatches `ds-close`.
+ *
+ * @cssprop --ds-alert--background - Background (default: --ds-color-<type>-subtle)
+ * @cssprop --ds-alert--color - Border, icon, title and text (default: --ds-color-<type>)
+ * @cssprop --ds-alert--border-width - Border width (default: --ds-border-width)
+ * @cssprop --ds-alert--radius - Corner radius (default: --ds-radius-container)
  */
 function AlertView({ type: typeProp, title, closeButton, closeLabel }: InferProps<typeof AlertT>) {
   // an unknown type would leave the alert without colours or icon: fall back to info
@@ -12,9 +19,6 @@ function AlertView({ type: typeProp, title, closeButton, closeLabel }: InferProp
     ? (typeProp as AlertType)
     : "info";
   const [open, setOpen] = useProp<boolean>("open");
-
-  const refSlotButton = useRef<HTMLSlotElement>();
-
   const dispatchClose = useEvent("ds-close", { bubbles: true, composed: true });
 
   const handleCloseAlert = (e: Event) => {
@@ -23,53 +27,38 @@ function AlertView({ type: typeProp, title, closeButton, closeLabel }: InferProp
     setOpen(false);
   };
 
-  // Tint the action buttons placed in the "content-button" slot with the alert
-  // type. Works for any number of buttons and for buttons without a variant.
-  // (The slot is not rendered while the alert is hidden, so it is read on demand.)
-  const tintButtons = () => {
-    const [container] = refSlotButton.current?.assignedElements() ?? [];
-    if (!container) return;
-    for (const button of Array.from(container.children)) {
-      if (button.getAttribute("variant") !== "ghost") button.setAttribute("state", type);
-    }
-  };
-  useEffect(tintButtons, [type, open]);
-
   const isUrgent = type === "error" || type === "warning";
 
   return (
     <host shadowDom>
-      <style>{customProperties(type)}</style>
       {open ? (
         <div
-          className="alert-wrapper"
+          className={`alert-wrapper type-${type}`}
           role={isUrgent ? "alert" : "status"}
           aria-live={isUrgent ? "assertive" : "polite"}
         >
-          <div className="header">
-            <div className="title-wrapper">
-              <div className="title-icon" aria-hidden="true">
-                <ds-icon name={type}></ds-icon>
-              </div>
-              <p className="title">{title}</p>
+          <div className="title-icon" aria-hidden="true">
+            <ds-icon name={type} size={20}></ds-icon>
+          </div>
+          <div className="body">
+            {title && <p className="title">{title}</p>}
+            <div className="content">
+              <slot name="content"></slot>
+              <slot name="content-button"></slot>
             </div>
-            {closeButton ? (
-              <button
-                type="button"
-                className="close-icon"
-                aria-label={closeLabel || "Cerrar alerta"}
-                onclick={handleCloseAlert}
-              >
-                <ds-icon name="close"></ds-icon>
-              </button>
-            ) : (
-              ""
-            )}
           </div>
-          <div className="content">
-            <slot name="content"></slot>
-            <slot name="content-button" ref={refSlotButton} onslotchange={tintButtons}></slot>
-          </div>
+          {closeButton ? (
+            <button
+              type="button"
+              className="close-icon"
+              aria-label={closeLabel || "Cerrar alerta"}
+              onclick={handleCloseAlert}
+            >
+              <ds-icon name="close" size={20}></ds-icon>
+            </button>
+          ) : (
+            ""
+          )}
         </div>
       ) : (
         ""

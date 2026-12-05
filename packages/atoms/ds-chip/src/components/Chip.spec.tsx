@@ -80,19 +80,32 @@ describe("Test ds-chip ", () => {
     expect(component).to.have.property("selected").to.equal(true);
   });
   //
-  it("El elemento button en ds-chip no se visualiza (display:none) si el estado selected es false", async () => {
-    let component = fixture(html`<${Chip} selected='${true}'>
+  it("seleccionado muestra un check delante (KM) y ningún icono de cierre", async () => {
+    const component: any = fixture(html`<${Chip} selected>
     <span>label</span>
   </${Chip}>`);
     await component.mounted;
-    const xButton = component.shadowRoot.querySelector(".ds-chip-x-button");
-    expect(xButton).to.exist;
-    expect(getComputedStyle(xButton).display).toBe("flex");
-    component = fixture(html`<${Chip} selected='${false}'>
-    <span>label</span>
-  </${Chip}>`);
+    const check = component.shadowRoot.querySelector(".ds-chip-check");
+    expect(check.name).toBe("check");
+    expect(component.shadowRoot.querySelector('ds-icon[name="close"]')).toBeNull();
+    component.selected = false;
     await component.updated;
-    expect(getComputedStyle(xButton).display).toBe("none");
+    expect(component.shadowRoot.querySelector(".ds-chip-check")).toBeNull();
+  });
+
+  it("KM: texto mono del estilo label, 44 px de alto y relleno action al seleccionar", async () => {
+    const wrapperEl: any = fixture(
+      html`<div style="--ds-color-action: rgb(1, 2, 3); --ds-color-on-action: rgb(4, 5, 6); --ds-motion-fast: 0s"><${Chip} selected>Atomico</${Chip}></div>`,
+    );
+    const el: any = wrapperEl.querySelector("ds-chip");
+    await el.mounted;
+    const button = el.shadowRoot.querySelector("button");
+    const style = getComputedStyle(button);
+    expect(style.fontFamily).toContain("JetBrains Mono");
+    expect(style.fontSize).toBe("13px");
+    expect(style.backgroundColor).toBe("rgb(1, 2, 3)");
+    expect(style.color).toBe("rgb(4, 5, 6)");
+    expect(button.getBoundingClientRect().height).toBeGreaterThanOrEqual(44);
   });
 
   describe("accesibilidad", () => {
@@ -124,10 +137,10 @@ describe("Test ds-chip ", () => {
       expect(wrapper(el).hasAttribute("aria-label")).toBe(false);
     });
 
-    it("oculta el ícono de cierre a tecnologías asistivas", async () => {
+    it("oculta el check a tecnologías asistivas: el estado lo dice aria-pressed", async () => {
       const el = fixture(html`<${Chip} selected>label</${Chip}>`);
       await el.mounted;
-      expect(el.shadowRoot.querySelector(".ds-chip-x-button").getAttribute("aria-hidden")).toBe(
+      expect(el.shadowRoot.querySelector(".ds-chip-check").getAttribute("aria-hidden")).toBe(
         "true",
       );
     });

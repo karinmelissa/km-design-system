@@ -1,18 +1,25 @@
 import { c, useInternals, type InferProps } from "atomico";
 import { useFieldsetDisabled } from "@karinmelissa/ds-core";
-import { ButtonStyles, customProperties } from "../css/button.style";
+import { ButtonStyles } from "../css/button.style";
 import { ButtonT } from "./Button.type";
 
 /**
- * Button or link (with `href`) in three variants, five states and three sizes.
- * Form-associated: `type="submit"` submits its form (running validation) and
- * `type="reset"` resets it; a disabled `<fieldset>` disables it.
+ * Button or link (with `href`) in the KM variants: primary, secondary, tertiary and
+ * the calls to action cta-1, cta-2 and cta-3 (one per view), in three sizes, always at
+ * least 44 px high. Form-associated: `type="submit"` submits its form (running
+ * validation) and `type="reset"` resets it; a disabled `<fieldset>` disables it.
+ *
+ * @cssprop --ds-button--background - Background of the variant (default: its role, e.g. --ds-color-action)
+ * @cssprop --ds-button--background-hover - Background on hover (default: the computed hover role)
+ * @cssprop --ds-button--background-active - Background while pressed (default: the computed active role)
+ * @cssprop --ds-button--color - Text and icon colour (default: the variant's on-colour)
+ * @cssprop --ds-button--border-color - Border colour (default: transparent; --ds-color-border for secondary)
+ * @cssprop --ds-button--border-width - Border width, also the tertiary underline (default: --ds-border-width)
+ * @cssprop --ds-button--radius - Corner radius (default: --ds-radius-control)
  */
 function ButtonView({
   type,
-  variant,
   size,
-  state,
   disabled,
   href,
   loading,
@@ -49,7 +56,6 @@ function ButtonView({
 
   return (
     <host shadowDom>
-      <style>{customProperties(variant ?? "primary", state ?? "default")}</style>
       {isLink ? (
         // disabled link pattern: no href (not operable), role="link" + aria-disabled keep it announced
         // eslint-disable-next-line jsx-a11y/anchor-is-valid

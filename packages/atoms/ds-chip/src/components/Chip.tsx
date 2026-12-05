@@ -4,7 +4,18 @@ import { ChipPropsType } from "./Chip.type";
 
 export type ChipClickDetail = { selected: boolean };
 
-/** Toggleable chip for filters and selections; dispatches `ds-click` with the new state. */
+/**
+ * Toggleable chip for filters and selections (KM: mono 13 px, several active at once);
+ * dispatches `ds-click` with the new state. Selected, it fills with the action colour and
+ * shows a leading check. At least 44 px high.
+ *
+ * @cssprop --ds-chip--background - Background (default: --ds-color-surface-raised)
+ * @cssprop --ds-chip--color - Text and icon (default: --ds-color-text-primary)
+ * @cssprop --ds-chip--border-color - Border (default: --ds-color-border-control)
+ * @cssprop --ds-chip--background-selected - Selected background (default: --ds-color-action)
+ * @cssprop --ds-chip--color-selected - Selected text and check (default: --ds-color-on-action)
+ * @cssprop --ds-chip--radius - Corner radius (default: --ds-radius-control)
+ */
 function ChipView({ selected, disabled, ariaLabel }: InferProps<typeof ChipPropsType>) {
   const [, setSelected] = useProp<boolean>("selected");
   const dispatchClick = useEvent<ChipClickDetail>("ds-click", { bubbles: true, composed: true });
@@ -32,15 +43,11 @@ function ChipView({ selected, disabled, ariaLabel }: InferProps<typeof ChipProps
         aria-label={ariaLabel || undefined}
         onclick={toggle}
       >
+        {selected && (
+          <ds-icon className="ds-chip-check" name="check" size={16} aria-hidden="true"></ds-icon>
+        )}
         <slot className="ds-chip-slot-icon" name="icon"></slot>
         <slot className="ds-chip-slot-label"></slot>
-        <div
-          className="ds-chip-x-button"
-          style={{ display: selected ? "flex" : "none" }}
-          aria-hidden="true"
-        >
-          <ds-icon name="close" size={16}></ds-icon>
-        </div>
       </button>
     </host>
   );

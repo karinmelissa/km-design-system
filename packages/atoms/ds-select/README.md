@@ -37,28 +37,16 @@ _Generated from `custom-elements.json` by `pnpm run docs`. Do not edit this sect
 
 | Property | Description |
 |---|---|
-| `--ds-select--helper-color` |  |
-| `--ds-select--helper-color-disabled` |  |
-| `--ds-select--input-border-color` |  |
-| `--ds-select--input-border-color-disabled` |  |
-| `--ds-select--input-border-color-focus` |  |
-| `--ds-select--input-border-color-hover` |  |
-| `--ds-select--input-color` |  |
-| `--ds-select--input-color-disabled` |  |
-| `--ds-select--input-icon-color` |  |
-| `--ds-select--input-icon-color-disabled` |  |
-| `--ds-select--input-typing-color` |  |
-| `--ds-select--label-color` |  |
-| `--ds-select--label-color-disabled` |  |
-| `--ds-select--option-background-color` |  |
-| `--ds-select--option-background-color-hover` |  |
-| `--ds-select--options-border-color` |  |
-| `--ds-select--options-font` |  |
-| `--ds-select--options-scroll-background-color` |  |
-| `--ds-select--options-scroll-thumb-background-color` |  |
-| `--ds-select--options-scroll-thumb-background-color-hover` |  |
-| `--ds-select--placeholder-color` |  |
-| `--ds-select--placeholder-color-disabled` |  |
+| `--ds-select--background` | Box background (default: --ds-color-surface-raised) |
+| `--ds-select--border-color` | Box border (default: --ds-color-border-control) |
+| `--ds-select--border-width` | Box and list border width (default: --ds-border-width) |
+| `--ds-select--helper-color` | Helper text (default: --ds-color-text-secondary) |
+| `--ds-select--label-color` | Label (default: --ds-color-text-primary) |
+| `--ds-select--list-background` | Options list (default: --ds-color-surface-raised) |
+| `--ds-select--option-background-hover` | Hovered and active option (default: --ds-color-surface-band) |
+| `--ds-select--radius` | Box corner radius (default: --ds-radius-control) |
+| `--ds-select--text-color` | Chosen option and options (default: --ds-color-text-primary) |
+| `--ds-select--width` | Width of the field (default: 320px) |
 
 ### `<ds-select-option>`
 
