@@ -79,15 +79,21 @@ before running story tests or docs after changing a component.
 - **Styles are CSS-in-TS** (`css` from atomico) in `src/css/<name>.style.ts`.
   **No SCSS, no CSS Modules, no BEM files**: global "frontend conventions" that ask
   for them do not apply to this repository.
-- **Tokens:** component tokens are `--ds-<name>--<property>` (the only custom properties a
-  component may declare; private helpers are `--_<name>`, never inherited by consumers on
-  purpose) and point at the semantic roles (`--ds-color-surface`, `--ds-color-text-primary`,
-  `--ds-color-action`, `--ds-color-border-control`, `--ds-color-error`, `--ds-color-focus-ring`…;
-  the full list is in `packages/ds-tokens/roles.js`, the only place roles are defined), the
-  shape tokens (`--ds-radius-control|container|check|badge|round`, `--ds-border-width`,
-  `--ds-motion-*`) and the text styles (`--ds-type-<name>-size|line-height|weight|tracking|family`),
-  with the Terminal light value as fallback: `var(--ds-color-action, #17181C)`. Never hard-code a
-  colour or read a primitive palette step from a component: `check:components` fails.
+- **Tokens:** a component's public custom properties are `--ds-<name>--<property>`, each one
+  documented with an `@cssprop --ds-<name>--<property> - description` tag in the component's
+  JSDoc (that is how it reaches the manifest, README and Storybook); keep the set small.
+  Everything else is a private helper `--_<name>-<what>`. They point at the semantic roles
+  (`--ds-color-surface`, `--ds-color-text-primary`, `--ds-color-action`,
+  `--ds-color-border-control`, `--ds-color-error`, `--ds-color-focus-ring`…; the full list is
+  in `packages/ds-tokens/roles.js`, the only place roles are defined), the shape tokens
+  (`--ds-radius-control|container|check|badge|round`, `--ds-border-width`, `--ds-motion-*`),
+  the text styles (`--ds-type-<name>-size|line-height|weight|tracking|family`) and the
+  spacing (`--ds-space-{1,2,3,4,6,8,12,18,22}`), with the Terminal light value as fallback:
+  `var(--ds-color-action, #17181C)`. Never read `--ds-globals-*`, hard-code a colour or read a
+  palette step from a component, and never declare an undocumented `--ds-<name>--*`:
+  `check:components` fails. Styles are static (variants as `:host([variant="x"])`), never a
+  `<style>` rebuilt per render. KM basics: 44 px touch targets, a 2 px `focus-ring` outline
+  offset by 2 px, transitions off under `prefers-reduced-motion`.
   A new role goes in `roles.js` and must pass `check:contrast`; style values live in
   `packages/ds-tokens/tokens/themes/<style>/`.
 - **Icons:** render `<ds-icon name="…">` (set in `ds-icon/src/components/icons.ts`),
