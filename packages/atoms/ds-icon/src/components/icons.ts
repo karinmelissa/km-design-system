@@ -1,42 +1,76 @@
 /**
- * The icon set. Every glyph sits on a 24 × 24 grid: icons drawn on another grid
- * keep their native proportions through a viewBox offset that centres them, so
- * `size` is the same box for all of them. Paths are filled with `currentColor`.
+ * The icon set: KM's line icons on a 24 × 24 grid (generated from the KM design system
+ * `assets/Icons/icons.json`; rectangles and circles converted to path data). Paths are
+ * stroked, never filled: the stroke width, cap and join come from the style
+ * (`--ds-icon-stroke`, `--ds-icon-cap`, `--ds-icon-join`). State icons keep KM's shapes:
+ * info and success a circle, warning a triangle, error a square.
  */
 export const icons = {
-  close: {
+  "arrow-left": { viewBox: "0 0 24 24", d: "M20 12H4M10 6l-6 6 6 6" },
+  "arrow-right": { viewBox: "0 0 24 24", d: "M4 12H20M14 6l6 6-6 6" },
+  "arrow-up-right": { viewBox: "0 0 24 24", d: "M7 17L17 7M9 7H17V15" },
+  book: {
     viewBox: "0 0 24 24",
-    d: "M19 6.41L17.59 5L12 10.59L6.41 5L5 6.41L10.59 12L5 17.59L6.41 19L12 13.41L17.59 19L19 17.59L13.41 12L19 6.41Z",
+    d: "M12 6V20M12 6C10 4.5 7 4 3 4V18c4 0 7 .5 9 2M12 6c2-1.5 5-2 9-2V18c-4 0-7 .5-9 2",
   },
+  briefcase: { viewBox: "0 0 24 24", d: "M3 7H21V20H3ZM9 7V4H15V7M3 12H21" },
+  calendar: { viewBox: "0 0 24 24", d: "M3 5H21V21H3ZM3 10H21M8 3V7M16 3V7" },
+  check: { viewBox: "0 0 24 24", d: "M5 12.5l4.5 4.5L19 7" },
+  "chevron-down": { viewBox: "0 0 24 24", d: "M6 9l6 6 6-6" },
+  "chevron-right": { viewBox: "0 0 24 24", d: "M9 6l6 6-6 6" },
+  close: { viewBox: "0 0 24 24", d: "M6 6L18 18M18 6L6 18" },
+  code: { viewBox: "0 0 24 24", d: "M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16" },
+  composition: {
+    viewBox: "0 0 24 24",
+    d: "M4 4H11V11H4ZM13 7.5a3.5 3.5 0 1 0 7 0a3.5 3.5 0 1 0 -7 0ZM4 20A7 7 0 0 1 11 13V20ZM13 13H20V20H13Z",
+  },
+  download: { viewBox: "0 0 24 24", d: "M12 4V15M7 10l5 5 5-5M4 20H20" },
+  edit: { viewBox: "0 0 24 24", d: "M4 20H8L19 9l-4-4L4 16ZM13 7l4 4" },
+  error: { viewBox: "0 0 24 24", d: "M3 3H21V21H3ZM9 9l6 6M15 9l-6 6" },
   eye: {
-    viewBox: "-1 -4.5 24 24",
-    d: "M11 2C14.79 2 18.17 4.13 19.82 7.5C18.17 10.87 14.79 13 11 13C7.21 13 3.83 10.87 2.18 7.5C3.83 4.13 7.21 2 11 2ZM11 0C6 0 1.73 3.11 0 7.5C1.73 11.89 6 15 11 15C16 15 20.27 11.89 22 7.5C20.27 3.11 16 0 11 0ZM11 5C12.38 5 13.5 6.12 13.5 7.5C13.5 8.88 12.38 10 11 10C9.62 10 8.5 8.88 8.5 7.5C8.5 6.12 9.62 5 11 5ZM11 3C8.52 3 6.5 5.02 6.5 7.5C6.5 9.98 8.52 12 11 12C13.48 12 15.5 9.98 15.5 7.5C15.5 5.02 13.48 3 11 3Z",
+    viewBox: "0 0 24 24",
+    d: "M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12ZM9 12a3 3 0 1 0 6 0a3 3 0 1 0 -6 0Z",
   },
   "eye-off": {
-    viewBox: "-1 -2 24 24",
-    d: "M11 4C14.79 4 18.17 6.13 19.82 9.5C19.23 10.72 18.4 11.77 17.41 12.62L18.82 14.03C20.21 12.8 21.31 11.26 22 9.5C20.27 5.11 16 2 11 2C9.73 2 8.51 2.2 7.36 2.57L9.01 4.22C9.66 4.09 10.32 4 11 4ZM9.93 5.14L12 7.21C12.57 7.46 13.03 7.92 13.28 8.49L15.35 10.56C15.43 10.22 15.49 9.86 15.49 9.49C15.5 7.01 13.48 5 11 5C10.63 5 10.28 5.05 9.93 5.14ZM1.01 1.87L3.69 4.55C2.06 5.83 0.77 7.53 0 9.5C1.73 13.89 6 17 11 17C12.52 17 13.98 16.71 15.32 16.18L18.74 19.6L20.15 18.19L2.42 0.449997L1.01 1.87ZM8.51 9.37L11.12 11.98C11.08 11.99 11.04 12 11 12C9.62 12 8.5 10.88 8.5 9.5C8.5 9.45 8.51 9.42 8.51 9.37ZM5.11 5.97L6.86 7.72C6.63 8.27 6.5 8.87 6.5 9.5C6.5 11.98 8.52 14 11 14C11.63 14 12.23 13.87 12.77 13.64L13.75 14.62C12.87 14.86 11.95 15 11 15C7.21 15 3.83 12.87 2.18 9.5C2.88 8.07 3.9 6.89 5.11 5.97Z",
-  },
-  "chevron-down": {
-    viewBox: "-6 -8 24 24",
-    d: "M1.41 0.589844L6 5.16984L10.59 0.589844L12 1.99984L6 7.99984L0 1.99984L1.41 0.589844Z",
-  },
-  success: {
-    viewBox: "0.1416 0 24 24",
-    d: "M12.1416 2C6.6216 2 2.1416 6.48 2.1416 12C2.1416 17.52 6.6216 22 12.1416 22C17.6616 22 22.1416 17.52 22.1416 12C22.1416 6.48 17.6616 2 12.1416 2ZM12.1416 20C7.7316 20 4.1416 16.41 4.1416 12C4.1416 7.59 7.7316 4 12.1416 4C16.5516 4 20.1416 7.59 20.1416 12C20.1416 16.41 16.5516 20 12.1416 20ZM16.7316 7.58L10.1416 14.17L7.5516 11.59L6.1416 13L10.1416 17L18.1416 9L16.7316 7.58Z",
-  },
-  error: {
     viewBox: "0 0 24 24",
-    d: "M11 15H13V17H11V15ZM11 7H13V13H11V7ZM11.99 2C6.47 2 2 6.48 2 12C2 17.52 6.47 22 11.99 22C17.52 22 22 17.52 22 12C22 6.48 17.52 2 11.99 2ZM12 20C7.58 20 4 16.42 4 12C4 7.58 7.58 4 12 4C16.42 4 20 7.58 20 12C20 16.42 16.42 20 12 20Z",
+    d: "M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12ZM9 12a3 3 0 1 0 6 0a3 3 0 1 0 -6 0ZM4 4L20 20",
   },
-  warning: {
+  file: { viewBox: "0 0 24 24", d: "M6 3H14L19 8V21H6ZM14 3V8H19" },
+  folder: { viewBox: "0 0 24 24", d: "M3 6H10L12 8H21V19H3Z" },
+  "git-branch": {
     viewBox: "0 0 24 24",
-    d: "M12 5.99L19.53 19H4.47L12 5.99ZM12 2L1 21H23L12 2ZM13 16H11V18H13V16ZM13 10H11V14H13V10Z",
+    d: "M4 3H8V7H4ZM4 17H8V21H4ZM16 7a2 2 0 1 0 4 0a2 2 0 1 0 -4 0ZM6 7V17M16 7c-6 0-10 3-10 8",
   },
-  info: {
+  info: { viewBox: "0 0 24 24", d: "M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0ZM12 11V17M12 7.5V8" },
+  link: { viewBox: "0 0 24 24", d: "M9 16H7a4 4 0 0 1 0-8h2M15 8h2a4 4 0 0 1 0 8h-2M8 12h8" },
+  location: {
     viewBox: "0 0 24 24",
-    d: "M11 7H13V9H11V7ZM11 11H13V17H11V11ZM12 2C6.48 2 2 6.48 2 12C2 17.52 6.48 22 12 22C17.52 22 22 17.52 22 12C22 6.48 17.52 2 12 2ZM12 20C7.59 20 4 16.41 4 12C4 7.59 7.59 4 12 4C16.41 4 20 7.59 20 12C20 16.41 16.41 20 12 20Z",
+    d: "M12 21l-6.5-9a7.5 7.5 0 1 1 13 0ZM9.5 9a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0 -5 0Z",
   },
+  mail: { viewBox: "0 0 24 24", d: "M3 6H21V18H3ZM3 6l9 7 9-7" },
+  menu: { viewBox: "0 0 24 24", d: "M4 7H20M4 12H20M4 17H14" },
+  minus: { viewBox: "0 0 24 24", d: "M5 12H19" },
+  moon: { viewBox: "0 0 24 24", d: "M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5Z" },
+  plus: { viewBox: "0 0 24 24", d: "M12 5V19M5 12H19" },
+  search: { viewBox: "0 0 24 24", d: "M4.5 10.5a6 6 0 1 0 12 0a6 6 0 1 0 -12 0ZM15 15l5 5" },
+  sliders: {
+    viewBox: "0 0 24 24",
+    d: "M4 7H14M18 7H20M4 17H8M12 17H20M14 5H18V9H14ZM8 15H12V19H8Z",
+  },
+  success: { viewBox: "0 0 24 24", d: "M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0ZM8 12.5l3 3 5-6" },
+  sun: {
+    viewBox: "0 0 24 24",
+    d: "M8 12a4 4 0 1 0 8 0a4 4 0 1 0 -8 0ZM12 2V4M12 20V22M2 12H4M20 12H22M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4",
+  },
+  terminal: { viewBox: "0 0 24 24", d: "M3 4H21V20H3ZM7 10l3 3-3 3M12 16H17" },
+  trash: { viewBox: "0 0 24 24", d: "M4 7H20M9 7V4H15V7M6 7l1 13H17L18 7" },
+  upload: { viewBox: "0 0 24 24", d: "M12 20V9M7 14l5-5 5 5M4 4H20" },
+  user: { viewBox: "0 0 24 24", d: "M8 8a4 4 0 1 0 8 0a4 4 0 1 0 -8 0ZM4 21a8 8 0 0 1 16 0" },
+  warning: { viewBox: "0 0 24 24", d: "M12 3L22 20H2ZM12 10V14M12 17V17.5" },
 } as const satisfies Record<string, { viewBox: string; d: string }>;
 
+/** Names of the set, the values `<ds-icon name>` accepts. */
 export type IconName = keyof typeof icons;
+
+/** Every icon name, in alphabetical order (for galleries and tests). */
 export const iconNames = Object.keys(icons) as IconName[];

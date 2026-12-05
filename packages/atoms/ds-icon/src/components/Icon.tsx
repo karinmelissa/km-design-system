@@ -4,11 +4,13 @@ import { icons } from "./icons";
 import { iconStyle } from "../css/icon.style";
 
 /**
- * An icon of the design system set, painted with `currentColor`: it takes the text
- * colour of its context, or `--ds-icon--color` when set. Decorative unless it has a
- * `label`.
+ * A line icon of the design system set, stroked with `currentColor`: it takes the text
+ * colour of its context, or `--ds-icon--color` when set, and the stroke of the active
+ * KM style (`--ds-icon-stroke`, `--ds-icon-cap`, `--ds-icon-join`), the same at every
+ * size. Decorative unless it has a `label`.
  *
- * @cssprop --ds-icon--color - Icon colour (default: currentColor)
+ * @cssprop --ds-icon--color - Stroke colour (default: currentColor)
+ * @cssprop --ds-icon--stroke-width - Stroke width in px (default: the style's --ds-icon-stroke)
  */
 function IconView({ name, size, label }: InferProps<typeof IconT>) {
   const icon = name ? icons[name] : undefined;
@@ -22,7 +24,8 @@ function IconView({ name, size, label }: InferProps<typeof IconT>) {
           width={px}
           height={px}
           viewBox={icon.viewBox}
-          fill="currentColor"
+          fill="none"
+          stroke="currentColor"
           focusable="false"
           role={label ? "img" : undefined}
           aria-label={label || undefined}
