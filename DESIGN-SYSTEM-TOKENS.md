@@ -63,7 +63,9 @@ El mapeo desde los nombres de KM está en Storybook › Tokens › Semantic.
 
 ## 5. Forma y tipografía
 
-Los valores por estilo están en Storybook › Tokens › Shape y en la [versión en inglés](DESIGN-SYSTEM-TOKENS.en.md#5-shape). Familias: Space Grotesk (`primary`) y JetBrains Mono (`mono`); `secondary` es un alias obsoleto de primary. Estilos de texto `--ds-type-<nombre>-{size,line-height,weight,tracking,family}`: display, heading-1…3, lead, body, button, label, nav y code.
+Los valores por estilo están en Storybook › Tokens › Shape y en la [versión en inglés](DESIGN-SYSTEM-TOKENS.en.md#5-shape). Familias: Space Grotesk (`primary`) y JetBrains Mono (`mono`); `secondary` es un alias obsoleto de primary. Estilos de texto `--ds-type-<nombre>-{size,line-height,weight,tracking,family}`: display, heading-1…3, lead, body, button, label, nav, code, y para formularios `field-label` (14 px, 500) y `caption` (13 px).
+
+**Espaciado:** `--ds-space-{1,2,3,4,6,8,12,18,22}` (N × 4 px), en cada estilo; es el único espaciado que leen los componentes. Ningún componente lee `--ds-globals-*` (`check:components` falla).
 
 ## 6. Franja de acentos
 

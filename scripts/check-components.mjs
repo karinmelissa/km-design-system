@@ -102,13 +102,34 @@ for (const level of LEVELS) {
           );
       }
     }
-    // Component tokens (3.0): every custom property a component declares is --ds-<name>--*
+    // Component tokens (3.0): every custom property a component declares is public
+    // --ds-<name>--* or a private helper --_<name>-* (4.0)
     for (const { f, text } of code) {
       const old = text.match(/--ds-(chips|input|select)-(?!-)[a-z][\w-]*/);
       if (old) fail(`src/${f}: ${old[0]} uses the 2.x token prefix; name it --ds-<name>--*`);
-      for (const m of text.matchAll(/(?:^|[\s{;])(--[a-zA-Z][\w-]*)\s*:/gm))
-        if (!/^--ds-[a-z][a-z0-9-]*?--[a-z0-9]/.test(m[1]))
-          fail(`src/${f}: declares ${m[1]}; component custom properties are --ds-<name>--*`);
+      for (const m of text.matchAll(/(?:^|[\s{;])(--[a-zA-Z_][\w-]*)\s*:/gm))
+        if (!/^--ds-[a-z][a-z0-9-]*?--[a-z0-9]/.test(m[1]) && !m[1].startsWith(`--_${name}-`))
+          fail(
+            `src/${f}: declares ${m[1]}; component custom properties are --ds-<name>--* (public) or --_${name}-* (private)`,
+          );
+    }
+    // 4.0: components read the KM layers (roles, shape, text styles, --ds-space-*), never
+    // the global scales; and every public property of their own is documented (@cssprop)
+    const documented = new Set(
+      code.flatMap(({ text }) => [...text.matchAll(/@cssprop\s+(--[\w-]+)/g)].map((m) => m[1])),
+    );
+    for (const { f, text } of code) {
+      for (const m of new Set(
+        [...text.matchAll(/var\(\s*(--ds-globals-[\w-]+)/g)].map((m) => m[1]),
+      ))
+        fail(
+          `src/${f}: reads ${m}; use the shape tokens, --ds-type-* or --ds-space-* (never --ds-globals-*)`,
+        );
+      for (const m of new Set(
+        [...text.matchAll(/(?:^|[\s{;])(--ds-[a-z][a-z0-9-]*?--[\w-]+)\s*:/gm)].map((m) => m[1]),
+      ))
+        if (m.startsWith(`--ds-${name}--`) && !documented.has(m))
+          fail(`src/${f}: declares ${m} without an @cssprop tag (public CSS API, see AGENTS.md)`);
     }
     // One way to write a component: props in <Name>.type.ts, styles in src/css/, no
     // hard-coded visible text, a typed detail for every event that carries one

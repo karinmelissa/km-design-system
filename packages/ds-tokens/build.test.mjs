@@ -1,7 +1,7 @@
 // pnpm --filter @karinmelissa/ds-tokens test   (after the build: reads its output)
 //
 // The build must emit the four KM styles, each with every role of roles.js (light-dark()
-// for the colours), the shape layer, the text styles and the accent stripe; km.css holds
+// for the colours), the shape layer, the text styles, the spacing and the accent stripe; km.css holds
 // the four with Terminal as the :root default. The nearest data-style / data-mode wins
 // is checked in a real browser by the "Tokens/KM styles" story.
 import { test } from "node:test";
@@ -17,6 +17,7 @@ import {
   stateColours,
   contrast,
   mixOklch,
+  SPACE,
 } from "./roles.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -44,6 +45,10 @@ for (const style of STYLES)
     for (const role of ROLES) assert.ok(vars[`--ds-color-${role}`], `${style}: --ds-color-${role}`);
     for (const s of SHAPE) assert.ok(vars[`--ds-${s}`], `${style}: --ds-${s}`);
     assert.equal(vars["--ds-type-heading-1-weight"], "var(--ds-font-display-weight)");
+    assert.equal(vars["--ds-type-caption-size"], "var(--ds-globals-font-size-13)");
+    assert.equal(vars["--ds-type-field-label-weight"], "var(--ds-globals-font-weight-medium-500)");
+    for (const [n, step] of Object.entries(SPACE))
+      assert.equal(vars[`--ds-space-${n}`], `var(--ds-globals-spacing-${step})`, `--ds-space-${n}`);
     assert.match(
       vars["--ds-stripe-signature"],
       /^linear-gradient\(90deg, var\(--ds-color-accent-1\) 0 33\.333%/,

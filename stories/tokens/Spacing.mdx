@@ -8,9 +8,25 @@ Base de **4px**. Los pasos están nombrados por número de escala, no por píxel
 
 ---
 
-## Espaciado
+## Espaciado de KM
 
-`--ds-globals-spacing-*`
+`--ds-space-N` (N × 4 px), declarado en cada estilo. **Los componentes leen solo estos**, nunca los pasos globales: `check:components` falla con un `--ds-globals-*`.
+
+| Token | Valor | Uso en KM |
+| --- | --- | --- |
+| `--ds-space-1` | 4 px | Ajustes finos |
+| `--ds-space-2` | 8 px | Entre icono y texto |
+| `--ds-space-3` | 12 px | Entre botones; entre etiqueta y título |
+| `--ds-space-4` | 16 px | Padding de cabeceras y controles |
+| `--ds-space-6` | 24 px | Padding de tarjetas y modal; margen lateral de página |
+| `--ds-space-8` | 32 px | Entre el título de una sección y su contenido |
+| `--ds-space-12` | 48 px | Entre columnas |
+| `--ds-space-18` | 72 px | Entre texto y composición en la portada |
+| `--ds-space-22` | 88 px | Padding vertical de secciones |
+
+## Escala global
+
+`--ds-globals-spacing-*`: la escala de la que salen los `--ds-space-*`; para layouts de una app, no para componentes.
 
 export const SpacingRow = ({ token, rem, px, usage }) => (
   <div style={{ display: 'flex', alignItems: 'center', gap: '16px', marginBottom: '8px', paddingBottom: '8px', borderBottom: '1px solid #E4E2DD' }}>

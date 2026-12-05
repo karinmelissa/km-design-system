@@ -37,6 +37,16 @@ const readSources = (dir) =>
 
 // Source of one component: the file that declares `export const <Name> = c(`
 // plus the local modules it imports (styles, prop types).
+/** `@cssprop --name - description` tags, sorted by name. */
+function cssProps(source) {
+  const props = new Map();
+  for (const m of source.matchAll(/@cssprop\s+(--[\w-]+)(?:\s+-\s+([^\n]*?))?\s*(?:\*\/)?$/gm))
+    if (!props.has(m[1])) props.set(m[1], m[2]?.trim() ?? "");
+  return [...props]
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(([name, description]) => ({ name, ...(description && { description }) }));
+}
+
 function componentSource(srcDir, exportName) {
   const files = fs
     .readdirSync(srcDir, { recursive: true })
@@ -196,15 +206,8 @@ for (const group of ["atoms", "molecules"]) {
             (m) => m[1].match(/\bname=["']([^"']+)["']/)?.[1] ?? "",
           ),
         ).map((name) => ({ name, description: name ? `Slot "${name}"` : "Default slot" })),
-        cssProperties: uniq(
-          [...own.matchAll(/(--ds-[a-z0-9-]+)\s*:/g)]
-            .map((m) => m[1])
-            .filter(
-              (n) => !/^--ds-(globals|primary|color|brand|text|leading|tracking|gradient)-/.test(n),
-            ),
-        )
-          .sort()
-          .map((name) => ({ name })),
+        // the public CSS API: the @cssprop tags of the component (4.0), with descriptions
+        cssProperties: cssProps(own),
       });
     }
 

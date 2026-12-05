@@ -93,7 +93,9 @@ The v2 scale (`--ds-text-*`, `--ds-leading-*`, `--ds-tracking-*`) and `--ds-glob
 
 ## 7. Spacing, radius and stroke scales
 
-`--ds-globals-spacing-{0,50,100,150,200,250,300,400,500,600,700,800,900,1100}` (0–88px), `--ds-globals-border-radius-{0…800,75,full}`, `--ds-globals-stroke-{1,1-5,2,3,4}`. Components prefer the shape tokens above.
+KM spacing, declared in every style block and the only spacing components read: `--ds-space-{1,2,3,4,6,8,12,18,22}` (N × 4 px: 4, 8, 12, 16, 24, 32, 48, 72, 88).
+
+Global scales (for app layouts; components never read `--ds-globals-*`, `check:components` fails): `--ds-globals-spacing-{0,50,100,150,200,250,300,400,500,600,700,800,900,1100}` (0–88px), `--ds-globals-border-radius-{0…800,75,full}`, `--ds-globals-stroke-{1,1-5,2,3,4}`.
 
 ## 8. Accent stripe
 
@@ -107,6 +109,7 @@ css`
   :host {
     --ds-button--background: var(--ds-color-action, #17181c);
     border-radius: var(--ds-radius-control, 0);
+    padding: var(--ds-space-3, 0.75rem) var(--ds-space-4, 1rem);
   }
 `;
 ```
