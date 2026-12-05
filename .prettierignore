@@ -7,10 +7,7 @@
 storybook-static
 public/themes/css
 packages/ds-tokens/build
-packages/ds-tokens/index.js
 packages/ds-tokens/src/tokens.d.ts
-packages/ds-tokens/v2/semantic.css
-packages/ds-tokens/tokens/globals/semantic/dark-mode.css
 **/custom-elements.json
 llms.txt
 pnpm-lock.yaml

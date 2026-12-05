@@ -1,0 +1,20 @@
+{
+  "$comment": "KM terminal: shape layer (--ds-<name>), the same in light and dark.",
+  "shape": {
+    "radius-control": "0",
+    "radius-container": "0",
+    "radius-check": "0",
+    "radius-badge": "0",
+    "radius-round": "50%",
+    "border-width": "1.5px",
+    "icon-stroke": "1.5",
+    "icon-cap": "square",
+    "icon-join": "miter",
+    "font-display-weight": "500",
+    "tracking-display": "-0.035em",
+    "tracking-label": "0.08em",
+    "motion-fast": "160ms",
+    "motion-base": "200ms",
+    "motion-easing": "cubic-bezier(0.4, 0, 0.2, 1)"
+  }
+}

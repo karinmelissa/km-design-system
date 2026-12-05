@@ -11,7 +11,7 @@
 
 ### Requirement: Exact KM sizes and weight
 
-The font-size scale SHALL include 13, 17, 26, 44, 84 and 104 px (as rem) besides the existing steps, and the weight scale SHALL include 500.
+The font-size scale SHALL include 13, 17, 26, 44, 84 and 104 px (as rem) besides the existing steps, and the weight scale SHALL include 500 (`medium-500`) and 800 (`extrabold-800`, the `[KM]` logotype).
 
 #### Scenario: Display size
 
@@ -20,7 +20,7 @@ The font-size scale SHALL include 13, 17, 26, 44, 84 and 104 px (as rem) besides
 
 ### Requirement: Named text styles
 
-The build SHALL emit `--ds-type-<style>-size`, `-line-height`, `-weight` and `-tracking` for `display` (84 / 1.02), `heading-1` (56 / 1.05), `heading-2` (44 / 1.1), `heading-3` (26 / 1.2), `lead` (20 / 1.55), `body` (16 / 1.5), `button` (17 / 1.2), `label` (13 / 1.4, mono), `nav` (14 / 1.4, mono) and `code` (14 / 1.9, mono), referencing the global scale. Display and heading weights SHALL read `--ds-font-display-weight`; `display` tracking SHALL read `--ds-tracking-display` and `label` tracking `--ds-tracking-label`.
+The build SHALL emit, in every style block, `--ds-type-<name>-size`, `-line-height`, `-weight`, `-tracking` and `-family` for `display` (84 / 1.02), `heading-1` (56 / 1.05), `heading-2` (44 / 1.1), `heading-3` (26 / 1.2), `lead` (20 / 1.55), `body` (16 / 1.5), `button` (17 / 1.2), `label` (13 / 1.4, mono), `nav` (14 / 1.4, mono) and `code` (14 / 1.9, mono), referencing the global scale. Display and heading weights SHALL read `--ds-font-display-weight`; `display` tracking SHALL read `--ds-tracking-display` and `label` tracking `--ds-tracking-label`.
 
 #### Scenario: Groovy heading weight
 

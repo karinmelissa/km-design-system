@@ -17,7 +17,7 @@ ds-tokens SHALL build the styles `terminal`, `groovy`, `tech` and `andalusian` f
 
 ### Requirement: Style and mode selected by two attributes
 
-Each style file SHALL scope its light values to `[data-style="<style>"]` (Terminal also to `:root`) and its dark values to `data-mode="dark"` within that style and to `@media (prefers-color-scheme: dark)` when no `data-mode="light"` applies. `data-style` and `data-mode` SHALL work on any element, the nearest ancestor winning.
+Each style file SHALL declare every token of a style in one `[data-style="<style>"]` block (Terminal also on `:root`), with each colour role as `light-dark(<light>, <dark>)` (a single value when both are equal). `data-mode="light"` and `data-mode="dark"` SHALL set `color-scheme`, and `:root` SHALL default to `color-scheme: light dark` so the OS preference applies without the attribute. `data-style` and `data-mode` SHALL work on any element, the nearest ancestor winning.
 
 #### Scenario: Style switch without reload
 
@@ -45,12 +45,12 @@ Each style file SHALL scope its light values to `[data-style="<style>"]` (Termin
 
 ### Requirement: Build outputs and exports
 
-The build SHALL write `terminal.css`, `groovy.css`, `tech.css`, `andalusian.css` and `km.css` (the four together), plus one SCSS file per style with its light values. `package.json` SHALL export them; `./theme1Css` … `./theme4Css` and `./theme1Scss` … `./theme4Scss` SHALL remain one release as aliases of the mapped style; `./v2` and `./v2/*` SHALL be removed.
+The build SHALL write `terminal.css`, `groovy.css`, `tech.css`, `andalusian.css` and `km.css` (the four together), plus one SCSS file per style with its light values. `package.json` SHALL export them as `./<style>Css`, `./kmCss` and `./<style>Scss`; `./theme1Css` … `./theme4Css` and `./theme1Scss` … `./theme4Scss` SHALL remain for this major as aliases of Terminal; `./v2` and `./v2/*` SHALL be removed.
 
 #### Scenario: Alias export
 
 - **WHEN** a consumer imports `@karinmelissa/ds-tokens/theme1Css`
-- **THEN** it receives the CSS of the style that the changeset's mapping names, including both modes
+- **THEN** it receives the Terminal CSS, including both modes
 
 #### Scenario: v2 export removed
 

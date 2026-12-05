@@ -1,0 +1,20 @@
+{
+  "$comment": "KM tech: shape layer (--ds-<name>), the same in light and dark.",
+  "shape": {
+    "radius-control": "6px",
+    "radius-container": "8px",
+    "radius-check": "4px",
+    "radius-badge": "4px",
+    "radius-round": "50%",
+    "border-width": "1px",
+    "icon-stroke": "1.25",
+    "icon-cap": "square",
+    "icon-join": "miter",
+    "font-display-weight": "500",
+    "tracking-display": "-0.02em",
+    "tracking-label": "0.04em",
+    "motion-fast": "120ms",
+    "motion-base": "160ms",
+    "motion-easing": "cubic-bezier(0.2, 0, 0, 1)"
+  }
+}

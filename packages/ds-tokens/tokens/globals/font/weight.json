@@ -11,6 +11,12 @@
           },
           "bold-700": {
             "value": "700"
+          },
+          "medium-500": {
+            "value": "500"
+          },
+          "extrabold-800": {
+            "value": "800"
           }
         }
       }

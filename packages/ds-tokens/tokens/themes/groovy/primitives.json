@@ -1,0 +1,9 @@
+{
+  "$comment": "KM groovy: named brand colours, exact hex from the KM design system.",
+  "colors": {
+    "orange": "#E2582B",
+    "mustard": "#F2B035",
+    "teal": "#2F7F79",
+    "teal-bright": "#5FB0A8"
+  }
+}

@@ -12,7 +12,7 @@ import { Meta } from "@storybook/addon-docs/blocks";
     By using Web Components, we ensure that each element is:
     - Encapsulated and reusable across projects  
     - Framework-agnostic, so it works in any tech stack  
-    - Easy to theme for multiple brands
+    - Styled by tokens: one brand, four KM styles, light and dark
 
     <hr />
   </div>
@@ -24,10 +24,10 @@ import { Meta } from "@storybook/addon-docs/blocks";
     </div>
 
     <div className="sb-section-item">
-      Our design system supports **multi-brand theming**.  
-      Each brand has its own **dedicated color palette** and visual identity, implemented through separate theme stylesheets.
+      The **KM design system** has one brand and **four styles**: Mid-century terminal (the default), Groovy 70s, Tech modern and Andalusian tile, each designed in light and dark.
+      A style is chosen with `data-style` and a mode with `data-mode`, on any element.
 
-      You can switch between themes directly in Storybook using our **theme selector**, which dynamically applies the correct stylesheet for the selected brand.
+      Switch them in the Storybook toolbar with the **theme** and **mode** selectors. See Tokens › Styles.
 
       <img
         className="sb-themes-image"

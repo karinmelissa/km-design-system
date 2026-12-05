@@ -29,26 +29,16 @@ The four hue themes are removed, not kept beside KM. Export paths `./theme{1-4}C
 
 ### D2. `data-style` + `data-mode` (analysis decision 2, option C)
 
-Each style compiles to `[data-style="<style>"]`; Terminal also to `:root`. Dark: `[data-mode="dark"]` scoped to the style and the media query with `:not([data-mode="light"])`. Light is re-asserted under `[data-mode="light"]`. Selector shape per style file:
+Each style compiles to one `[data-style="<style>"]` block that declares every token (Terminal also on `:root`, and first in `km.css` so a later style block overrides it). The mode is **not** a selector: every colour role holds `light-dark(<light>, <dark>)`, and `data-mode` only sets `color-scheme`:
 
 ```css
-:root,
-[data-style="terminal"] {
-  /* light */
-}
-[data-style="terminal"][data-mode="dark"],
-[data-style="terminal"] [data-mode="dark"] {
-  /* dark */
-}
-@media (prefers-color-scheme: dark) {
-  :root:not([data-mode="light"]),
-  … {
-    /* dark */
-  }
-}
+:root { color-scheme: light dark; }          /* no attribute: the OS preference */
+[data-mode="light"] { color-scheme: light; }
+[data-mode="dark"] { color-scheme: dark; }
+[data-style="groovy"] { --ds-color-surface: light-dark(#F4EBDD, #1B1A24); … }
 ```
 
-`km.css` concatenates the four. _Alternatives:_ one stylesheet per style swapped by href (today; flashes, one style per page) and KM's `data-theme="groovy-dark"` (system mode needs JS) — both rejected. The exact selector list (descendant combinations so a nested `data-mode` or `data-style` wins over an ancestor) is pinned by `build.test.mjs`.
+A custom property keeps `light-dark()` unresolved until an element uses it, and that element resolves it against its own `color-scheme`. So the nearest `data-mode` and the nearest `data-style` always win, in any nesting order and inside shadow roots. _Rejected during implementation:_ mode selectors (`[data-style="x"] [data-mode="dark"]`, `[data-mode="dark"] [data-style="x"]`): with two styles and two modes nested, two selectors of equal specificity match the same element and file order decides, so a light island inside a nested style could pick another style's values. Support: `light-dark()` is in every evergreen browser since May 2024 (Chrome 123, Firefox 120, Safari 17.5). The "Tokens/KM styles" story checks the nesting cases in Chrome in all 8 projects. _Alternatives:_ one stylesheet per style swapped by href (today; flashes, one style per page) and KM's `data-theme="groovy-dark"` (system mode needs JS) — rejected.
 
 ### D3. Primitives per style, roles reference them
 
@@ -58,11 +48,13 @@ Role mapping (KM → repo): surface/-raised/-sunk → `--ds-color-surface`/`-sur
 
 ### D4. Build-computed state roles (analysis decision 3)
 
+Refined during implementation: one direction for hover and active (toward the text only if both keep 4.5:1), and mixing toward a near-neutral ink (OKLCH chroma < 0.06) keeps the base hue. Without the latter, KM's ochre drifted to pink (`#CF894C`), the andalusian-dark concern of the analysis; with it the albero hover is `#C9A050`.
+
 A step after role resolution computes, per style and mode, `-hover` (12 %) and `-active` (20 %) for action, cta-1…3 and the four feedback roles: mix in OKLCH toward the role's text colour (`on-…`); if the text contrast would fall below 4.5:1, mix away from it. Output is hex so `check:contrast` reads it. A value present in the style JSON is kept as is. Secondary/tertiary hovers use `surface-band` (component concern, next change).
 
-### D5. One Style Dictionary pass per style and mode
+### D5. Style Dictionary for the globals, roles.js for the styles
 
-Two passes defining the same token name collide in one instance, so `build.js` runs one instance per (style, mode) and `writeTokens.js` wraps each output in its selector and concatenates. Globals (scale, spacing, type) are emitted once per file in the light block. `dark-mode.css` and `tokens/brandsColors/` are deleted.
+Style Dictionary builds the globals (scales, spacing, type) once. The per-style blocks are rendered by `roles.js` from the style JSON: role values are final hex, the state roles need contrast-aware computation, and each colour pairs a light and a dark value in one declaration, none of which Style Dictionary's formats express. `build.js` writes `build/css/<style>/<style>.css`, `build/css/km/km.css` and `build/scss/<style>/<style>.scss`; `writeTokens.js` copies the CSS to `public/themes/css/`. `dark-mode.css`, `tokens/brandsColors/` and `v2/` are deleted.
 
 ### D6. Shape layer per style
 
@@ -74,7 +66,7 @@ Add sizes 13, 17, 26, 44, 84, 104 px (rem) to `globals/font/size.json`, weight 5
 
 ### D8. Stripe instead of gradients (analysis decision 9)
 
-`--ds-stripe-signature: linear-gradient(90deg, var(--ds-color-accent-1) 0 33.333%, var(--ds-color-accent-2) 0 66.666%, var(--ds-color-accent-3) 0)`. Because `var()` resolves where the property is declared, the token is emitted in every style block **and** every mode block. `globals/gradients/`, `globals/elevation/` and `v2/` are deleted.
+`--ds-stripe-signature: linear-gradient(90deg, var(--ds-color-accent-1) 0 33.333%, var(--ds-color-accent-2) 33.333% 66.667%, var(--ds-color-accent-3) 66.667% 100%)`. `var()` is substituted where the property is declared, so the token is emitted in every style block; the accents it substitutes are `light-dark()` values, resolved by the element that paints, so no mode block is needed. `globals/gradients/` and `globals/elevation/` are deleted.
 
 ### D9. SCSS outputs
 

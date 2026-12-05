@@ -199,9 +199,9 @@ Defines the component's CSS tokens. The pattern is a function that receives the 
 export const getToken = (variant: string) => {
   const baseTokens = `
     :host {
-      --ds-badge--background: var(--ds-globals-color-neutrals-10);
-      --ds-badge--color: var(--ds-globals-color-neutrals-80);
-      --ds-badge--border-radius: var(--ds-globals-border-radius-full, 9999px);
+      --ds-badge--background: var(--ds-color-surface-band, #ECE6DA);
+      --ds-badge--color: var(--ds-color-text-primary, #17181C);
+      --ds-badge--border-radius: var(--ds-radius-badge, 0);
     }
   `;
 
@@ -209,15 +209,15 @@ export const getToken = (variant: string) => {
     success: `
       ${baseTokens}
       :host {
-        --ds-badge--background: var(--ds-globals-color-success-10);
-        --ds-badge--color: var(--ds-globals-color-success-50);
+        --ds-badge--background: var(--ds-color-success-subtle, #E7EAD8);
+        --ds-badge--color: var(--ds-color-success, #4F5A2E);
       }
     `,
     error: `
       ${baseTokens}
       :host {
-        --ds-badge--background: var(--ds-globals-color-error-10);
-        --ds-badge--color: var(--ds-globals-color-error-50);
+        --ds-badge--background: var(--ds-color-error-subtle, #F6E3DC);
+        --ds-badge--color: var(--ds-color-error, #9C3B26);
       }
     `,
   };
@@ -226,7 +226,7 @@ export const getToken = (variant: string) => {
 };
 ```
 
-**Custom property naming convention:** `--ds-{name}--{property}` (e.g. `--ds-badge--background`).
+**Custom property naming convention:** `--ds-{name}--{property}` (e.g. `--ds-badge--background`). Point colours at roles (`--ds-color-*`), radii and borders at the shape tokens (`--ds-radius-*`, `--ds-border-width`) and text at the text styles (`--ds-type-*`), never at the global scales, with the Terminal light value as fallback.
 
 ---
 
@@ -275,8 +275,9 @@ const badgeStyles = [
       background: var(--ds-badge--background);
       color: var(--ds-badge--color);
       border-radius: var(--ds-badge--border-radius);
-      font-family: var(--ds-globals-font-family-primary, inherit);
-      font-weight: 500;
+      font-family: var(--ds-type-label-family, inherit);
+      font-size: var(--ds-type-label-size);
+      letter-spacing: var(--ds-type-label-tracking);
       line-height: 1;
     }
 

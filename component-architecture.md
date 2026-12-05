@@ -16,7 +16,7 @@ Cada componente es un **paquete npm independiente** dentro de un monorepo de wor
 
 ### Tokens (`packages/ds-tokens/`)
 
-Fuente de verdad de todos los valores visuales del sistema: colores, tipografía, espaciado. Generados desde JSON mediante **Style Dictionary** hacia salidas CSS, SCSS y JS. Los componentes los consumen como propiedades CSS custom (`var(--ds-*)`) en tiempo de ejecución.
+Fuente de verdad de todos los valores visuales del sistema: los cuatro estilos KM (`data-style`: terminal, groovy, tech, andalusian) en claro y oscuro (`data-mode`), con roles de color, forma (radios, borde, movimiento) y estilos de texto. Generados desde JSON (`tokens/themes/<estilo>/` y `tokens/globals/`) hacia salidas CSS y SCSS. Los componentes los consumen como propiedades CSS custom (`var(--ds-*)`) en tiempo de ejecución.
 
 ### Atoms (`packages/atoms/`)
 
@@ -101,7 +101,7 @@ ds-button ──(import directo)────► ds-modal
 ds-icon   ──(import directo)────► ds-chip, ds-input, ds-select, ds-alert, ds-modal
 ```
 
-Las dependencias de import entre paquetes son `ds-modal → ds-button` y `ds-icon` en los componentes que muestran íconos. Los tokens llegan siempre por herencia de propiedades CSS en tiempo de ejecución, sin imports de build: los componentes leen solo los **roles semánticos** (`--ds-color-*`, definidos en `packages/ds-tokens/roles.js`), nunca un paso de la paleta.
+Las dependencias de import entre paquetes son `ds-modal → ds-button` y `ds-icon` en los componentes que muestran íconos. Los tokens llegan siempre por herencia de propiedades CSS en tiempo de ejecución, sin imports de build: los componentes leen solo los **roles semánticos** (`--ds-color-*`, definidos en `packages/ds-tokens/roles.js`), la **forma** (`--ds-radius-*`, `--ds-border-width`, `--ds-motion-*`) y los **estilos de texto** (`--ds-type-*`), nunca un paso de la paleta.
 
 ---
 

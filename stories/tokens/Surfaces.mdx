@@ -1,0 +1,32 @@
+import { Meta } from "@storybook/addon-docs/blocks";
+
+<Meta title="Tokens/Surfaces" />
+
+# Superficies, bordes y velo
+
+KM no usa sombras. Una capa se separa del fondo con tres recursos: una superficie más clara (`surface-raised`), un borde en `border` al grosor de `--ds-border-width` y, si es un diálogo, el velo `scrim` detrás.
+
+export const Layer = ({ name, bg, note }) => (
+  <div style={{ background: `var(--ds-color-${bg})`, border: "var(--ds-border-width) solid var(--ds-color-border)", borderRadius: "var(--ds-radius-container)", padding: "16px", marginTop: "12px" }}>
+    <code style={{ color: "var(--ds-color-text-primary)" }}>--ds-color-{bg}</code>
+    <span style={{ color: "var(--ds-color-text-secondary)", marginLeft: "8px" }}>{note}</span>
+  </div>
+);
+
+<div style={{ background: "var(--ds-color-surface)", padding: "16px", border: "1px solid var(--ds-color-border)" }}>
+  <Layer bg="surface-band" note="Franja de sección alterna" />
+  <Layer bg="surface-raised" note="Tarjetas, consola, paneles e inputs" />
+  <Layer bg="surface-sunken" note="Avatar y marcos de foto vacíos" />
+  <Layer bg="surface-disabled" note="Controles deshabilitados" />
+</div>
+
+Las muestras siguen el estilo y el modo de la barra de herramientas.
+
+| Token | Uso |
+| --- | --- |
+| `--ds-color-surface` | Fondo de página; nunca blanco ni negro puros |
+| `--ds-color-border` | Bordes y separadores |
+| `--ds-border-width` | Único grosor de borde (Terminal 1,5 px · Groovy 2 px · Tech 1 px · Andalusian 1,5 px) |
+| `--ds-color-scrim` | Velo detrás de un modal; varía por estilo y modo |
+
+Los anillos de color (por ejemplo, un marco) se hacen con `border` y `outline`, no con `box-shadow`.

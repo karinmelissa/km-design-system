@@ -9,9 +9,9 @@ The build SHALL emit `--ds-stripe-signature` as a `linear-gradient` with three e
 - **WHEN** a consumer reads `--ds-stripe-signature`
 - **THEN** each colour stop shares its position with the previous segment's end (no blended band between segments)
 
-### Requirement: Stripe declared in every style and mode block
+### Requirement: Stripe declared in every style block
 
-`--ds-stripe-signature` SHALL be declared in each style's light block and in each of its dark blocks, so it resolves to the accents of the nearest `data-style` and `data-mode`.
+`--ds-stripe-signature` SHALL be declared in each style block, so it resolves to the accents of the nearest `data-style`; the accents are `light-dark()` values, so it follows the nearest `data-mode` too.
 
 #### Scenario: Nested style
 

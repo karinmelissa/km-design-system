@@ -20,7 +20,6 @@ export default tseslint.config(
       "packages/ds-core/{lib,types,coverage}/**",
       "packages/*/*/dist/**",
       "packages/ds-tokens/build/**",
-      "packages/ds-tokens/index.js",
       "packages/ds-tokens/src/tokens.d.ts",
       "public/themes/css/**",
       "storybook-static/**",

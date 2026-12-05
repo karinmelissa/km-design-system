@@ -91,8 +91,8 @@ jobs:
 
       # Every story rendered in Chrome (preinstalled on ubuntu-latest) with axe checks,
       # colour contrast included. On main, and on a PR that touches tokens or the
-      # Storybook setup: the 4 brand themes x light/dark (8 projects in sequence).
-      # Any other PR: theme 1 in light and dark, which covers every component change.
+      # Storybook setup: the 4 KM styles x light/dark (8 projects in sequence).
+      # Any other PR: Terminal in light and dark, which covers every component change.
       - name: Story tests (Chrome + accessibility)
         env:
           BASE_REF: ${{ github.base_ref }}
@@ -100,7 +100,7 @@ jobs:
           if [ "${{ github.event_name }}" = "pull_request" ] &&
             ! git diff --name-only "origin/$BASE_REF...HEAD" |
               grep -qE '^(packages/ds-tokens/|\.storybook/|vitest\.config\.ts$|stories/shadow\.ts$)'; then
-            pnpm exec vitest run --project storybook:theme1-light --project storybook:theme1-dark
+            pnpm exec vitest run --project storybook:terminal-light --project storybook:terminal-dark
           else
             pnpm run test:stories
           fi

@@ -2,7 +2,7 @@
 
 ### Requirement: Per-theme CSS includes dark mode overrides
 
-Each built style CSS (`terminal`, `groovy`, `tech`, `andalusian`) SHALL include dark blocks scoped to `data-mode="dark"` within the style and a `@media (prefers-color-scheme: dark)` block that applies unless `data-mode="light"` is set. Dark values SHALL come from the style's `dark.json`, designed per style; no hand-written `dark-mode.css` shared by all styles SHALL exist.
+Each built style CSS (`terminal`, `groovy`, `tech`, `andalusian`) SHALL give every colour role its dark value through `light-dark()`, resolved against the `color-scheme` that `data-mode` sets (`dark` or `light`) or, without the attribute, the OS preference (`:root { color-scheme: light dark }`). Dark values SHALL come from the style's `dark.json`, designed per style; no hand-written `dark-mode.css` shared by all styles SHALL exist.
 
 #### Scenario: Dark mode activates via attribute
 
@@ -12,7 +12,7 @@ Each built style CSS (`terminal`, `groovy`, `tech`, `andalusian`) SHALL include 
 #### Scenario: Dark mode activates via OS preference
 
 - **WHEN** the user's OS is set to dark mode and no `data-mode` attribute is present
-- **THEN** the media query applies the active style's dark values
+- **THEN** the active style's dark values apply
 
 #### Scenario: Explicit light mode overrides OS preference
 

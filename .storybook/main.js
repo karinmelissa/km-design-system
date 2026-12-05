@@ -3,6 +3,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { dirname } from "node:path";
 import { mergeConfig } from "vite";
+import remarkGfm from "remark-gfm";
 
 /** @type {import('@storybook/web-components-vite').StorybookConfig} */
 const config = {
@@ -10,7 +11,11 @@ const config = {
   addons: [
     getAbsolutePath("@storybook/addon-links"),
     getAbsolutePath("@storybook/addon-themes"),
-    getAbsolutePath("@storybook/addon-docs"),
+    {
+      // GFM: the token pages (stories/tokens/*.mdx) use markdown tables
+      name: getAbsolutePath("@storybook/addon-docs"),
+      options: { mdxPluginOptions: { mdxCompileOptions: { remarkPlugins: [remarkGfm] } } },
+    },
     getAbsolutePath("@storybook/addon-mcp"),
     getAbsolutePath("@storybook/addon-a11y"),
   ],
