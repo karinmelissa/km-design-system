@@ -7,7 +7,18 @@ import { ModalStyles } from "../css/modal.style";
  * Modal dialog built on the native <dialog> element: `showModal()` provides the
  * backdrop, focus containment, Escape to close and the inert page behind it.
  * Closing (close button or Escape) sets `open` to false, dispatches `ds-close`
- * (and the deprecated `CloseModal`) and calls the optional `onClose` callback.
+ * and calls the optional `onClose` callback.
+ *
+ * KM look: surface-raised panel with a border line, the 6 px signature stripe on top,
+ * title in heading-3, at most 520 px wide, entrance with --ds-motion-base (none under
+ * prefers-reduced-motion).
+ *
+ * @cssprop --ds-modal--background - Panel background (surface-raised)
+ * @cssprop --ds-modal--border-color - Panel border colour (border)
+ * @cssprop --ds-modal--border-width - Panel border width (--ds-border-width)
+ * @cssprop --ds-modal--radius - Panel corner radius (--ds-radius-container)
+ * @cssprop --ds-modal--max-width - Largest panel width (520px)
+ * @cssprop --ds-modal--scrim - Backdrop colour (scrim)
  */
 function ModalView({ title, subtitle, onClose, open, closeLabel }: InferProps<typeof ModalT>) {
   const dialogRef = useRef<HTMLDialogElement>();
@@ -51,7 +62,7 @@ function ModalView({ title, subtitle, onClose, open, closeLabel }: InferProps<ty
             onclick={close}
             icon
           >
-            <ds-icon slot="end" name="close" size={16}></ds-icon>
+            <ds-icon slot="end" name="close" size={20}></ds-icon>
           </ds-button>
         </div>
         <div className="modal__content">

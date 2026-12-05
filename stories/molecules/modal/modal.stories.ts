@@ -46,7 +46,7 @@ export default {
         props.withFooter
           ? html`<div slot="footer">
               <ds-button variant="secondary">Cancel</ds-button>
-              <ds-button variant="primary" state="error">Delete</ds-button>
+              <ds-button variant="primary">Delete</ds-button>
             </div>`
           : ""
       }
@@ -59,6 +59,20 @@ export default {
 };
 
 export const Playground = {};
+
+export const KmPanel = {
+  // KM: the 6 px signature stripe on top, at most 520 px wide, a 44 x 44 close button
+  args: { withFooter: true },
+  play: async ({ canvasElement }) => {
+    const { root } = await shadowOf(canvasElement, "ds-modal");
+    const dialog = part<HTMLDialogElement>(root, "dialog");
+    await waitFor(() => expect(dialog.open).toBe(true));
+    await expect(getComputedStyle(dialog, "::before").height).toBe("6px");
+    await expect(dialog.getBoundingClientRect().width).toBeLessThanOrEqual(520);
+    const close = part(root, ".modal__close").getBoundingClientRect();
+    await expect([close.width, close.height]).toEqual([44, 44]);
+  },
+};
 
 export const CloseWithButton = {
   // closeLabel: the close button's accessible name (2.x default "Cerrar")
