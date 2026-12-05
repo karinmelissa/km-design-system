@@ -84,7 +84,7 @@ _Generated from `custom-elements.json` by `pnpm run docs`. Do not edit this sect
 |---|---|---|---|---|
 | `ariaLabel` | `aria-label` | `string` |  |  |
 | `type` | `type` | `"button" \| "submit" \| "reset"` | `"button"` | yes |
-| `variant` | `variant` | `"primary" \| "secondary" \| "tertiary"` | `"primary"` | yes |
+| `variant` | `variant` | `"primary" \| "secondary" \| "tertiary" \| "cta-1" \| "cta-2" \| "cta-3"` | `"primary"` | yes |
 | `size` | `size` | `"lg" \| "md" \| "sm"` | `"md"` | yes |
 | `state` | `state` | `"default" \| "error" \| "warning" \| "success" \| "info"` | `"default"` | yes |
 | `disabled` | `disabled` | `boolean` | `false` | yes |
@@ -104,22 +104,11 @@ _Generated from `custom-elements.json` by `pnpm run docs`. Do not edit this sect
 
 | Property | Description |
 |---|---|
-| `--ds-button--background` |  |
-| `--ds-button--background-active` |  |
-| `--ds-button--background-disabled` |  |
-| `--ds-button--background-focus` |  |
-| `--ds-button--background-hover` |  |
-| `--ds-button--border-color` |  |
-| `--ds-button--border-color-active` |  |
-| `--ds-button--border-color-disabled` |  |
-| `--ds-button--border-color-focus` |  |
-| `--ds-button--border-color-hover` |  |
-| `--ds-button--border-width` |  |
-| `--ds-button--border-width-focus` |  |
-| `--ds-button--color` |  |
-| `--ds-button--color-active` |  |
-| `--ds-button--color-disabled` |  |
-| `--ds-button--color-focus` |  |
-| `--ds-button--color-hover` |  |
-| `--ds-button--text-decoration` |  |
+| `--ds-button--background` | Background of the variant (default: its role, e.g. --ds-color-action) |
+| `--ds-button--background-active` | Background while pressed (default: the computed active role) |
+| `--ds-button--background-hover` | Background on hover (default: the computed hover role) |
+| `--ds-button--border-color` | Border colour (default: transparent; --ds-color-border for secondary) |
+| `--ds-button--border-width` | Border width, also the tertiary underline (default: --ds-border-width) |
+| `--ds-button--color` | Text and icon colour (default: the variant's on-colour) |
+| `--ds-button--radius` | Corner radius (default: --ds-radius-control) |
 <!-- api:end -->

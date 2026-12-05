@@ -376,30 +376,10 @@ _Generated from `custom-elements.json` by `pnpm run docs`. Do not edit this sect
 
 | Property | Description |
 |---|---|
-| `--ds-chip--background` |  |
-| `--ds-chip--background-disabled` |  |
-| `--ds-chip--background-hover` |  |
-| `--ds-chip--background-pressed` |  |
-| `--ds-chip--background-selected` |  |
-| `--ds-chip--background-selected-hover` |  |
-| `--ds-chip--border-primary-focused` |  |
-| `--ds-chip--icon-color` |  |
-| `--ds-chip--icon-color-disabled` |  |
-| `--ds-chip--icon-color-hover` |  |
-| `--ds-chip--icon-color-pressed` |  |
-| `--ds-chip--icon-color-selected` |  |
-| `--ds-chip--label-color` |  |
-| `--ds-chip--label-color-disabled` |  |
-| `--ds-chip--label-color-hover` |  |
-| `--ds-chip--label-color-pressed` |  |
-| `--ds-chip--label-color-selected` |  |
-| `--ds-chip--label-font-family` |  |
-| `--ds-chip--label-font-size` |  |
-| `--ds-chip--label-font-weight` |  |
-| `--ds-chip--label-line-height` |  |
-| `--ds-chip--skip-color` |  |
-| `--ds-chip--skip-color-disabled` |  |
-| `--ds-chip--skip-color-hover` |  |
-| `--ds-chip--skip-color-pressed` |  |
-| `--ds-chip--skip-color-selected` |  |
+| `--ds-chip--background` | Background (default: --ds-color-surface-raised) |
+| `--ds-chip--background-selected` | Selected background (default: --ds-color-action) |
+| `--ds-chip--border-color` | Border (default: --ds-color-border-control) |
+| `--ds-chip--color` | Text and icon (default: --ds-color-text-primary) |
+| `--ds-chip--color-selected` | Selected text and check (default: --ds-color-on-action) |
+| `--ds-chip--radius` | Corner radius (default: --ds-radius-control) |
 <!-- api:end -->
