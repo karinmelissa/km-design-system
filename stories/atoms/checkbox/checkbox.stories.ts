@@ -69,7 +69,11 @@ export const Checked = {
   args: { checked: true, label: "Remember me" },
   play: async ({ canvasElement }) => {
     const { root } = await shadowOf(canvasElement, "ds-checkbox");
-    await expect(part(root, '[role="checkbox"]')).toHaveAttribute("aria-checked", "true");
+    const box = part(root, '[role="checkbox"]');
+    await expect(box).toHaveAttribute("aria-checked", "true");
+    // KM: the check is a ds-icon line icon, and the control is at least 44 px high
+    await expect(part<HTMLElement & { name: string }>(root, "ds-icon").name).toBe("check");
+    await expect(box.getBoundingClientRect().height).toBeGreaterThanOrEqual(44);
   },
 };
 
@@ -79,6 +83,7 @@ export const Indeterminate = {
     const { root } = await shadowOf(canvasElement, "ds-checkbox");
     const box = part(root, '[role="checkbox"]');
     await expect(box).toHaveAttribute("aria-checked", "mixed");
+    await expect(part<HTMLElement & { name: string }>(root, "ds-icon").name).toBe("minus");
     await userEvent.click(box);
     await waitFor(() => expect(box).toHaveAttribute("aria-checked", "true"));
   },

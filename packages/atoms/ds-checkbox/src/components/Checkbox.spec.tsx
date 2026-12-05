@@ -248,3 +248,66 @@ describe("Checkbox: requiredMessage", () => {
     expect(el.validationMessage).toBe("Accept the terms to continue.");
   });
 });
+
+describe("Checkbox KM", () => {
+  const box = (el: any) => el.shadowRoot.querySelector(".ds-checkbox-box") as HTMLElement;
+  const icon = (el: any) => el.shadowRoot.querySelector(".ds-checkbox-icon") as any;
+
+  test("la caja lee el radio, el borde y las superficies del estilo", async () => {
+    const wrapper: any = fixture(
+      html`<div style="--ds-radius-check: 6px; --ds-border-width: 2px; --ds-color-surface-raised: rgb(1, 2, 3)"><${Checkbox} label="Producto"></${Checkbox}></div>`,
+    );
+    const el: any = wrapper.querySelector("ds-checkbox");
+    await el.mounted;
+    const style = getComputedStyle(box(el));
+    expect(style.borderTopLeftRadius).toBe("6px");
+    expect(style.borderTopWidth).toBe("2px");
+    expect(style.backgroundColor).toBe("rgb(1, 2, 3)");
+    expect(style.width).toBe("20px");
+  });
+
+  test("marcada muestra ds-icon check en on-action sobre action; indeterminada, minus", async () => {
+    const wrapper: any = fixture(
+      html`<div style="--ds-color-action: rgb(10, 20, 30); --ds-color-on-action: rgb(200, 210, 220)"><${Checkbox} checked></${Checkbox}></div>`,
+    );
+    const el: any = wrapper.querySelector("ds-checkbox");
+    await el.mounted;
+    await el.updated;
+    expect(icon(el).name).toBe("check");
+    expect(getComputedStyle(icon(el)).display).not.toBe("none");
+    expect(getComputedStyle(icon(el)).color).toBe("rgb(200, 210, 220)");
+    expect(getComputedStyle(box(el)).backgroundColor).toBe("rgb(10, 20, 30)");
+    el.checked = false;
+    el.indeterminate = true;
+    await el.updated;
+    expect(icon(el).name).toBe("minus");
+  });
+
+  test("sin marcar no muestra el icono", async () => {
+    const el: any = fixture(html`<${Checkbox}></${Checkbox}>`);
+    await el.mounted;
+    expect(getComputedStyle(icon(el)).display).toBe("none");
+  });
+
+  test("la caja y la etiqueta forman un control de al menos 44 px de alto", async () => {
+    const el: any = fixture(html`<${Checkbox} label="Software"></${Checkbox}>`);
+    await el.mounted;
+    const control = el.shadowRoot.querySelector(".ds-checkbox-wrapper") as HTMLElement;
+    expect(control.getBoundingClientRect().height).toBeGreaterThanOrEqual(44);
+  });
+
+  test("deshabilitada por un fieldset usa surface-disabled y text-disabled", async () => {
+    const form: any = fixture(
+      html`<fieldset style="--ds-color-surface-disabled: rgb(5, 5, 5); --ds-color-text-disabled: rgb(9, 9, 9)"><${Checkbox} label="No disponible"></${Checkbox}></fieldset>`,
+    );
+    const el: any = form.querySelector("ds-checkbox");
+    await el.mounted;
+    form.disabled = true;
+    await el.updated;
+    await el.updated;
+    expect(getComputedStyle(box(el)).backgroundColor).toBe("rgb(5, 5, 5)");
+    expect(getComputedStyle(el.shadowRoot.querySelector(".ds-checkbox-label")).color).toBe(
+      "rgb(9, 9, 9)",
+    );
+  });
+});

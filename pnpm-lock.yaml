@@ -390,6 +390,9 @@ importers:
       '@karinmelissa/ds-core':
         specifier: workspace:^
         version: link:../../ds-core
+      '@karinmelissa/ds-icon':
+        specifier: workspace:^
+        version: link:../ds-icon
       atomico:
         specifier: 'catalog:'
         version: 2.2.0
