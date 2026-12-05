@@ -10,7 +10,7 @@ import {
   type InferProps,
 } from "atomico";
 import { useFieldsetDisabled, useFormField } from "@karinmelissa/ds-core";
-import { selectHostVartStyle, selectStyle } from "../css/select.style";
+import { selectStyle } from "../css/select.style";
 import { SelectT, type SelectOptionData } from "./Select.type";
 import { useClickListenerEffect } from "./hooks";
 import { SelectOption } from "./SelectOption";
@@ -35,7 +35,19 @@ export const canAnchor = (): boolean =>
  * derived from `value` + `options`, events fire only on user action, and the
  * active option is exposed with `aria-activedescendant` while focus stays on the
  * combobox. Form-associated: submits `name=value`, restores its initial value on
- * form reset, follows a disabled fieldset and reports `required`.
+ * form reset, follows a disabled fieldset and reports `required`. KM anatomy, shared
+ * with ds-input: the label above, a 44 px box on surface-raised, the helper text below.
+ *
+ * @cssprop --ds-select--width - Width of the field (default: 320px)
+ * @cssprop --ds-select--background - Box background (default: --ds-color-surface-raised)
+ * @cssprop --ds-select--border-color - Box border (default: --ds-color-border-control)
+ * @cssprop --ds-select--border-width - Box and list border width (default: --ds-border-width)
+ * @cssprop --ds-select--radius - Box corner radius (default: --ds-radius-control)
+ * @cssprop --ds-select--text-color - Chosen option and options (default: --ds-color-text-primary)
+ * @cssprop --ds-select--label-color - Label (default: --ds-color-text-primary)
+ * @cssprop --ds-select--helper-color - Helper text (default: --ds-color-text-secondary)
+ * @cssprop --ds-select--list-background - Options list (default: --ds-color-surface-raised)
+ * @cssprop --ds-select--option-background-hover - Hovered and active option (default: --ds-color-surface-band)
  */
 function SelectView({
   disabled,
@@ -238,8 +250,12 @@ function SelectView({
 
   return (
     <host shadowDom>
+      {label && label.length > 0 && (
+        <label className="label" htmlFor="select-input">
+          {label}
+        </label>
+      )}
       <div className="input-wrapper">
-        {label && label.length > 0 && <label htmlFor="select-input">{label}</label>}
         <input
           ref={inputRef}
           id="select-input"
@@ -270,6 +286,7 @@ function SelectView({
         <ds-icon
           class="icon"
           name="chevron-down"
+          size={20}
           style={isOpen ? "transform: rotate(180deg)" : ""}
           onclick={toggle}
         ></ds-icon>
@@ -305,6 +322,6 @@ function SelectView({
 
 export const Select = c(SelectView, {
   props: SelectT,
-  styles: [selectHostVartStyle, selectStyle],
+  styles: [selectStyle],
   form: true,
 });
