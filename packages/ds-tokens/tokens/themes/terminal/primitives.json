@@ -1,0 +1,9 @@
+{
+  "$comment": "KM terminal: named brand colours, exact hex from the KM design system.",
+  "colors": {
+    "teak": "#B5652B",
+    "ochre": "#D9A441",
+    "olive": "#5E6B3A",
+    "olive-bright": "#8E9B5E"
+  }
+}

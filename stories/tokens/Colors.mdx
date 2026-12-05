@@ -1,126 +1,74 @@
-import {
-  Meta,
-  ColorPalette,
-  ColorItem,
-} from "@storybook/addon-docs/blocks";
+import { Meta } from "@storybook/addon-docs/blocks";
 
 <Meta title="Tokens/Colors" />
 
-# Colors
+# Colores
 
-Dos capas de color. La **capa de primitivos** define las escalas de 7 pasos de cada marca. La **capa de alias** (`--ds-primary-color-*`) es el puntero activo que cambia con el stylesheet del tema.
+Cada estilo KM define los mismos roles de color con sus propios valores, en claro y oscuro. Los componentes solo leen roles (`--ds-color-*`), nunca un color concreto: por eso el mismo componente cambia de estilo sin tocar su código.
 
----
+Las muestras de esta página son los tokens reales: cada columna es un envoltorio con `data-style` y `data-mode`. Los valores exactos están en `packages/ds-tokens/tokens/themes/<estilo>/`, y los de hover y pressed los calcula el build (ver [Semantic](?path=/docs/tokens-semantic--docs)).
 
-## Colores Primarios (Primary Colors)
+export const STYLES = ["terminal", "groovy", "tech", "andalusian"];
+export const MODES = ["light", "dark"];
 
-### Indigo — Theme 1 · Blue
-`--ds-theme1-primary-*` · alias: `--ds-primary-color-*`
-<ColorPalette>
-  <ColorItem title="Primary 10" subtitle="--ds-theme1-primary-10" colors={{ "10": "#DAEDFF" }} />
-  <ColorItem title="Primary 20" subtitle="--ds-theme1-primary-20" colors={{ "20": "#BADCFF" }} />
-  <ColorItem title="Primary 30" subtitle="--ds-theme1-primary-30" colors={{ "30": "#92C4FF" }} />
-  <ColorItem title="Primary 40" subtitle="--ds-theme1-primary-40" colors={{ "40": "#3A87E2" }} />
-  <ColorItem title="Primary 50" subtitle="--ds-theme1-primary-50" colors={{ "50": "#226BC0" }} />
-  <ColorItem title="Primary 60" subtitle="--ds-theme1-primary-60" colors={{ "60": "#17559B" }} />
-  <ColorItem title="Primary 70" subtitle="--ds-theme1-primary-70" colors={{ "70": "#124177" }} />
-</ColorPalette>
+export const GROUPS = {
+  Superficies: ["surface", "surface-band", "surface-raised", "surface-sunken", "surface-disabled", "surface-inverse"],
+  Texto: ["text-primary", "text-secondary", "text-disabled", "text-label", "text-inverse"],
+  Bordes: ["border", "border-strong", "border-control", "focus-ring"],
+  Acción: ["action", "action-hover", "action-active", "action-subtle", "on-action"],
+  "Acentos (solo formas)": ["accent-1", "accent-2", "accent-3", "block"],
+  "Call to action": ["cta-1", "cta-1-hover", "on-cta-1", "cta-2", "cta-2-hover", "on-cta-2", "cta-3", "cta-3-hover", "on-cta-3"],
+  Feedback: ["info", "info-subtle", "success", "success-subtle", "warning", "warning-subtle", "error", "error-subtle"],
+  "Código y velo": ["code-string", "code-ok", "scrim"],
+};
 
-### Viridian — Theme 2 · Teal
-`--ds-theme2-primary-*`
-<ColorPalette>
-  <ColorItem title="Primary 10" subtitle="--ds-theme2-primary-10" colors={{ "10": "#D4F4E5" }} />
-  <ColorItem title="Primary 20" subtitle="--ds-theme2-primary-20" colors={{ "20": "#ADE9CD" }} />
-  <ColorItem title="Primary 30" subtitle="--ds-theme2-primary-30" colors={{ "30": "#7BD7B0" }} />
-  <ColorItem title="Primary 40" subtitle="--ds-theme2-primary-40" colors={{ "40": "#00A26E" }} />
-  <ColorItem title="Primary 50" subtitle="--ds-theme2-primary-50" colors={{ "50": "#008555" }} />
-  <ColorItem title="Primary 60" subtitle="--ds-theme2-primary-60" colors={{ "60": "#006A42" }} />
-  <ColorItem title="Primary 70" subtitle="--ds-theme2-primary-70" colors={{ "70": "#005133" }} />
-</ColorPalette>
+export const cell = { padding: "6px 8px", borderBottom: "1px solid #E4E2DD", verticalAlign: "middle" };
 
-### Tangerine — Theme 3 · Orange
-`--ds-theme3-primary-*`
-<ColorPalette>
-  <ColorItem title="Primary 10" subtitle="--ds-theme3-primary-10" colors={{ "10": "#FFE4CB" }} />
-  <ColorItem title="Primary 20" subtitle="--ds-theme3-primary-20" colors={{ "20": "#FFCB9E" }} />
-  <ColorItem title="Primary 30" subtitle="--ds-theme3-primary-30" colors={{ "30": "#FFAB68" }} />
-  <ColorItem title="Primary 40" subtitle="--ds-theme3-primary-40" colors={{ "40": "#E87F0C" }} />
-  <ColorItem title="Primary 50" subtitle="--ds-theme3-primary-50" colors={{ "50": "#C26300" }} />
-  <ColorItem title="Primary 60" subtitle="--ds-theme3-primary-60" colors={{ "60": "#9A4901" }} />
-  <ColorItem title="Primary 70" subtitle="--ds-theme3-primary-70" colors={{ "70": "#753608" }} />
-</ColorPalette>
+export const RoleTable = ({ roles }) => (
+  <table style={{ borderCollapse: "collapse", width: "100%", marginBottom: "32px" }}>
+    <thead>
+      <tr>
+        <th style={{ ...cell, textAlign: "left" }}>Rol</th>
+        {STYLES.flatMap((s) =>
+          MODES.map((m) => (
+            <th key={s + m} style={{ ...cell, fontSize: "0.7rem", textTransform: "capitalize" }}>
+              {s}
+              <br />
+              {m === "light" ? "claro" : "oscuro"}
+            </th>
+          )),
+        )}
+      </tr>
+    </thead>
+    <tbody>
+      {roles.map((role) => (
+        <tr key={role}>
+          <td style={{ ...cell, fontFamily: "monospace", fontSize: "0.75rem" }}>--ds-color-{role}</td>
+          {STYLES.flatMap((s) =>
+            MODES.map((m) => (
+              <td key={s + m} style={cell}>
+                <div data-style={s} data-mode={m} style={{ background: "var(--ds-color-surface)", padding: "4px", display: "flex", justifyContent: "center" }}>
+                  <span title={`${s} ${m}`} style={{ display: "block", width: "28px", height: "28px", background: `var(--ds-color-${role})`, border: "1px solid var(--ds-color-border)" }} />
+                </div>
+              </td>
+            )),
+          )}
+        </tr>
+      ))}
+    </tbody>
+  </table>
+);
 
-### Murrey — Theme 4 · Magenta
-`--ds-theme4-primary-*`
-<ColorPalette>
-  <ColorItem title="Primary 10" subtitle="--ds-theme4-primary-10" colors={{ "10": "#FFE0EF" }} />
-  <ColorItem title="Primary 20" subtitle="--ds-theme4-primary-20" colors={{ "20": "#FFC5E0" }} />
-  <ColorItem title="Primary 30" subtitle="--ds-theme4-primary-30" colors={{ "30": "#F9A2CB" }} />
-  <ColorItem title="Primary 40" subtitle="--ds-theme4-primary-40" colors={{ "40": "#CD5394" }} />
-  <ColorItem title="Primary 50" subtitle="--ds-theme4-primary-50" colors={{ "50": "#AB3B79" }} />
-  <ColorItem title="Primary 60" subtitle="--ds-theme4-primary-60" colors={{ "60": "#8A2B60" }} />
-  <ColorItem title="Primary 70" subtitle="--ds-theme4-primary-70" colors={{ "70": "#6A2249" }} />
-</ColorPalette>
+{Object.entries(GROUPS).map(([title, roles]) => (
+  <div key={title}>
+    <h2>{title}</h2>
+    <RoleTable roles={roles} />
+  </div>
+))}
 
----
+## Reglas
 
-## Neutrales
-`--ds-globals-color-neutrals-*`
-<ColorPalette>
-  <ColorItem title="Neutral 0"   subtitle="--ds-globals-color-neutrals-0"   colors={{ White: "#FFFFFF" }} />
-  <ColorItem title="Neutral 10"  subtitle="--ds-globals-color-neutrals-10"  colors={{ Sand: "#E4E2DD" }} />
-  <ColorItem title="Neutral 20"  subtitle="--ds-globals-color-neutrals-20"  colors={{ "20": "#D9D6D0" }} />
-  <ColorItem title="Neutral 30"  subtitle="--ds-globals-color-neutrals-30"  colors={{ "30": "#CBC7C0" }} />
-  <ColorItem title="Neutral 40"  subtitle="--ds-globals-color-neutrals-40"  colors={{ "40": "#BEBAB2" }} />
-  <ColorItem title="Neutral 50"  subtitle="--ds-globals-color-neutrals-50"  colors={{ "50": "#AFAAA3" }} />
-  <ColorItem title="Neutral 60"  subtitle="--ds-globals-color-neutrals-60"  colors={{ "60": "#99948D" }} />
-  <ColorItem title="Neutral 70"  subtitle="--ds-globals-color-neutrals-70"  colors={{ "70": "#7F7A73" }} />
-  <ColorItem title="Neutral 80"  subtitle="--ds-globals-color-neutrals-80"  colors={{ "80": "#5E5A55" }} />
-  <ColorItem title="Neutral 90"  subtitle="--ds-globals-color-neutrals-90"  colors={{ "90": "#3B3936" }} />
-  <ColorItem title="Neutral 100" subtitle="--ds-globals-color-neutrals-100" colors={{ Charcoal: "#292826" }} />
-  <ColorItem title="Black"       subtitle="--ds-globals-color-neutrals-black" colors={{ Black: "#292929" }} />
-</ColorPalette>
-
----
-
-## Colores Semánticos de Feedback
-
-### Success — verde limpio
-`--ds-globals-color-success-*`
-<ColorPalette>
-  <ColorItem title="Success 10" subtitle="--ds-globals-color-success-10" colors={{ "10": "#E5F3E4" }} />
-  <ColorItem title="Success 20" subtitle="--ds-globals-color-success-20" colors={{ "20": "#C0E3C0" }} />
-  <ColorItem title="Success 30" subtitle="--ds-globals-color-success-30" colors={{ "30": "#6AB76D" }} />
-  <ColorItem title="Success 40" subtitle="--ds-globals-color-success-40" colors={{ "40": "#308639" }} />
-  <ColorItem title="Success 50" subtitle="--ds-globals-color-success-50" colors={{ "50": "#0B5417" }} />
-</ColorPalette>
-
-### Error — rojo inequívoco
-`--ds-globals-color-error-*`
-<ColorPalette>
-  <ColorItem title="Error 10" subtitle="--ds-globals-color-error-10" colors={{ "10": "#FDE9E8" }} />
-  <ColorItem title="Error 20" subtitle="--ds-globals-color-error-20" colors={{ "20": "#FCC9C8" }} />
-  <ColorItem title="Error 30" subtitle="--ds-globals-color-error-30" colors={{ "30": "#E46F72" }} />
-  <ColorItem title="Error 40" subtitle="--ds-globals-color-error-40" colors={{ "40": "#AE3F46" }} />
-  <ColorItem title="Error 50" subtitle="--ds-globals-color-error-50" colors={{ "50": "#731E26" }} />
-</ColorPalette>
-
-### Warning — ámbar cálido
-`--ds-globals-color-warning-*`
-<ColorPalette>
-  <ColorItem title="Warning 10" subtitle="--ds-globals-color-warning-10" colors={{ "10": "#FFEDE0" }} />
-  <ColorItem title="Warning 20" subtitle="--ds-globals-color-warning-20" colors={{ "20": "#FFD3B4" }} />
-  <ColorItem title="Warning 30" subtitle="--ds-globals-color-warning-30" colors={{ "30": "#F59E60" }} />
-  <ColorItem title="Warning 40" subtitle="--ds-globals-color-warning-40" colors={{ "40": "#CA7027" }} />
-  <ColorItem title="Warning 50" subtitle="--ds-globals-color-warning-50" colors={{ "50": "#8F4802" }} />
-</ColorPalette>
-
-### Info — azul cielo
-`--ds-globals-color-info-*`
-<ColorPalette>
-  <ColorItem title="Info 10" subtitle="--ds-globals-color-info-10" colors={{ "10": "#DFF3F8" }} />
-  <ColorItem title="Info 20" subtitle="--ds-globals-color-info-20" colors={{ "20": "#AFE1EE" }} />
-  <ColorItem title="Info 30" subtitle="--ds-globals-color-info-30" colors={{ "30": "#1CB2CE" }} />
-  <ColorItem title="Info 40" subtitle="--ds-globals-color-info-40" colors={{ "40": "#0084A0" }} />
-  <ColorItem title="Info 50" subtitle="--ds-globals-color-info-50" colors={{ "50": "#00566C" }} />
-</ColorPalette>
+- El texto es siempre `text-primary` o `text-secondary`; las etiquetas, `text-label`.
+- Los acentos van en formas (la franja, la composición, las marcas), nunca en texto pequeño.
+- Como máximo un CTA de color por vista, además del botón principal (`action`).
+- Todos los pares de texto superan 4,5:1, y los bordes de control y el foco 3:1, en los 8 temas: lo comprueba `pnpm run check:contrast` en CI.

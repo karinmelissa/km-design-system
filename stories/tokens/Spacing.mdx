@@ -34,6 +34,8 @@ export const SpacingRow = ({ token, rem, px, usage }) => (
 <SpacingRow token="--ds-globals-spacing-600" rem="3rem"    px="48px" usage="Padding de sección hero" />
 <SpacingRow token="--ds-globals-spacing-700" rem="3.5rem"  px="56px" usage="Separación entre columnas de layout" />
 <SpacingRow token="--ds-globals-spacing-800" rem="4rem"    px="64px" usage="Márgenes de página" />
+<SpacingRow token="--ds-globals-spacing-900"  rem="4.5rem" px="72px" usage="KM: entre texto y composición en la portada" />
+<SpacingRow token="--ds-globals-spacing-1100" rem="5.5rem" px="88px" usage="KM: padding vertical de secciones" />
 
 ---
 
@@ -62,6 +64,7 @@ export const RadiusRow = ({ token, rem, px, usage }) => (
 
 <RadiusRow token="--ds-globals-border-radius-0"   rem="0rem"    px="0px"  usage="Sin radio (tablas, separadores)" />
 <RadiusRow token="--ds-globals-border-radius-50"  rem="0.25rem" px="4px"  usage="Inputs pequeños, tooltips" />
+<RadiusRow token="--ds-globals-border-radius-75"  rem="0.375rem" px="6px" usage="KM Tech: controles" />
 <RadiusRow token="--ds-globals-border-radius-100" rem="0.5rem"  px="8px"  usage="Inputs, selects, tarjetas pequeñas" />
 <RadiusRow token="--ds-globals-border-radius-150" rem="0.75rem" px="12px" usage="Menús, popovers" />
 <RadiusRow token="--ds-globals-border-radius-200" rem="1rem"    px="16px" usage="Tarjetas medianas, modals" />
@@ -72,3 +75,6 @@ export const RadiusRow = ({ token, rem, px, usage }) => (
 <RadiusRow token="--ds-globals-border-radius-600" rem="3rem"    px="48px" usage="—" />
 <RadiusRow token="--ds-globals-border-radius-700" rem="3.5rem"  px="56px" usage="—" />
 <RadiusRow token="--ds-globals-border-radius-800" rem="4rem"    px="64px" usage="Full pill / círculo" />
+<RadiusRow token="--ds-globals-border-radius-full" rem="—" px="999px" usage="KM Groovy: píldora" />
+
+Los componentes no leen esta escala directamente: leen los radios del estilo (`--ds-radius-control`, `--ds-radius-container`…), en [Shape](?path=/docs/tokens-shape--docs).

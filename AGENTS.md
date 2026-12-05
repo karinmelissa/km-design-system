@@ -8,16 +8,16 @@ repository. People: the same rules apply; start with [README.md](README.md).
 A design system of **Web Components built with [Atomico](https://atomico.gitbook.io/doc/)**
 (functional components + JSX + Shadow DOM, **not React**). pnpm monorepo:
 
-| Path                      | Content                                                                                                                                  |
-| ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| `packages/ds-tokens`      | Design tokens (Style Dictionary): primitives, v2 semantic roles (`--ds-color-*`), 4 brand themes (`data-brand`), dark mode (`data-mode`) |
-| `packages/ds-core`        | Shared hooks published for the components (`useFormField`, `useFieldsetDisabled`); not a component                                       |
-| `packages/atoms/ds-*`     | Atoms: no dependency on other DS components, except `ds-icon` (the icon set); `ds-core` allowed                                          |
-| `packages/molecules/ds-*` | Molecules: compose atoms (`workspace:*` dependency + import in `src/index.tsx`)                                                          |
-| `packages/config`         | Shared tsconfig/vite/vitest configs (private)                                                                                            |
-| `stories/`                | Storybook 11 stories (CSF3) and token docs (MDX) for every package                                                                       |
-| `scripts/`                | Generator, Custom Elements Manifest, docs, component contract                                                                            |
-| `openspec/`               | Specs (`specs/`) and change proposals (`changes/`)                                                                                       |
+| Path                      | Content                                                                                                                                                                                                                  |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `packages/ds-tokens`      | Design tokens of the KM design system: 4 styles (`data-style`: terminal, groovy, tech, andalusian) × light/dark (`data-mode`), semantic roles (`--ds-color-*`), shape (`--ds-radius-*`…) and text styles (`--ds-type-*`) |
+| `packages/ds-core`        | Shared hooks published for the components (`useFormField`, `useFieldsetDisabled`); not a component                                                                                                                       |
+| `packages/atoms/ds-*`     | Atoms: no dependency on other DS components, except `ds-icon` (the icon set); `ds-core` allowed                                                                                                                          |
+| `packages/molecules/ds-*` | Molecules: compose atoms (`workspace:*` dependency + import in `src/index.tsx`)                                                                                                                                          |
+| `packages/config`         | Shared tsconfig/vite/vitest configs (private)                                                                                                                                                                            |
+| `stories/`                | Storybook 11 stories (CSF3) and token docs (MDX) for every package                                                                                                                                                       |
+| `scripts/`                | Generator, Custom Elements Manifest, docs, component contract                                                                                                                                                            |
+| `openspec/`               | Specs (`specs/`) and change proposals (`changes/`)                                                                                                                                                                       |
 
 ## Where to find things (read these, do not guess)
 
@@ -41,12 +41,12 @@ pnpm run new:component <name> [--level atoms|molecules] [--description "..."]
 pnpm --filter @karinmelissa/ds-<name> build | test | test:coverage | typecheck
 pnpm run cem                  # regenerate custom-elements.json (after a build)
 pnpm run docs                 # README API sections + llms.txt from the manifests
-pnpm run test:stories         # every story in Chrome x 4 themes x light/dark: render + play + axe
+pnpm run test:stories         # every story in Chrome x 4 KM styles x light/dark: render + play + axe
 pnpm run test:browsers        # unit specs in Chrome, Firefox and WebKit (playwright install firefox webkit once)
 pnpm run test:scripts         # tests of the check scripts and the codemod (after a build)
 pnpm run check:components     # the component contract (CI)
 pnpm run check:tokens         # every var(--x) a component reads exists (CI, after a build)
-pnpm run check:contrast       # every semantic role pair meets WCAG AA, 4 themes x 2 modes (CI, after a build)
+pnpm run check:contrast       # every semantic role pair meets WCAG AA, 4 styles x 2 modes (CI, after a build)
 pnpm run check:jsx-types      # the generated ./jsx types compile in a React 19 usage (CI)
 pnpm run lint && pnpm run typecheck
 pnpm run storybook            # http://localhost:6006 (MCP server at /mcp)
@@ -81,13 +81,15 @@ before running story tests or docs after changing a component.
   for them do not apply to this repository.
 - **Tokens:** component tokens are `--ds-<name>--<property>` (the only custom properties a
   component may declare; private helpers are `--_<name>`, never inherited by consumers on
-  purpose) and point at the v2
-  semantic roles (`--ds-color-surface`, `--ds-color-text-primary`, `--ds-color-action`,
-  `--ds-color-border-control`, `--ds-color-error`, `--ds-color-focus-ring`…; the full
-  list is in `packages/ds-tokens/roles.js`, the only place roles are defined) with the
-  theme1 light value as fallback: `var(--ds-color-action, #17559B)`. Never hard-code a
+  purpose) and point at the semantic roles (`--ds-color-surface`, `--ds-color-text-primary`,
+  `--ds-color-action`, `--ds-color-border-control`, `--ds-color-error`, `--ds-color-focus-ring`…;
+  the full list is in `packages/ds-tokens/roles.js`, the only place roles are defined), the
+  shape tokens (`--ds-radius-control|container|check|badge|round`, `--ds-border-width`,
+  `--ds-motion-*`) and the text styles (`--ds-type-<name>-size|line-height|weight|tracking|family`),
+  with the Terminal light value as fallback: `var(--ds-color-action, #17181C)`. Never hard-code a
   colour or read a primitive palette step from a component: `check:components` fails.
-  A new role goes in `roles.js` and must pass `check:contrast`.
+  A new role goes in `roles.js` and must pass `check:contrast`; style values live in
+  `packages/ds-tokens/tokens/themes/<style>/`.
 - **Icons:** render `<ds-icon name="…">` (set in `ds-icon/src/components/icons.ts`),
   coloured by `currentColor`; never inline an SVG icon in a component. Add a missing
   icon to the set on a 24 × 24 grid.
@@ -105,7 +107,7 @@ before running story tests or docs after changing a component.
 - **Public API:** a package exports `.`, `./jsx` and `./custom-elements.json` only
   (`prune-exports.cjs`); internal files are free to move.
 - **Accessibility is a gate:** roles, `aria-*` and keyboard support in the component;
-  axe runs on every story in CI, `color-contrast` included, in the 4 themes × 2 modes.
+  axe runs on every story in CI, `color-contrast` included, in the 4 KM styles × 2 modes.
 - **Changesets:** every change to a published package needs one (`.changeset/*.md`).
 
 ## Definition of done for a component change

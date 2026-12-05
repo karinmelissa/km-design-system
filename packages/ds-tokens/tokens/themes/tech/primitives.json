@@ -1,0 +1,10 @@
+{
+  "$comment": "KM tech: named brand colours, exact hex from the KM design system.",
+  "colors": {
+    "slate": "#3E5C6B",
+    "slate-bright": "#7FA6BA",
+    "sage": "#8FA89A",
+    "copper": "#C9773A",
+    "copper-bright": "#D9925A"
+  }
+}

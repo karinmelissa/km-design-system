@@ -1,0 +1,35 @@
+import { Meta } from "@storybook/addon-docs/blocks";
+
+<Meta title="Tokens/Stripe" />
+
+# Franja de acentos
+
+KM no usa degradados suaves: la firma de la marca es una **franja de tres tramos iguales** en `accent-1`, `accent-2` y `accent-3`, con cortes duros. Aparece en la barra superior del Modal, las bandas de las tarjetas y las marcas de la consola.
+
+```css
+.modal-bar {
+  height: 6px;
+  background: var(--ds-stripe-signature);
+}
+```
+
+`--ds-stripe-signature` se declara en el bloque de cada estilo, así que toma los acentos del `data-style` y el `data-mode` más cercanos. Los extremos redondeados los pone el `border-radius` del elemento.
+
+export const STYLES = ["terminal", "groovy", "tech", "andalusian"];
+
+<div style={{ display: "grid", gridTemplateColumns: "repeat(2, 1fr)", gap: "16px" }}>
+  {STYLES.flatMap((s) =>
+    ["light", "dark"].map((m) => (
+      <div key={s + m} data-style={s} data-mode={m} style={{ background: "var(--ds-color-surface)", color: "var(--ds-color-text-primary)", padding: "16px", border: "1px solid var(--ds-color-border)" }}>
+        <div style={{ height: "8px", background: "var(--ds-stripe-signature)", borderRadius: "var(--ds-radius-badge)" }} />
+        <p style={{ margin: "8px 0 0", fontFamily: "var(--ds-type-label-family)", fontSize: "var(--ds-type-label-size)", letterSpacing: "var(--ds-type-label-tracking)", textTransform: "uppercase" }}>
+          {s} · {m === "light" ? "claro" : "oscuro"}
+        </p>
+      </div>
+    )),
+  )}
+</div>
+
+## Lo que se retiró en ds-tokens 2.0.0
+
+Los 14 degradados (`--ds-gradient-*` y `--ds-globals-gradient-*`) y los 10 tokens de elevación (`--ds-globals-elevation-*`). `--ds-gradient-rainbow` se sustituye por `--ds-stripe-signature`; para portadas, KM usa ilustraciones planas, que son assets, no tokens.

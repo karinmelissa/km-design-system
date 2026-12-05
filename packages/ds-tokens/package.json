@@ -4,7 +4,7 @@
     "registry": "https://npm.pkg.github.com"
   },
   "type": "module",
-  "description": "Design tokens: brand themes, semantic colour roles and dark mode (Style Dictionary)",
+  "description": "Design tokens of the KM design system: 4 styles (terminal, groovy, tech, andalusian) in light and dark, semantic colour roles, shape and type layers (Style Dictionary)",
   "license": "MIT",
   "repository": {
     "type": "git",
@@ -14,9 +14,9 @@
   "version": "1.3.1",
   "main": "index.js",
   "scripts": {
-    "build": "node roles.js && node ./build.js && node writeTokens",
-    "exports": "node roles.js && node ./build.js && node writeTokens",
-    "clean": "rm -rf build",
+    "build": "node ./build.js && node writeTokens.js",
+    "exports": "node ./build.js && node writeTokens.js",
+    "clean": "node -e \"require('fs').rmSync('build',{recursive:true,force:true})\"",
     "prepublishOnly": "pnpm run build",
     "test": "node --test build.test.mjs",
     "test:coverage": "node --test build.test.mjs",
@@ -28,20 +28,23 @@
   "exports": {
     "./grid": "./layout/grid.css",
     "./typography": "./typography/typography.css",
-    "./theme1Css": "./build/css/theme1/theme1.css",
-    "./theme2Css": "./build/css/theme2/theme2.css",
-    "./theme3Css": "./build/css/theme3/theme3.css",
-    "./theme4Css": "./build/css/theme4/theme4.css",
-    "./theme1Scss": "./build/scss/theme1/theme1.scss",
-    "./theme2Scss": "./build/scss/theme2/theme2.scss",
-    "./theme3Scss": "./build/scss/theme3/theme3.scss",
-    "./theme4Scss": "./build/scss/theme4/theme4.scss",
-    "./v2": "./v2/index.css",
-    "./v2/brand-scales": "./v2/brand-scales.css",
-    "./v2/semantic": "./v2/semantic.css",
-    "./v2/type": "./v2/type.css",
-    "./v2/gradients": "./v2/gradients.css",
-    "./v2/feedback": "./v2/feedback.css",
+    "./terminalCss": "./build/css/terminal/terminal.css",
+    "./groovyCss": "./build/css/groovy/groovy.css",
+    "./techCss": "./build/css/tech/tech.css",
+    "./andalusianCss": "./build/css/andalusian/andalusian.css",
+    "./kmCss": "./build/css/km/km.css",
+    "./terminalScss": "./build/scss/terminal/terminal.scss",
+    "./groovyScss": "./build/scss/groovy/groovy.scss",
+    "./techScss": "./build/scss/tech/tech.scss",
+    "./andalusianScss": "./build/scss/andalusian/andalusian.scss",
+    "./theme1Css": "./build/css/terminal/terminal.css",
+    "./theme2Css": "./build/css/terminal/terminal.css",
+    "./theme3Css": "./build/css/terminal/terminal.css",
+    "./theme4Css": "./build/css/terminal/terminal.css",
+    "./theme1Scss": "./build/scss/terminal/terminal.scss",
+    "./theme2Scss": "./build/scss/terminal/terminal.scss",
+    "./theme3Scss": "./build/scss/terminal/terminal.scss",
+    "./theme4Scss": "./build/scss/terminal/terminal.scss",
     ".": "./index.js"
   },
   "files": [
@@ -49,6 +52,6 @@
     "build",
     "layout",
     "typography",
-    "v2"
+    "tokens"
   ]
 }

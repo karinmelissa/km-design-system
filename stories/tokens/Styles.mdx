@@ -1,0 +1,52 @@
+import { Meta } from "@storybook/addon-docs/blocks";
+
+<Meta title="Tokens/Styles" />
+
+# Estilos KM
+
+**Una marca, cuatro estilos.** Los mismos componentes, el mismo `[KM]` y la misma tipografía, vestidos en cuatro registros. **Mid-century terminal** es el estilo principal; los otros tres son variantes para otros contextos. Cada estilo cambia el tono, nunca la persona.
+
+| | Terminal | Groovy 70s | Tech modern | Andalusian tile |
+| --- | --- | --- | --- | --- |
+| `data-style` | `terminal` (por defecto) | `groovy` | `tech` | `andalusian` |
+| Cuándo | Web, CV, LinkedIn | Charlas, contenido personal | Documentación técnica, contextos corporativos | Sevilla, viajes, charlas en España |
+| Acentos 1 · 2 · 3 | Teca · ocre · oliva | Naranja · mostaza · teal | Pizarra · salvia · cobre | Cobalto · albero · teja |
+| Radios | Rectos | Píldora y 20 px | 6 y 8 px | Rectos, como un azulejo |
+| Movimiento | Lento y orgánico | Rebote suave | Rápido y seco | Pausado |
+
+export const STYLES = [
+  ["terminal", "Mid-century terminal"],
+  ["groovy", "Groovy 70s"],
+  ["tech", "Tech modern"],
+  ["andalusian", "Andalusian tile"],
+];
+
+export const Preview = ({ id, name, mode }) => (
+  <div data-style={id} data-mode={mode} style={{ background: "var(--ds-color-surface)", color: "var(--ds-color-text-primary)", border: "var(--ds-border-width) solid var(--ds-color-border)", borderRadius: "var(--ds-radius-container)", overflow: "hidden" }}>
+    <div style={{ height: "6px", background: "var(--ds-stripe-signature)" }} />
+    <div style={{ padding: "16px" }}>
+      <p style={{ margin: 0, color: "var(--ds-color-text-label)", fontFamily: "var(--ds-type-label-family)", fontSize: "var(--ds-type-label-size)", letterSpacing: "var(--ds-type-label-tracking)", textTransform: "uppercase" }}>
+        {mode === "light" ? "Claro" : "Oscuro"}
+      </p>
+      <p style={{ margin: "4px 0 8px", color: "var(--ds-color-text-primary)", fontFamily: "var(--ds-type-heading-3-family)", fontSize: "var(--ds-type-heading-3-size)", fontWeight: "var(--ds-type-heading-3-weight)", lineHeight: "var(--ds-type-heading-3-line-height)" }}>{name}</p>
+      <p style={{ margin: "0 0 12px", color: "var(--ds-color-text-secondary)" }}>Producto y software con forma y función.</p>
+      <span style={{ display: "inline-block", padding: "8px 16px", background: "var(--ds-color-action)", color: "var(--ds-color-on-action)", borderRadius: "var(--ds-radius-control)", fontFamily: "var(--ds-type-button-family)", fontWeight: "var(--ds-type-button-weight)" }}>Ver trabajo</span>
+      <span style={{ display: "inline-block", marginLeft: "8px", padding: "8px 16px", background: "var(--ds-color-cta-1)", color: "var(--ds-color-on-cta-1)", borderRadius: "var(--ds-radius-control)", fontFamily: "var(--ds-type-button-family)", fontWeight: "var(--ds-type-button-weight)" }}>Contrátame</span>
+    </div>
+  </div>
+);
+
+<div style={{ display: "grid", gridTemplateColumns: "repeat(2, 1fr)", gap: "16px", marginBottom: "32px" }}>
+  {STYLES.flatMap(([id, name]) => ["light", "dark"].map((mode) => <Preview key={id + mode} id={id} name={name} mode={mode} />))}
+</div>
+
+## Cambiar de estilo en una app
+
+```js
+import { STYLES, DEFAULT_STYLE } from "@karinmelissa/ds-tokens";
+
+document.documentElement.dataset.style = "groovy"; // uno de STYLES
+document.documentElement.dataset.mode = "dark"; // o quítalo para seguir al sistema
+```
+
+Carga `@karinmelissa/ds-tokens/kmCss` (los 4 estilos) para cambiar en vivo, o solo el CSS del estilo que uses (`terminalCss`, `groovyCss`…). Las fuentes las carga la app: Space Grotesk (400, 500, 700) y JetBrains Mono (400, 600, 800).

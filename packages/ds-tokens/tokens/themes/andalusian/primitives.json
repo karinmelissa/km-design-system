@@ -1,0 +1,11 @@
+{
+  "$comment": "KM andalusian: named brand colours, exact hex from the KM design system.",
+  "colors": {
+    "cobalt": "#2E4A8C",
+    "cobalt-bright": "#6F8FD1",
+    "albero": "#D9A23F",
+    "albero-bright": "#E2B45A",
+    "tile": "#B5532E",
+    "tile-bright": "#D77A55"
+  }
+}

@@ -1,105 +1,40 @@
-# Tokens
+# @karinmelissa/ds-tokens
 
-Para generar los tokens executar :
+Tokens del DS KM: cuatro estilos (`terminal`, `groovy`, `tech`, `andalusian`) en claro y oscuro, con roles de color semánticos, una capa de forma y estilos de texto. Referencia completa: [DESIGN-SYSTEM-TOKENS.en.md](../../DESIGN-SYSTEM-TOKENS.en.md).
 
-````
-npm run build
-````
+## Uso
 
-Para instalar los tokens en un paquete en desarrollo :
-````
-npm install @uikit/ds-tokens -w packages/ds-button
-````
-
-Para consumir los tokens en mis componentes :
-
-```
-import { c, css } from "atomico";
-import tokens from '@uikit/ds-tokens';
-
-Component.styles = [
-    tokens,
-    css`
-        button {
-            background-color: var(--ds-globals-color-primary);
-        }
-    `
-]
+```css
+@import "@karinmelissa/ds-tokens/kmCss"; /* los 4 estilos, para cambiar en vivo */
+/* o uno solo: @karinmelissa/ds-tokens/terminalCss, groovyCss, techCss, andalusianCss */
 ```
 
-## Uso y creación de distintas paletas de colores (`brandColor`)
-
-El sistema de tokens permite definir y consumir múltiples paletas de colores de marca, facilitando la personalización de temas para distintos productos o marcas.
-
-### ¿Cómo crear una nueva paleta de colores?
-
-1. **Crea una carpeta para tu tema**  
-   Dentro de `tokens/brandsColors/`, crea una carpeta con el nombre de tu nueva paleta (por ejemplo, `theme2`).
-
-2. **Agrega archivos de definición**  
-   Dentro de la carpeta de tu tema, agrega archivos como `color.json` y `brand.json` siguiendo la estructura de los temas existentes.  
-   Ejemplo de estructura:
-   ```
-   tokens/
-     brandsColors/
-       theme1/
-         color.json
-         brand.json
-       theme2/
-         color.json
-         brand.json
-   ```
-
-3. **Define los colores base en `color.json`**  
-   Aquí defines los valores hexadecimales de los colores para tu tema:
-   ```json
-   {
-     "ds": {
-       "theme2": {
-         "primary": {
-           "10": { "value": "#E0F7FA" },
-           "20": { "value": "#B2EBF2" }
-           // ...
-         }
-       }
-     }
-   }
-   ```
-
-4. **Mapea los tokens en `brand.json`**  
-   Aquí referencias los colores definidos en `color.json` usando la sintaxis `{ds.theme2.primary.10}`:
-   ```json
-   {
-     "ds": {
-       "primary": {
-         "color": {
-           "10": { "value": "{ds.theme2.primary.10}", "group": "brands" }
-           // ...
-         }
-       }
-     }
-   }
-   ```
-
-### ¿Cómo consumir una paleta específica?
-
-Al construir los tokens (`npm run build`), se generarán los archivos CSS y JS correspondientes a cada paleta definida.  
-Puedes importar los tokens globales en tus componentes como se muestra en el ejemplo principal, y los valores de las variables CSS cambiarán según la paleta seleccionada.
-
-### Ejemplo de estructura de carpetas
-
-```
-tokens/
-  brandsColors/
-    theme1/
-      color.json
-      brand.json
-    theme2/
-      color.json
-      brand.json
+```html
+<html data-style="groovy" data-mode="dark">
 ```
 
-### Notas
+- `data-style`: el estilo; sin atributo, Terminal. Funciona en cualquier elemento y gana el más cercano.
+- `data-mode`: `light` o `dark`; sin atributo, la preferencia del sistema.
+- Fuentes (las carga la app): Space Grotesk 400/500/700 y JetBrains Mono 400/600/800.
 
-- Puedes crear tantas paletas como necesites, solo repite el proceso anterior para cada una.
-- Asegúrate de mantener la misma estructura de archivos y referencias para que el sistema de build genere correctamente los tokens.
+```js
+import { STYLES, MODES, DEFAULT_STYLE } from "@karinmelissa/ds-tokens";
+```
+
+## Desarrollo
+
+```bash
+pnpm --filter @karinmelissa/ds-tokens build   # build/ y public/themes/css/
+pnpm --filter @karinmelissa/ds-tokens test    # tras el build
+pnpm run check:contrast                       # pares WCAG AA, 4 estilos x 2 modos
+```
+
+- Valores de un estilo: `tokens/themes/<estilo>/` (`primitives.json`, `light.json`, `dark.json`, `shape.json`).
+- Nombres de los roles, roles derivados y estados hover/pressed: `roles.js`.
+- Escalas globales (espaciado, radios, tipografía): `tokens/globals/`.
+
+Nunca edites `build/`: se genera.
+
+## Migrar desde 1.x
+
+`./theme1Css` … `./theme4Css` siguen un release como alias de Terminal. `--ds-primary-color-*`, `data-brand`, `./v2/*`, los degradados y la elevación ya no existen: la tabla de equivalencias está en la [referencia de tokens](../../DESIGN-SYSTEM-TOKENS.en.md#10-migrating-from-1x).

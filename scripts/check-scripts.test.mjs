@@ -147,7 +147,6 @@ test("check-components fails when an atom depends on another component", () => {
 // --- check-tokens ---------------------------------------------------------------------
 const TOKEN_SOURCES = [
   "public/themes/css",
-  "packages/ds-tokens/v2",
   "packages/ds-tokens/typography",
   "packages/ds-tokens/layout",
   `${CHIP}/src`,
@@ -173,7 +172,7 @@ test("check-tokens fails on a token that does not exist, and allows a fallback",
 });
 
 // --- check-contrast -------------------------------------------------------------------
-test("check-contrast passes on the generated themes", () => {
+test("check-contrast passes on the generated styles", () => {
   const r = run("check-contrast.mjs", fixture(["public/themes/css"]));
   assert.ok(r.ok, r.out);
 });
@@ -181,10 +180,11 @@ test("check-contrast passes on the generated themes", () => {
 test("check-contrast fails when a role pair drops below AA", () => {
   const root = fixture(["public/themes/css"]);
   // a light grey text on the light surface
-  edit(root, "public/themes/css/theme1.css", (s) =>
-    s.replace(/(:root\s*\{[^}]*?--ds-color-text-primary:)[^;]+;/, "$1 #cccccc;"),
+  edit(root, "public/themes/css/terminal.css", (s) =>
+    s.replace(/(--ds-color-text-primary:\s*)[^;]+;/, "$1 light-dark(#cccccc, #EFE9DD);"),
   );
   const r = run("check-contrast.mjs", root);
   assert.equal(r.ok, false);
-  assert.match(r.out, /theme1\.css light: --ds-color-text-primary on/);
+  assert.match(r.out, /terminal\.css light: --ds-color-text-primary on/);
+  assert.doesNotMatch(r.out, /terminal\.css dark: --ds-color-text-primary/);
 });

@@ -3,8 +3,10 @@ schema: spec-driven
 context: |
   Design system of framework-agnostic Web Components built with Atomico
   (functional components + JSX + Shadow DOM, not React), pnpm 12 monorepo.
-  Packages: packages/ds-tokens (Style Dictionary; v2 semantic roles --ds-color-*,
-  4 brand themes via data-brand, dark mode via data-mode), packages/atoms/ds-*,
+  Packages: packages/ds-tokens (KM design system: 4 styles via data-style
+  terminal|groovy|tech|andalusian, light/dark via data-mode, semantic roles
+  --ds-color-*, shape --ds-radius-*/--ds-border-width/--ds-motion-*, text styles
+  --ds-type-*), packages/ds-core, packages/atoms/ds-*,
   packages/molecules/ds-*. Styles are CSS-in-TS (css from atomico), component
   tokens --ds-<name>--<property> pointing at the semantic roles. Atomico 2
   (c(view, { props, styles, form })), events named ds-<verb>, form fields

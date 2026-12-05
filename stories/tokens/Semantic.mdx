@@ -1,163 +1,61 @@
-import { Meta, ColorPalette, ColorItem } from "@storybook/addon-docs/blocks";
+import { Meta } from "@storybook/addon-docs/blocks";
 
 <Meta title="Tokens/Semantic" />
 
-# Semantic & Role Tokens
+# Roles semánticos
 
-La capa semántica es el nivel intermedio entre los primitivos de color y los componentes: **Primitivos → Roles → Componentes**.
-
-Los componentes deben consumir estos tokens para que el cambio de tema y el modo oscuro funcionen de forma automática.
+**Primitivas → roles → tokens de componente.** Cada estilo KM tiene sus colores con nombre (`tokens/themes/<estilo>/primitives.json`, con los hex exactos de KM); los roles (`light.json`, `dark.json`) apuntan a ellos; y los componentes solo leen roles. `roles.js` es el único lugar donde se definen los nombres de los roles.
 
 ---
 
-## Cómo funciona
+## Estilo y modo
 
-```
-data-mode="dark"  →  [data-mode="dark"] { --ds-color-surface: #1B1916; … }
-OS dark mode      →  @media (prefers-color-scheme: dark) { … }
-data-mode="light" →  [data-mode="light"] { … }  ← sobreescribe la media query
-```
-
-Los tokens de acción (`--ds-color-action-*`) se vinculan a `--ds-primary-color-*` del stylesheet activo y cambian automáticamente con el tema.
-
----
-
-export const TokenRow = ({ token, lightValue, darkValue, description }) => (
-  <tr>
-    <td style={{ fontFamily: 'monospace', fontSize: '0.8rem', padding: '8px 12px', borderBottom: '1px solid #E4E2DD' }}>{token}</td>
-    <td style={{ padding: '8px 12px', borderBottom: '1px solid #E4E2DD' }}>
-      <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
-        <span style={{ width: '24px', height: '24px', borderRadius: '4px', background: lightValue, border: '1px solid #CBC7C0', flexShrink: 0 }} />
-        <code style={{ fontSize: '0.75rem' }}>{lightValue}</code>
-      </span>
-    </td>
-    <td style={{ padding: '8px 12px', borderBottom: '1px solid #E4E2DD' }}>
-      <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', background: '#292826', padding: '2px 6px', borderRadius: '4px' }}>
-        <span style={{ width: '24px', height: '24px', borderRadius: '4px', background: darkValue, border: '1px solid #5E5A55', flexShrink: 0 }} />
-        <code style={{ fontSize: '0.75rem', color: '#E4E2DD' }}>{darkValue}</code>
-      </span>
-    </td>
-    <td style={{ fontSize: '0.8rem', color: '#7F7A73', padding: '8px 12px', borderBottom: '1px solid #E4E2DD' }}>{description}</td>
-  </tr>
-);
-
-export const TokenTable = ({ children }) => (
-  <table style={{ width: '100%', borderCollapse: 'collapse', marginBottom: '32px', fontSize: '0.875rem' }}>
-    <thead>
-      <tr style={{ background: '#E4E2DD' }}>
-        <th style={{ textAlign: 'left', padding: '8px 12px' }}>Token</th>
-        <th style={{ textAlign: 'left', padding: '8px 12px' }}>Light</th>
-        <th style={{ textAlign: 'left', padding: '8px 12px' }}>Dark</th>
-        <th style={{ textAlign: 'left', padding: '8px 12px' }}>Uso</th>
-      </tr>
-    </thead>
-    <tbody>{children}</tbody>
-  </table>
-);
-
-## Superficies
-`--ds-color-surface-*`
-
-<TokenTable>
-  <TokenRow token="--ds-color-surface"         lightValue="#FFFFFF"  darkValue="#1B1916" description="Fondo de tarjeta, modal, panel" />
-  <TokenRow token="--ds-color-surface-sunken"  lightValue="#E4E2DD"  darkValue="#110F0D" description="Fondo de página (canvas)" />
-  <TokenRow token="--ds-color-surface-raised"  lightValue="#FFFFFF"  darkValue="#262320" description="Tarjeta elevada, dropdown" />
-  <TokenRow token="--ds-color-surface-inverse" lightValue="#292826"  darkValue="#E4E2DD" description="Tooltip oscuro en light, claro en dark" />
-</TokenTable>
-
-## Texto
-`--ds-color-text-*`
-
-<TokenTable>
-  <TokenRow token="--ds-color-text-primary"   lightValue="#292826"  darkValue="#F1EEE9" description="Títulos y cuerpo principal" />
-  <TokenRow token="--ds-color-text-secondary" lightValue="#5E5A55"  darkValue="#BBB7B0" description="Ayuda, placeholder, íconos (neutrals-80: 6,8:1)" />
-  <TokenRow token="--ds-color-text-disabled"  lightValue="#AFAAA3"  darkValue="#78746E" description="Texto deshabilitado" />
-  <TokenRow token="--ds-color-text-inverse"   lightValue="#FFFFFF"  darkValue="#292826" description="Texto sobre superficie inversa" />
-</TokenTable>
-
-## Bordes
-`--ds-color-border-*`
-
-<TokenTable>
-  <TokenRow token="--ds-color-border"        lightValue="#D9D6D0"  darkValue="#36322E" description="Borde de input, card flat" />
-  <TokenRow token="--ds-color-border-strong" lightValue="#BEBAB2"  darkValue="#534F4A" description="Borde de énfasis, separador" />
-  <TokenRow token="--ds-color-border-control" lightValue="#7F7A73" darkValue="#7F7A73" description="Borde de inputs, select y checkbox (≥ 3:1)" />
-</TokenTable>
-
-## Acción
-`--ds-color-action-*` · Los valores Light/Dark mostrados son los del Theme 1 (Indigo/Blue).
-
-<TokenTable>
-  <TokenRow token="--ds-color-action"        lightValue="#17559B" darkValue="#92C4FF" description="Botón primario, enlace (paso 700/300: ≥ 6,3:1 en los 4 temas)" />
-  <TokenRow token="--ds-color-action-hover"  lightValue="#124177" darkValue="#BADCFF" description="Hover (paso 800/200)" />
-  <TokenRow token="--ds-color-action-active" lightValue="#0D2F57" darkValue="#DAEDFF" description="Press (paso 900/100)" />
-  <TokenRow token="--ds-color-on-action"     lightValue="#FFFFFF" darkValue="#110F0D" description="Texto/ícono encima de botón de acción" />
-  <TokenRow token="--ds-color-accent"        lightValue="#226BC0" darkValue="#92C4FF" description="Acento vibrante — franja de marca (paso 50/30)" />
-  <TokenRow token="--ds-color-focus-ring"    lightValue="#226BC0" darkValue="#92C4FF" description="Anillo de foco (paso 600/300: ≥ 3:1)" />
-</TokenTable>
-
----
-
-## Feedback
-`--ds-color-{success|error|warning|info}` · Color fuerte para texto, bordes y rellenos (≥ 4,5:1 sobre la superficie y sobre su `-subtle`). `-hover` y `-active` mezclan el color con `--ds-color-text-primary` (85 % / 70 %): más oscuro en claro, más claro en oscuro. `--ds-color-on-{…}` es el texto sobre el relleno.
-
-<TokenTable>
-  <TokenRow token="--ds-color-success"        lightValue="#0B5417" darkValue="#6AB76D" description="Éxito (paso 50/30)" />
-  <TokenRow token="--ds-color-success-subtle" lightValue="#E5F3E4" darkValue="#283224" description="Fondo de alerta de éxito" />
-  <TokenRow token="--ds-color-error"          lightValue="#AE3F46" darkValue="#E46F72" description="Error (paso 40/30)" />
-  <TokenRow token="--ds-color-error-subtle"   lightValue="#FDE9E8" darkValue="#3B2725" description="Fondo de alerta de error" />
-  <TokenRow token="--ds-color-warning"        lightValue="#8F4802" darkValue="#F59E60" description="Advertencia (paso 50/30)" />
-  <TokenRow token="--ds-color-warning-subtle" lightValue="#FFEDE0" darkValue="#3E2E22" description="Fondo de alerta de advertencia" />
-  <TokenRow token="--ds-color-info"           lightValue="#00566C" darkValue="#1CB2CE" description="Información (paso 50/30)" />
-  <TokenRow token="--ds-color-info-subtle"    lightValue="#DFF3F8" darkValue="#1B3133" description="Fondo de alerta informativa" />
-  <TokenRow token="--ds-color-on-success"     lightValue="#FFFFFF" darkValue="#110F0D" description="Texto sobre rellenos de feedback (igual para los cuatro)" />
-</TokenTable>
-
-## Overlay
-
-<TokenTable>
-  <TokenRow token="--ds-color-scrim" lightValue="rgb(41 40 38 / 0.5)" darkValue="rgb(0 0 0 / 0.6)" description="Fondo detrás de un modal" />
-</TokenTable>
-
-> El contraste de todos estos pares se verifica en CI para los 4 temas y los 2 modos (`pnpm run check:contrast`), y axe revisa cada story en las 8 combinaciones.
-
----
-
-## Neutrales oscuros (Dark Mode)
-
-Superficies cálidas — no grises puros. Derivadas de la escala perceptual OKLCH con tono ~70.
-
-export const DarkSwatch = ({ label, value }) => (
-  <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '12px' }}>
-    <div style={{ width: '48px', height: '48px', borderRadius: '8px', background: value, border: '1px solid #5E5A55', flexShrink: 0 }} />
-    <div>
-      <code style={{ fontSize: '0.8rem', color: '#E4E2DD', display: 'block' }}>{value}</code>
-      <span style={{ fontSize: '0.75rem', color: '#99948D' }}>{label}</span>
-    </div>
-  </div>
-);
-
-<div style={{ background: '#0A0907', padding: '20px', borderRadius: '12px', marginBottom: '32px' }}>
-  <DarkSwatch label="surface-sunken · #110F0D" value="#110F0D" />
-  <DarkSwatch label="surface · #1B1916"        value="#1B1916" />
-  <DarkSwatch label="surface-raised · #262320" value="#262320" />
-  <DarkSwatch label="border · #36322E"         value="#36322E" />
-  <DarkSwatch label="border-strong · #534F4A"  value="#534F4A" />
-  <DarkSwatch label="text-disabled · #78746E"  value="#78746E" />
-  <DarkSwatch label="text-secondary · #BBB7B0" value="#BBB7B0" />
-  <DarkSwatch label="text-primary · #F1EEE9"   value="#F1EEE9" />
-</div>
-
----
-
-## Activar modo oscuro
+Son dos atributos independientes que se ponen en cualquier elemento; gana el ancestro más cercano.
 
 ```html
-<!-- Explícito -->
-<body data-mode="dark"> … </body>
-
-<!-- Forzar modo claro sobre preferencia del SO -->
-<div data-mode="light"> … </div>
-
-<!-- Automático — respeta prefers-color-scheme sin atributo -->
+<html data-style="groovy" data-mode="dark">
+  …
+  <section data-style="tech">   <!-- Tech, en oscuro (hereda el modo) -->
+  <aside data-mode="light">     <!-- Groovy, en claro -->
 ```
+
+- **Estilo:** cada estilo es un bloque `[data-style="…"]` que redeclara todos los tokens. Terminal también está en `:root`, así que es el estilo por defecto.
+- **Modo:** los roles de color valen `light-dark(claro, oscuro)` y `data-mode` fija `color-scheme`. Sin atributo, manda la preferencia del sistema. Un token con `light-dark()` lo resuelve el elemento que lo usa, por eso el modo más cercano siempre gana, también dentro del shadow DOM.
+
+```css
+@import "@karinmelissa/ds-tokens/kmCss";        /* los 4 estilos */
+@import "@karinmelissa/ds-tokens/terminalCss";  /* o uno solo */
+```
+
+---
+
+## Mapeo de KM a los tokens del repo
+
+| Rol KM | Token | Nota |
+| --- | --- | --- |
+| `surface` · `surface-band` · `surface-raised` · `surface-sunk` | `--ds-color-surface` · `-surface-band` · `-surface-raised` · `-surface-sunken` | |
+| `ink` · `ink-muted` · `ink-disabled` | `--ds-color-text-primary` · `-text-secondary` · `-text-disabled` | |
+| `label` | `--ds-color-text-label` | Etiquetas mono en mayúsculas |
+| `line` | `--ds-color-border` | |
+| `control-border` | `--ds-color-border-control` | ≥ 3:1 |
+| `focus` | `--ds-color-focus-ring` | Contorno de 2 px con 2 px de separación |
+| `action-bg` · `action-fg` | `--ds-color-action` · `--ds-color-on-action` | |
+| `accent-1…3` · `block` | `--ds-color-accent-1…3` · `--ds-color-block` | `--ds-color-accent` = `accent-1` |
+| `cta-N-bg` · `cta-N-fg` | `--ds-color-cta-N` · `--ds-color-on-cta-N` | |
+| `{estado}-fg` · `{estado}-bg` | `--ds-color-{estado}` · `--ds-color-{estado}-subtle` | info, success, warning, error |
+| `surface-disabled` · `scrim` | `--ds-color-surface-disabled` · `--ds-color-scrim` | |
+| `code-string` · `code-ok` | `--ds-color-code-string` · `--ds-color-code-ok` | Consola |
+
+Roles que KM no nombra y se derivan: `surface-inverse` = ink, `text-inverse` = surface, `border-strong` = control-border, `action-subtle` = surface-band y `on-{estado}` = surface.
+
+---
+
+## Hover y pressed
+
+KM no define estados. El build calcula `-hover` y `-active` para `action`, `cta-1…3` y los cuatro estados de feedback:
+
+1. Mezcla en OKLCH un 12 % (hover) y un 20 % (pressed) hacia el color del texto.
+2. Si el texto bajara de 4,5:1 en cualquiera de los dos, mezcla los dos en sentido contrario (hacia negro bajo texto claro, hacia blanco bajo texto oscuro). Un solo sentido para los dos estados.
+3. Al mezclar hacia una tinta casi neutra se conserva el tono del color base, para que un ocre no vire a rosa.
+
+El resultado es un hex que comprueba `check:contrast`. Para fijar uno a mano, se escribe en el `light.json` o `dark.json` del estilo y gana al calculado.

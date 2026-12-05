@@ -1,0 +1,38 @@
+import { Meta } from "@storybook/addon-docs/blocks";
+
+<Meta title="Tokens/Shape" />
+
+# Forma
+
+La capa de forma cambia con el estilo y no con el modo: radios, grosor de borde, trazo de los iconos, peso y tracking de los títulos y movimiento. Los componentes leen estos tokens, nunca la escala global de radios o de stroke.
+
+| Token | Terminal | Groovy | Tech | Andalusian |
+| --- | --- | --- | --- | --- |
+| `--ds-radius-control` (botones, inputs, chips, switch) | 0 | 999px | 6px | 0 |
+| `--ds-radius-container` (tarjetas, alertas, modal, textarea) | 0 | 20px | 8px | 0 |
+| `--ds-radius-check` (checkbox, paginación) | 0 | 6px | 4px | 0 |
+| `--ds-radius-badge` (badges, tooltips, progreso) | 0 | 999px | 4px | 0 |
+| `--ds-radius-round` (radio, avatar) | 50% | 50% | 50% | 50% |
+| `--ds-border-width` | 1.5px | 2px | 1px | 1.5px |
+| `--ds-icon-stroke` · `-cap` · `-join` | 1.5 · square · miter | 2 · round · round | 1.25 · square · miter | 1.5 · square · miter |
+| `--ds-font-display-weight` | 500 | 700 | 500 | 500 |
+| `--ds-tracking-display` · `-label` | -0.035em · 0.08em | -0.03em · 0.06em | -0.02em · 0.04em | -0.03em · 0.1em |
+| `--ds-motion-fast` · `-base` | 160 · 200 ms | 220 · 280 ms | 120 · 160 ms | 180 · 240 ms |
+| `--ds-motion-easing` | estándar | rebote suave | seca | salida suave |
+
+export const STYLES = ["terminal", "groovy", "tech", "andalusian"];
+
+<div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: "12px" }}>
+  {STYLES.map((s) => (
+    <div key={s} data-style={s} style={{ background: "var(--ds-color-surface)", color: "var(--ds-color-text-primary)", padding: "16px", border: "var(--ds-border-width) solid var(--ds-color-border)", borderRadius: "var(--ds-radius-container)" }}>
+      <p style={{ margin: "0 0 12px", fontFamily: "var(--ds-type-label-family)", fontSize: "var(--ds-type-label-size)", letterSpacing: "var(--ds-type-label-tracking)", textTransform: "uppercase", color: "var(--ds-color-text-label)" }}>{s}</p>
+      <div style={{ display: "inline-block", padding: "8px 16px", background: "var(--ds-color-action)", color: "var(--ds-color-on-action)", borderRadius: "var(--ds-radius-control)", fontFamily: "var(--ds-type-button-family)", fontSize: "var(--ds-type-button-size)", fontWeight: "var(--ds-type-button-weight)" }}>Control</div>
+      <div style={{ display: "flex", gap: "8px", marginTop: "12px" }}>
+        <span style={{ width: "20px", height: "20px", border: "var(--ds-border-width) solid var(--ds-color-border-control)", borderRadius: "var(--ds-radius-check)" }} />
+        <span style={{ width: "20px", height: "20px", border: "var(--ds-border-width) solid var(--ds-color-border-control)", borderRadius: "var(--ds-radius-round)" }} />
+      </div>
+    </div>
+  ))}
+</div>
+
+Respeta siempre `prefers-reduced-motion: reduce` al usar `--ds-motion-*`.

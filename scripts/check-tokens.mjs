@@ -1,7 +1,7 @@
 // Usage: node scripts/check-tokens.mjs   (after build-all: reads the generated themes)
 //
 // Every custom property a component reads with var(--name) must exist: either a
-// design token (generated themes, v2 layer, typography, layout) or a property the
+// design token (generated KM styles, typography, layout) or a property the
 // package itself declares (component tokens such as --ds-button--color). A usage
 // with a fallback, var(--name, value), is an intentional override hook and is
 // allowed. A misspelt or removed token otherwise resolves to nothing in the
@@ -28,13 +28,12 @@ const declared = (text) => new Set([...text.matchAll(DECL)].map((m) => m[1]));
 
 const tokenFiles = [
   ...files(path.join(root, "public/themes/css"), /\.css$/),
-  ...files(path.join(root, "packages/ds-tokens/v2"), /\.css$/),
   ...files(path.join(root, "packages/ds-tokens/typography"), /\.css$/),
   ...files(path.join(root, "packages/ds-tokens/layout"), /\.css$/),
 ];
-if (!tokenFiles.some((f) => f.includes(`themes${path.sep}css${path.sep}theme`))) {
+if (!tokenFiles.some((f) => f.endsWith(`themes${path.sep}css${path.sep}km.css`))) {
   console.error(
-    "check-tokens: no generated themes in public/themes/css: run pnpm run build-all first",
+    "check-tokens: no generated styles in public/themes/css: run pnpm run build-all first",
   );
   process.exit(1);
 }

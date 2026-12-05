@@ -4,10 +4,16 @@
       "font": {
         "family": {
           "primary": {
-            "value": "'Titillium Web', sans-serif"
+            "value": "\"Space Grotesk\", system-ui, sans-serif",
+            "comment": "KM: titles and text"
+          },
+          "mono": {
+            "value": "\"JetBrains Mono\", ui-monospace, monospace",
+            "comment": "KM: logo, labels, navigation, code"
           },
           "secondary": {
-            "value": "'Baloo 2', cursive"
+            "value": "{ds.globals.font.family.primary}",
+            "comment": "Deprecated (was Baloo 2): alias of primary, removed in ds-tokens 3.0.0"
           }
         }
       }
