@@ -10,7 +10,7 @@
     "url": "git+https://github.com/karinmelissa/km-design-system.git",
     "directory": "packages/atoms/ds-input"
   },
-  "version": "3.0.0",
+  "version": "4.0.0",
   "type": "module",
   "scripts": {
     "start": "vite",
