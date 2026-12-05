@@ -2,13 +2,13 @@ import { describe, it, expect, vi } from "vitest";
 import { html } from "@karinmelissa/config/html";
 import { fixture } from "@karinmelissa/config/test-dom";
 import { Button } from "../index";
-import { getToken } from "../css/button.tokens";
-import { getStateToken } from "../css/button.state.tokens";
 
 type ButtonElement = InstanceType<typeof Button>;
 
 async function render(template: ReturnType<typeof html>) {
   const el = fixture<ButtonElement>(template);
+  // no transitions: computed colours change at once when a token changes
+  el.style.setProperty("--ds-motion-fast", "0s");
   await el.mounted;
   await el.updated;
   return { el, inner: el.shadowRoot!.querySelector("button")! };
@@ -71,50 +71,104 @@ describe("ds-button", () => {
   });
 });
 
-describe("ds-button: colores desde los roles semánticos", () => {
-  const PRIMITIVE = /--ds-(primary-color|globals-color)-/;
+describe("ds-button KM: variantes, tamaños y estilos estáticos", () => {
+  const bg = (el: Element) => getComputedStyle(el).backgroundColor;
 
-  it("las variantes leen los roles de acción, sin pasos de paleta", () => {
-    for (const variant of ["primary", "secondary", "tertiary", "otra"]) {
-      const css = getToken(variant);
-      expect(css).not.toMatch(PRIMITIVE);
-      expect(css).toContain("var(--ds-color-action");
-    }
-    expect(getToken("primary")).toContain("--ds-button--color: var(--ds-color-on-action, #FFFFFF)");
-  });
-
-  it("los estados leen los roles de feedback, con hover/active sobre el color fuerte", () => {
-    for (const state of ["success", "error", "warning", "info"]) {
-      for (const variant of ["primary", "secondary", "tertiary"]) {
-        const css = getStateToken(variant, state);
-        expect(css).not.toMatch(PRIMITIVE);
-        expect(css).toContain(`var(--ds-color-${state}-hover, var(--ds-color-${state}, #`);
-      }
-      expect(getStateToken("primary", state)).toContain(`var(--ds-color-on-${state}, #FFFFFF)`);
-    }
-    expect(getStateToken("tertiary", "error")).toContain("--ds-button--text-decoration: underline");
-    expect(getStateToken("otra", "error")).not.toContain(
-      "--ds-button--background: var(--ds-color-error",
-    );
-  });
-
-  it("un estado desconocido cae en el color de acción", () => {
-    expect(getStateToken("primary", "otro")).toContain(
-      "--ds-button--background: var(--ds-color-action, #17559B)",
-    );
-  });
-
-  it("el fondo del botón primario sigue a --ds-color-action", async () => {
+  it("el primario sigue a --ds-color-action (fallback Terminal #17181C)", async () => {
     const { el, inner } = await render(html`<${Button}>Guardar</${Button}>`);
-    expect(getComputedStyle(inner).backgroundColor).toBe("rgb(23, 85, 155)"); // fallback #17559B
+    expect(bg(inner)).toBe("rgb(23, 24, 28)");
+    expect(getComputedStyle(inner).color).toBe("rgb(243, 239, 231)");
     el.style.setProperty("--ds-color-action", "rgb(1, 2, 3)");
-    expect(getComputedStyle(inner).backgroundColor).toBe("rgb(1, 2, 3)");
+    expect(bg(inner)).toBe("rgb(1, 2, 3)");
   });
 
-  it("state=error pinta con --ds-color-error y texto --ds-color-on-error", async () => {
+  it("las variantes cta-1…3 leen --ds-color-cta-N y --ds-color-on-cta-N", async () => {
+    for (const n of [1, 2, 3]) {
+      const { el, inner } = await render(html`<${Button} variant=${`cta-${n}`}>CTA</${Button}>`);
+      el.style.setProperty(`--ds-color-cta-${n}`, `rgb(${n}, 0, 0)`);
+      el.style.setProperty(`--ds-color-on-cta-${n}`, `rgb(0, ${n}, 0)`);
+      expect(bg(inner)).toBe(`rgb(${n}, 0, 0)`);
+      expect(getComputedStyle(inner).color).toBe(`rgb(0, ${n}, 0)`);
+    }
+  });
+
+  it("secundario: transparente con borde --ds-color-border y texto text-primary", async () => {
+    const { el, inner } = await render(html`<${Button} variant="secondary">Contacto</${Button}>`);
+    el.style.setProperty("--ds-color-border", "rgb(4, 5, 6)");
+    el.style.setProperty("--ds-border-width", "2px");
+    const style = getComputedStyle(inner);
+    expect(style.backgroundColor).toBe("rgba(0, 0, 0, 0)");
+    expect(style.borderTopColor).toBe("rgb(4, 5, 6)");
+    expect(style.borderTopWidth).toBe("2px");
+    expect(style.color).toBe("rgb(23, 24, 28)");
+  });
+
+  it("terciario: subrayado del grosor de borde", async () => {
+    const { el } = await render(html`<${Button} variant="tertiary">Leer más</${Button}>`);
+    const label = el.shadowRoot!.querySelector(".label")!;
+    expect(getComputedStyle(label).textDecorationLine).toBe("underline");
+  });
+
+  it("deshabilitado: surface-disabled y text-disabled en cualquier variante", async () => {
+    const { el, inner } = await render(
+      html`<${Button} variant="cta-2" disabled>Reservar</${Button}>`,
+    );
+    el.style.setProperty("--ds-color-surface-disabled", "rgb(7, 7, 7)");
+    el.style.setProperty("--ds-color-text-disabled", "rgb(8, 8, 8)");
+    expect(bg(inner)).toBe("rgb(7, 7, 7)");
+    expect(getComputedStyle(inner).color).toBe("rgb(8, 8, 8)");
+  });
+
+  it("el radio sale de --ds-radius-control", async () => {
+    const { el, inner } = await render(html`<${Button}>Ver trabajo</${Button}>`);
+    expect(getComputedStyle(inner).borderTopLeftRadius).toBe("0px");
+    el.style.setProperty("--ds-radius-control", "999px");
+    expect(getComputedStyle(inner).borderTopLeftRadius).toBe("999px");
+  });
+
+  it("todos los tamaños miden al menos 44 px; solo icono es 44 x 44", async () => {
+    for (const size of ["sm", "md", "lg"]) {
+      const { inner } = await render(html`<${Button} size=${size}>Texto</${Button}>`);
+      expect(inner.getBoundingClientRect().height).toBeGreaterThanOrEqual(44);
+    }
+    const { inner } = await render(html`<${Button} icon size="sm" ariaLabel="Cerrar"></${Button}>`);
+    const box = inner.getBoundingClientRect();
+    expect([box.width, box.height]).toEqual([44, 44]);
+  });
+
+  it("tamaños de letra de KM: sm 14 px, md 17 px, lg 19 px", async () => {
+    const px = async (size: string) =>
+      getComputedStyle((await render(html`<${Button} size=${size}>A</${Button}>`)).inner).fontSize;
+    expect(await px("sm")).toBe("14px");
+    expect(await px("md")).toBe("17px");
+    expect(await px("lg")).toBe("19px");
+  });
+
+  it("no renderiza <style> por render: cambiar la variante no añade estilos", async () => {
+    const { el, inner } = await render(html`<${Button}>A</${Button}>`);
+    expect(el.shadowRoot!.querySelector("style")).toBeNull();
+    el.variant = "cta-3";
+    await el.updated;
+    el.style.setProperty("--ds-color-cta-3", "rgb(9, 9, 9)");
+    expect(el.shadowRoot!.querySelector("style")).toBeNull();
+    expect(bg(inner)).toBe("rgb(9, 9, 9)");
+  });
+
+  it("state (obsoleto) sigue pintando con los roles de feedback", async () => {
     const { inner } = await render(html`<${Button} state="error">Borrar</${Button}>`);
-    expect(getComputedStyle(inner).backgroundColor).toBe("rgb(174, 63, 70)"); // fallback #AE3F46
-    expect(getComputedStyle(inner).color).toBe("rgb(255, 255, 255)");
+    expect(bg(inner)).toBe("rgb(156, 59, 38)"); // Terminal #9C3B26
+    expect(getComputedStyle(inner).color).toBe("rgb(243, 239, 231)");
+    const secondary = await render(
+      html`<${Button} state="error" variant="secondary">Borrar</${Button}>`,
+    );
+    expect(getComputedStyle(secondary.inner).color).toBe("rgb(156, 59, 38)");
+    expect(getComputedStyle(secondary.inner).borderTopColor).toBe("rgb(156, 59, 38)");
+  });
+
+  it("las custom properties públicas se pueden sobrescribir en el elemento", async () => {
+    const { el, inner } = await render(html`<${Button}>A</${Button}>`);
+    el.style.setProperty("--ds-button--background", "rgb(11, 12, 13)");
+    expect(bg(inner)).toBe("rgb(11, 12, 13)");
   });
 });
 
