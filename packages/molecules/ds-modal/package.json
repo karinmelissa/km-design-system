@@ -10,7 +10,7 @@
     "url": "git+https://github.com/karinmelissa/km-design-system.git",
     "directory": "packages/molecules/ds-modal"
   },
-  "version": "2.0.0",
+  "version": "3.0.0",
   "type": "module",
   "scripts": {
     "start": "vite",

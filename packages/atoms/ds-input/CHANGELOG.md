@@ -1,5 +1,37 @@
 # @karinmelissa/ds-input
 
+## 3.0.0
+
+### Major Changes
+
+- c122b47: 3.0: one public API. See docs/migration-3.0.md, which comes with a codemod (scripts/codemod-3.0.mjs).
+  
+  - The 1.x event names (`ChangeCheckbox`, `ClickChip`, `OnInput`, `OnChange`, `ChangeSelect`, `SearchSelect`, `OptionClick`, `CloseAlert`, `CloseModal`) are no longer dispatched. Only the `ds-*` events remain.
+  - Renamed props: ds-input `helperMessage` → `helperText`; ds-select `error` → `state="error"`; ds-alert `show` → `open`. Removed: ds-input `inputId`, ds-button `name`.
+  - Visible texts default to empty: ds-input `label`, `helperText` and `placeholder`; ds-select `placeholder` and `ariaLabel`; ds-modal `title`.
+  - Component tokens are `--ds-<name>--*`: `--ds-chips-*` → `--ds-chip--*`, `--ds-input-*` → `--ds-input--*`, `--ds-select-*` → `--ds-select--*`. ds-button no longer declares unprefixed variables on its host.
+  - Exports: `.`, `./jsx` and `./custom-elements.json` only.
+  - Accessibility:
+    - ds-chip is a native `<button>`.
+    - ds-input labels its field with `<label for>`, and its outline is no longer announced as a group.
+    - ds-checkbox's helper text is its description, not part of its name.
+    - ds-modal has no `aria-labelledby` without a `title`.
+
+### Minor Changes
+
+- 7bdd981: `type` accepts `email`, `number`, `search`, `tel` and `url` besides `text` and `password`; `inputMode` takes the HTML values (`none`, `text`, `decimal`, `numeric`, `tel`, `search`, `email`, `url`); `autocapitalize` accepts `sentences`; `autocomplete` adds `email`, `username`, `tel`, `url`, `bday` and the other common tokens. The native `input` event is no longer stopped: it leaves the host like that of a native field (`ds-input` is still dispatched).
+- 7bdd981: Built-in texts are props, so apps can translate them (the defaults stay in Spanish in 2.x): `closeLabel` on ds-alert ("Cerrar alerta") and ds-modal ("Cerrar"), `showPasswordLabel` / `hidePasswordLabel` on ds-input ("Mostrar contraseña" / "Ocultar contraseña"), `requiredMessage` on ds-checkbox ("Marca esta casilla para continuar.") and ds-select ("Selecciona una opción."). ds-alert renders an unknown `type` as `info` instead of losing its colours and icon. The README API and `./jsx` types list the values of union props declared through a type alias (ds-input `type`, `inputMode`, `autocapitalize`, `autocomplete`; ds-alert `type`).
+
+### Patch Changes
+
+- a4106a6: New `@karinmelissa/ds-core` package with the hooks the form-associated components share (`useFormField`, `useFieldsetDisabled`). ds-input, ds-checkbox, ds-select and ds-button now import them from it instead of keeping their own copies. ds-input renders `inputmode` as an attribute, so Firefox keeps the keyboard hint.
+- 046a5ae: Every package declares its license (MIT) and its repository and folder in `package.json`.
+- Updated dependencies [a4106a6]
+- Updated dependencies [046a5ae]
+- Updated dependencies [c122b47]
+  - @karinmelissa/ds-core@0.1.0
+  - @karinmelissa/ds-icon@0.2.0
+
 ## 2.0.0
 
 ### Major Changes
