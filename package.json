@@ -55,6 +55,7 @@
     "@karinmelissa/ds-core": "workspace:*",
     "@karinmelissa/ds-icon": "workspace:*",
     "@karinmelissa/ds-input": "workspace:*",
+    "@karinmelissa/ds-loader": "workspace:*",
     "@karinmelissa/ds-modal": "workspace:*",
     "@karinmelissa/ds-radio": "workspace:*",
     "@karinmelissa/ds-select": "workspace:*",
