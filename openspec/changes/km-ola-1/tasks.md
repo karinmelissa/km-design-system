@@ -1,0 +1,26 @@
+## 0. Before starting
+
+- [ ] 0.1 PR #46 (archive + gate before wave 1) merged; branch `feat/km-ola-1` rebased on main if needed
+- [ ] 0.2 Open questions of design.md answered: first version (1.0.0 or 0.1.0) and the tooltip's description strategy
+- [ ] 0.3 Read the KM READMEs and previews of Radio, Switch, Badge, Loader, Tooltip and Avatar, and run `/component-docs` for ds-checkbox, ds-button and ds-icon (patterns to reuse)
+
+## 1. Shared groundwork
+
+- [ ] 1.1 `check-contrast.mjs`: add `text-inverse` on `surface-inverse` (4.5), `text-primary` on `surface-sunken` (4.5) and `action` on `surface-raised` (3); fix roles in `roles.js` if a style fails; script test for one new pair
+- [ ] 1.2 Check that `generate-jsx-types`, `generate-docs` and `check:jsx-types` handle a package that declares two tags (fixture with a second tag); adapt them if not
+
+## 2. Components (one stacked PR each: `pnpm run new:component`, spec, one story per state with `play`, changeset)
+
+- [ ] 2.1 ds-radio: `<ds-radio-group>` (form-associated, value, roving focus, arrow keys, required) and `<ds-radio>` (role radio, KM circle, 44 px row)
+- [ ] 2.2 ds-switch: form-associated toggle with `role="switch"`, sizes md/sm, `start`/`end` icon slots, reduced motion; ThemeSwitcher recipe story with `sun`/`moon`
+- [ ] 2.3 ds-badge: neutral, `cta-1…3` and state variants, label text style, visual-only uppercase
+- [ ] 2.4 ds-loader: `bar`, `composition` (CSS shapes), `console` and `progress`; status/progressbar semantics; `delay`; reduced motion
+- [ ] 2.5 ds-tooltip: hover/focus after `delay`, Esc, hoverable, placements, `aria-description` on the trigger with cleanup
+- [ ] 2.6 ds-avatar: image with initials fallback on error, sizes, status with its label in the accessible name
+
+## 3. Docs and verification
+
+- [ ] 3.1 Migration plan doc: mark wave 1 done; `llms.txt` and README API sections through `pnpm run docs`
+- [ ] 3.2 `pnpm run build-all`, `pnpm run docs` (commit README/llms.txt), `pnpm run test:stories` (4 styles × 2 modes), `pnpm run test:browsers` (radio and tooltip keyboard in Firefox and WebKit), `check:components`, `check:tokens`, `check:contrast`, `check:jsx-types`, `test:scripts`, lint, typecheck
+- [ ] 3.3 Manual screen-reader pass of ds-tooltip and ds-radio (NVDA + Chrome, VoiceOver + Safari)
+- [ ] 3.4 Visual pass of the six in 4 styles × 2 modes; a changeset per package
