@@ -35,14 +35,19 @@ A prop whose value is shown on screen SHALL default to an empty string: ds-input
 
 ### Requirement: Component token naming
 
-Every custom property a component declares or reads for itself SHALL be named
-`--ds-<name>--<property>`, where `<name>` is the tag without `ds-`. A component SHALL NOT declare
-unprefixed custom properties on its host.
+Every public custom property a component declares or reads for itself SHALL be named
+`--ds-<name>--<property>`, where `<name>` is the tag without `ds-`; private helpers SHALL be named
+`--_<name>-<what>`. A component SHALL NOT declare other unprefixed custom properties on its host.
 
 #### Scenario: Contract
 
 - **WHEN** a component reads `--ds-chips-background` or `--ds-select-label-color`
 - **THEN** `pnpm run check:components` fails naming the token
+
+#### Scenario: Private helper
+
+- **WHEN** a component declares `--_chip-bg`
+- **THEN** `pnpm run check:components` accepts it
 
 ### Requirement: Minimal package exports
 
