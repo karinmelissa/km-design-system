@@ -117,8 +117,8 @@ function InputView({
               className="password-toggle"
               aria-label={
                 visible
-                  ? hidePasswordLabel || "Ocultar contraseña"
-                  : showPasswordLabel || "Mostrar contraseña"
+                  ? hidePasswordLabel || InputT.hidePasswordLabel.value()
+                  : showPasswordLabel || InputT.showPasswordLabel.value()
               }
               aria-pressed={visible ? "true" : "false"}
               disabled={isDisabled}

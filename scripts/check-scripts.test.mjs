@@ -94,6 +94,25 @@ const contract = [
         .replace(`function ChipView`, `const ChipPropsType = {};\nfunction ChipView`),
     /props \(ChipPropsType\) must be imported from \.\/<Name>\.type/,
   ],
+  [
+    "an inline SVG icon",
+    (s) =>
+      s.replace(
+        `<slot className="ds-chip-slot-label"></slot>`,
+        `<svg viewBox="0 0 24 24"><path d="M4 12h16" /></svg>`,
+      ),
+    /inline SVG; render <ds-icon/,
+  ],
+  [
+    "a fallback text after ||",
+    (s) => s.replace(`aria-label={ariaLabel || undefined}`, `aria-label={ariaLabel || "Filtro"}`),
+    /fallback text "Filtro" after \|\| or \?\?/,
+  ],
+  [
+    "a view defined inside c()",
+    (s) => s.replace(`c(ChipView, {`, `c((props: any) => ChipView(props), {`),
+    /view defined inside c\(\)/,
+  ],
 ];
 for (const [what, change, message] of contract)
   test(`check-components fails on ${what}`, () => {
@@ -167,6 +186,71 @@ test("check-components fails when an atom depends on another component", () => {
     r.out,
     /an atom may depend only on ds-icon and ds-core, not @karinmelissa\/ds-button/,
   );
+});
+
+// --- create-component -----------------------------------------------------------------
+test("create-component writes files that Prettier leaves unchanged", () => {
+  const root = fixture([
+    "package.json",
+    ".prettierrc.json",
+    ".prettierignore",
+    "packages/atoms/ds-checkbox/package.json",
+  ]);
+  const r = spawnSync(
+    process.execPath,
+    [path.join(repo, "scripts", "create-component.mjs"), "probe-thing", "--description", "Probe"],
+    { env: { ...process.env, DS_ROOT: root }, encoding: "utf8" },
+  );
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  const created = [
+    "packages/atoms/ds-probe-thing/src",
+    "packages/atoms/ds-probe-thing/package.json",
+    "stories/atoms/probe-thing",
+    ".changeset/new-ds-probe-thing.md",
+  ];
+  const check = spawnSync(
+    process.execPath,
+    [path.join(repo, "node_modules/prettier/bin/prettier.cjs"), "--check", ...created],
+    { cwd: root, encoding: "utf8" },
+  );
+  assert.equal(check.status, 0, check.stdout + check.stderr);
+});
+
+// --- jsx-a11y --------------------------------------------------------------------------
+// Atomico writes DOM handlers in lowercase (onclick, onkeydown). The jsx-a11y rules must
+// still see them, or a <div onclick> with no keyboard support passes lint.
+test("jsx-a11y reports Atomico's lowercase handlers", () => {
+  const r = spawnSync(
+    process.execPath,
+    [
+      path.join(repo, "node_modules/eslint/bin/eslint.js"),
+      "--stdin",
+      "--stdin-filename",
+      "packages/atoms/ds-probe/src/components/Probe.tsx",
+      "--format",
+      "json",
+    ],
+    {
+      cwd: repo,
+      encoding: "utf8",
+      input: `export const v = (f: () => void) => (
+  <host>
+    <div onclick={f}>a</div>
+    <span role="button" onclick={f} onkeydown={f}>b</span>
+    <div onmouseover={f} role="img" aria-label="c">c</div>
+  </host>
+);
+`,
+    },
+  );
+  const rules = JSON.parse(r.stdout)[0].messages.map((m) => m.ruleId);
+  for (const rule of [
+    "jsx-a11y/click-events-have-key-events",
+    "jsx-a11y/no-static-element-interactions",
+    "jsx-a11y/interactive-supports-focus",
+    "jsx-a11y/mouse-events-have-key-events",
+  ])
+    assert.ok(rules.includes(rule), `${rule} missing from ${rules.join(", ")}`);
 });
 
 // --- check-tokens ---------------------------------------------------------------------

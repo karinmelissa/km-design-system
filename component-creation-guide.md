@@ -326,9 +326,15 @@ export const Badge = c(BadgeView, { props: BadgeT, styles: [badgeStyle] });
 - Styles are static: `c(View, { props, styles: [css`...`] })`, with variants as `:host([…])`
   selectors. No `<style>` element in the view. `View.props = …` / `View.styles = …` are
   Atomico 1 and are ignored (the contract check fails on them).
+- The view is a named function declared on its own (`function BadgeView`) and passed to
+  `c(BadgeView, …)`; a view written inside `c()` fails the contract check.
 - No visible text or literal `aria-label` in JSX: built-in texts are string props with a
-  Spanish default (`dismissLabel: { type: String, value: (): string => "Quitar" }`).
-- Icons are `<ds-icon name="…">`, never an inline SVG.
+  Spanish default (`dismissLabel: { type: String, value: (): string => "Quitar" }`). The
+  text lives only there: to cover an empty value, fall back to the default from the type
+  (`dismissLabel || BadgeT.dismissLabel.value()`), never to a second literal
+  (`|| "Quitar"` fails the contract check).
+- Icons are `<ds-icon name="…">`, never an inline SVG (the contract check fails on `<svg>`
+  and on `data:image/svg` outside `ds-icon`).
 - Use `<slot>` for projected content. Use `name="start"` / `name="end"` for named slots.
 - Events are `useEvent('ds-<verb>', { bubbles: true, composed: true })` with a typed detail.
 - A form field adds `form: true` to the config and uses `useInternals` (`setFormValue`,
