@@ -169,7 +169,7 @@ export const ${Name} = c(${Name}View, {
   [path.join(pkgDir, `src/components/${Name}.spec.tsx`)]:
     `import { html } from '@karinmelissa/config/html';
 import { fixture } from '@karinmelissa/config/test-dom';
-import { describe, test, expect, vi } from 'vitest';
+import { describe, test, expect } from 'vitest';
 import { ${Name} } from '../index';
 
 describe('${tag}', () => {
@@ -204,8 +204,11 @@ describe('${tag}', () => {
 	});
 
 	test('cargar el módulo dos veces no lanza error', async () => {
-		vi.resetModules();
-		await expect(import('../index')).resolves.toBeDefined();
+		// a new URL makes the browser run index.tsx again, with ${tag} already defined
+		// (vi.resetModules alone does not re-run an ES module in browser mode)
+		const again = '../index.tsx?twice';
+		await expect(import(/* @vite-ignore */ again)).resolves.toBeDefined();
+		expect(customElements.get('${tag}')).toBe(${Name});
 	});
 });
 `,

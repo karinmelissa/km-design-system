@@ -127,7 +127,10 @@ describe("ds-switch", () => {
   });
 
   test("cargar el módulo dos veces no lanza error", async () => {
-    vi.resetModules();
-    await expect(import("../index")).resolves.toBeDefined();
+    // a new URL makes the browser run index.tsx again, with ds-switch already defined
+    // (vi.resetModules alone does not re-run an ES module in browser mode)
+    const again = "../index.tsx?twice";
+    await expect(import(/* @vite-ignore */ again)).resolves.toBeDefined();
+    expect(customElements.get("ds-switch")).toBe(Switch);
   });
 });
