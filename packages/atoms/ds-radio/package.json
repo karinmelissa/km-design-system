@@ -1,0 +1,65 @@
+{
+  "name": "@karinmelissa/ds-radio",
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com"
+  },
+  "description": "Radio group for a single choice: <ds-radio-group> is the form field (value, required, arrow keys) and holds <ds-radio> options; emits ds-change with value and name.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/karinmelissa/km-design-system.git",
+    "directory": "packages/atoms/ds-radio"
+  },
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "start": "vite",
+    "build:types": "tsc -p tsconfig.build.json",
+    "build:compile": "library \"src/**/*\"",
+    "build:exports": "exports \"lib/**/*\" \"types/**/*\"",
+    "build": "pnpm run build:types && pnpm run build:compile && pnpm run build:exports",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage",
+    "test:browsers": "vitest run",
+    "typecheck": "tsc -p tsconfig.build.json --noEmit --emitDeclarationOnly false"
+  },
+  "dependencies": {
+    "@karinmelissa/ds-core": "workspace:^",
+    "atomico": "catalog:"
+  },
+  "devDependencies": {
+    "@atomico/exports": "catalog:",
+    "@atomico/tsconfig": "catalog:",
+    "@atomico/vite": "catalog:",
+    "@karinmelissa/config": "workspace:*",
+    "@vitest/coverage-v8": "catalog:",
+    "typescript": "catalog:",
+    "vite": "catalog:",
+    "vitest": "catalog:"
+  },
+  "exports": {
+    ".": {
+      "types": "./types/index.d.ts",
+      "default": "./lib/index.js"
+    },
+    "./custom-elements.json": "./custom-elements.json",
+    "./jsx": {
+      "types": "./types/jsx.d.ts"
+    }
+  },
+  "types": "types/index.d.ts",
+  "customElements": "custom-elements.json",
+  "files": [
+    "lib",
+    "types",
+    "custom-elements.json"
+  ],
+  "typesVersions": {
+    "*": {
+      "jsx": [
+        "types/jsx.d.ts"
+      ]
+    }
+  }
+}

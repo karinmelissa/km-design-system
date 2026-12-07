@@ -55,7 +55,12 @@ for (const level of LEVELS) {
       fail(`needs unit tests (src/components/<Name>.spec.tsx)`);
     if (!story) fail(`needs stories at stories/${level}/${name}/${name}.stories.ts`);
     else {
-      if (!story.includes(`component: '${tag}'`) && !story.includes(`component: "${tag}"`))
+      // a package may declare more than one element (ds-radio-group in ds-radio): the
+      // stories document any of them
+      const own = [...new Set([tag, ...tags])];
+      if (
+        !own.some((t) => story.includes(`component: '${t}'`) || story.includes(`component: "${t}"`))
+      )
         fail(`stories must set component: '${tag}' (links them to the manifest)`);
       if (!/\bplay:\s*async/.test(story)) fail(`stories need at least one play function`);
     }

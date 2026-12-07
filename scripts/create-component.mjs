@@ -234,7 +234,7 @@ The API section below (attributes, properties, events, slots and CSS custom
 properties) is generated from \`custom-elements.json\` by \`pnpm run docs\`.
 `,
 
-  [path.join(storyDir, `${name}.stories.ts`)]: `import { define } from '@atomico/storybook';
+  [path.join(storyDir, `${name}.stories.ts`)]: `import { define } from '../../define';
 import { ${Name} } from '${scope}/${tag}';
 import { html } from '@karinmelissa/config/html';
 import { expect } from 'storybook/test';
