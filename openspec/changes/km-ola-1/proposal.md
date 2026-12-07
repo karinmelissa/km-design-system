@@ -35,6 +35,6 @@ None. The contract, token and story rules already cover the new packages.
 
 ## Impact
 
-- New packages: `@karinmelissa/ds-radio`, `ds-switch`, `ds-badge`, `ds-loader`, `ds-tooltip`, `ds-avatar` (new public API; first version per design), each with `./jsx` types and a changeset. Root `package.json` gains them as `workspace:*` devDependencies. No existing component package changes; ds-icon already has `sun` and `moon`. `scripts/check-contrast.mjs` gains three role pairs.
+- New packages: `@karinmelissa/ds-radio`, `ds-switch`, `ds-badge`, `ds-loader`, `ds-tooltip`, `ds-avatar` (new public API; first version 1.0.0), each with `./jsx` types and a changeset. Root `package.json` gains them as `workspace:*` devDependencies. No existing component package changes; ds-icon already has `sun` and `moon`. `scripts/check-contrast.mjs` gains three role pairs.
 - Accessibility: new roles `radiogroup`/`radio`, `switch`, `status`, `progressbar`, `tooltip`, `img`; arrow-key navigation in the radio group; Esc for the tooltip; 44 px targets for radio and switch; the badge pairs (`on-cta-N` on `cta-N`, `{state}` on `{state}-subtle`) are already checked by `check:contrast`; it gains `text-inverse` on `surface-inverse` (tooltip), `text-primary` on `surface-sunken` (avatar initials) and `action` on `surface-raised` at 3:1 (radio dot).
 - `llms.txt` and the README API sections grow by six entries; Storybook gains six component pages.

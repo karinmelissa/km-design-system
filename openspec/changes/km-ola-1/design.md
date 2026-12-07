@@ -49,7 +49,7 @@ Static styles with `:host([variant=…])`; the content is the default slot, uppe
 
 ### 7. Versions: new packages start at 1.0.0
 
-The generator writes a `minor` changeset (0.0.0 → 0.1.0). The six follow a finished KM spec and the 4.x contract, so their changesets are `major` (→ 1.0.0), like ds-icon and ds-core in KM 1.0. To confirm in review (see Open Questions).
+The generator writes a `minor` changeset (0.0.0 → 0.1.0). The six follow a finished KM spec and the 4.x contract, so their changesets are `major` (→ 1.0.0), like ds-icon and ds-core in KM 1.0. Decided by Karin on 2026-12-07.
 
 ## Risks / Trade-offs
 
@@ -63,7 +63,7 @@ The generator writes a `minor` changeset (0.0.0 → 0.1.0). The six follow a fin
 
 Additive: six new packages, no breaking change. One PR per component, stacked in the build order, each with its changeset; the release PR that changesets opens is merged after the six (or earlier per component, at Karin's choice). Rollback = not publishing the package.
 
-## Open Questions
+## Decisions taken in review (2026-12-07)
 
-- First version 1.0.0 (decision 7) or the generator's 0.1.0?
-- Tooltip: is `aria-description` enough, or should the light-DOM fallback be the default from the start?
+- First version: 1.0.0 (decision 7), with `major` changesets.
+- Tooltip: `aria-description` on the trigger is the default (decision 3). The light-DOM fallback is used only if the screen-reader pass (task 3.3) shows a reader missing the description.

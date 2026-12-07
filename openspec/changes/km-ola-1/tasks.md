@@ -1,7 +1,7 @@
 ## 0. Before starting
 
 - [ ] 0.1 PR #46 (archive + gate before wave 1) merged; branch `feat/km-ola-1` rebased on main if needed
-- [ ] 0.2 Open questions of design.md answered: first version (1.0.0 or 0.1.0) and the tooltip's description strategy
+- [x] 0.2 Open questions of design.md answered (2026-12-07): first version 1.0.0; the tooltip uses `aria-description`
 - [ ] 0.3 Read the KM READMEs and previews of Radio, Switch, Badge, Loader, Tooltip and Avatar, and run `/component-docs` for ds-checkbox, ds-button and ds-icon (patterns to reuse)
 
 ## 1. Shared groundwork
@@ -23,4 +23,4 @@
 - [ ] 3.1 Migration plan doc: mark wave 1 done; `llms.txt` and README API sections through `pnpm run docs`
 - [ ] 3.2 `pnpm run build-all`, `pnpm run docs` (commit README/llms.txt), `pnpm run test:stories` (4 styles × 2 modes), `pnpm run test:browsers` (radio and tooltip keyboard in Firefox and WebKit), `check:components`, `check:tokens`, `check:contrast`, `check:jsx-types`, `test:scripts`, lint, typecheck
 - [ ] 3.3 Manual screen-reader pass of ds-tooltip and ds-radio (NVDA + Chrome, VoiceOver + Safari)
-- [ ] 3.4 Visual pass of the six in 4 styles × 2 modes; a changeset per package
+- [ ] 3.4 Visual pass of the six in 4 styles × 2 modes; a `major` changeset per package (→ 1.0.0)
