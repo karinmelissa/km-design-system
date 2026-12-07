@@ -173,6 +173,30 @@ test("check-components fails on a hard-coded colour", () => {
   assert.match(r.out, /literal colour #ff0000 outside a role fallback/);
 });
 
+test("check-components accepts stories of a second element of the package, not of another", () => {
+  const root = chipFixture();
+  // the package declares a second element (as ds-radio declares ds-radio-group)
+  edit(root, `${CHIP}/custom-elements.json`, (s) => {
+    const cem = JSON.parse(s);
+    cem.modules.push({
+      kind: "javascript-module",
+      path: "src/components/ChipGroup.tsx",
+      declarations: [
+        { kind: "class", name: "ChipGroup", tagName: "ds-chip-group", customElement: true },
+      ],
+    });
+    return JSON.stringify(cem);
+  });
+  const story = "stories/atoms/chip/chip.stories.ts";
+  edit(root, story, (s) => s.replace(/component: (["'])ds-chip\1/, `component: "ds-chip-group"`));
+  const ok = run("check-components.mjs", root);
+  assert.ok(ok.ok, ok.out);
+  edit(root, story, (s) => s.replace(`component: "ds-chip-group"`, `component: "ds-button"`));
+  const r = run("check-components.mjs", root);
+  assert.equal(r.ok, false);
+  assert.match(r.out, /stories must set component: 'ds-chip'/);
+});
+
 test("check-components fails when an atom depends on another component", () => {
   const root = chipFixture();
   edit(root, `${CHIP}/package.json`, (s) => {
@@ -214,6 +238,12 @@ test("create-component writes files that Prettier leaves unchanged", () => {
     { cwd: root, encoding: "utf8" },
   );
   assert.equal(check.status, 0, check.stdout + check.stderr);
+  // the story imports the repo's define(), not @atomico/storybook (removed, Atomico 1 only)
+  const story = fs.readFileSync(
+    path.join(root, "stories/atoms/probe-thing/probe-thing.stories.ts"),
+    "utf8",
+  );
+  assert.match(story, /from "\.\.\/\.\.\/define"/);
 });
 
 // --- jsx-a11y --------------------------------------------------------------------------
@@ -296,4 +326,15 @@ test("check-contrast fails when a role pair drops below AA", () => {
   assert.equal(r.ok, false);
   assert.match(r.out, /terminal\.css light: --ds-color-text-primary on/);
   assert.doesNotMatch(r.out, /terminal\.css dark: --ds-color-text-primary/);
+});
+
+test("check-contrast checks the tooltip pair (text-inverse on surface-inverse)", () => {
+  const root = fixture(["public/themes/css"]);
+  // a dark text on the dark inverse surface of the light mode
+  edit(root, "public/themes/css/terminal.css", (s) =>
+    s.replace(/(--ds-color-text-inverse:\s*)[^;]+;/, "$1 light-dark(#333333, #1D1E22);"),
+  );
+  const r = run("check-contrast.mjs", root);
+  assert.equal(r.ok, false);
+  assert.match(r.out, /terminal\.css light: --ds-color-text-inverse on --ds-color-surface-inverse/);
 });

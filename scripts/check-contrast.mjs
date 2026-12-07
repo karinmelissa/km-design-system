@@ -25,6 +25,10 @@ const PAIRS = [
   ["code-ok", "surface-raised", 4.5],
   ["action", "surface", 4.5],
   ["action", "action-subtle", 4.5],
+  // wave 1: tooltip bubble, avatar initials, radio dot (non-text, 3:1)
+  ["text-inverse", "surface-inverse", 4.5],
+  ["text-primary", "surface-sunken", 4.5],
+  ["action", "surface-raised", 3],
   ...["action", "cta-1", "cta-2", "cta-3"].flatMap((r) => [
     [`on-${r}`, r, 4.5],
     [`on-${r}`, `${r}-hover`, 4.5],

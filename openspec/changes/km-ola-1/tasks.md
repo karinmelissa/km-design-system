@@ -1,13 +1,14 @@
 ## 0. Before starting
 
-- [ ] 0.1 PR #46 (archive + gate before wave 1) merged; branch `feat/km-ola-1` rebased on main if needed
+- [x] 0.1 Stacked on PR #46 (archive + gate) instead of waiting for its merge: `feat/km-ola-1` → `feat/ds-radio` → …
 - [x] 0.2 Open questions of design.md answered (2026-12-07): first version 1.0.0; the tooltip uses `aria-description`
-- [ ] 0.3 Read the KM READMEs and previews of Radio, Switch, Badge, Loader, Tooltip and Avatar, and run `/component-docs` for ds-checkbox, ds-button and ds-icon (patterns to reuse)
+- [x] 0.3 Read the KM READMEs and previews of Radio, Switch, Badge, Loader, Tooltip and Avatar, and run `/component-docs` for ds-checkbox, ds-button and ds-icon (patterns to reuse)
 
 ## 1. Shared groundwork
 
-- [ ] 1.1 `check-contrast.mjs`: add `text-inverse` on `surface-inverse` (4.5), `text-primary` on `surface-sunken` (4.5) and `action` on `surface-raised` (3); fix roles in `roles.js` if a style fails; script test for one new pair
-- [ ] 1.2 Check that `generate-jsx-types`, `generate-docs` and `check:jsx-types` handle a package that declares two tags (fixture with a second tag); adapt them if not
+- [x] 1.1 `check-contrast.mjs`: add `text-inverse` on `surface-inverse` (4.5), `text-primary` on `surface-sunken` (4.5) and `action` on `surface-raised` (3); fix roles in `roles.js` if a style fails; script test for one new pair
+- [x] 1.2 Check that `generate-jsx-types`, `generate-docs` and `check:jsx-types` handle a package that declares two tags: they do; `check-components` now accepts stories of any tag the package declares (script test)
+- [x] 1.3 Generator: the story template imports `define` from `stories/define.ts` (it imported `@atomico/storybook`, removed in phase 12); script test
 
 ## 2. Components (one stacked PR each: `pnpm run new:component`, spec, one story per state with `play`, changeset)
 

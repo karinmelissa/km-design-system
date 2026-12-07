@@ -55,6 +55,7 @@
     "@karinmelissa/ds-icon": "workspace:*",
     "@karinmelissa/ds-input": "workspace:*",
     "@karinmelissa/ds-modal": "workspace:*",
+    "@karinmelissa/ds-radio": "workspace:*",
     "@karinmelissa/ds-select": "workspace:*",
     "@storybook/addon-a11y": "^11.0.2",
     "@storybook/addon-docs": "11.0.2",
