@@ -21,7 +21,7 @@
 
 ## 3. Docs and verification
 
-- [ ] 3.1 Migration plan doc: mark wave 1 done; `llms.txt` and README API sections through `pnpm run docs`
-- [ ] 3.2 `pnpm run build-all`, `pnpm run docs` (commit README/llms.txt), `pnpm run test:stories` (4 styles × 2 modes), `pnpm run test:browsers` (radio and tooltip keyboard in Firefox and WebKit), `check:components`, `check:tokens`, `check:contrast`, `check:jsx-types`, `test:scripts`, lint, typecheck
+- [x] 3.1 Migration plan doc: wave 1 marked «En revisión» with its PRs (done after the merge); `llms.txt` and README API sections through `pnpm run docs`
+- [x] 3.2 `pnpm run build-all`, `pnpm run docs` (commit README/llms.txt), `pnpm run test:stories` (4 styles × 2 modes), `pnpm run test:browsers` (radio and tooltip keyboard in Firefox and WebKit), `check:components`, `check:tokens`, `check:contrast`, `check:jsx-types`, `test:scripts`, lint, typecheck
 - [ ] 3.3 Manual screen-reader pass of ds-tooltip and ds-radio (NVDA + Chrome, VoiceOver + Safari)
 - [ ] 3.4 Visual pass of the six in 4 styles × 2 modes; a `major` changeset per package (→ 1.0.0)
