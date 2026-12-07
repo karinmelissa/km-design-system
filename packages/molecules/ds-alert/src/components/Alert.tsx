@@ -51,7 +51,7 @@ function AlertView({ type: typeProp, title, closeButton, closeLabel }: InferProp
             <button
               type="button"
               className="close-icon"
-              aria-label={closeLabel || "Cerrar alerta"}
+              aria-label={closeLabel || AlertT.closeLabel.value()}
               onclick={handleCloseAlert}
             >
               <ds-icon name="close" size={20}></ds-icon>

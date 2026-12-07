@@ -134,7 +134,7 @@ function SelectView({
     if (required && !value) {
       internals.setValidity(
         { valueMissing: true },
-        requiredMessage || "Selecciona una opción.",
+        requiredMessage || SelectT.requiredMessage.value(),
         inputRef.current,
       );
     } else {

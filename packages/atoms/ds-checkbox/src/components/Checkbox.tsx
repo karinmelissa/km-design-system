@@ -64,11 +64,11 @@ function CheckboxView({
   });
 
   useEffect(() => {
-    internals.setFormValue(checked ? value || "on" : null);
+    internals.setFormValue(checked ? value || CheckboxT.value.value() : null);
     if (required && !checked) {
       internals.setValidity(
         { valueMissing: true },
-        requiredMessage || "Marca esta casilla para continuar.",
+        requiredMessage || CheckboxT.requiredMessage.value(),
         boxRef.current,
       );
     } else {

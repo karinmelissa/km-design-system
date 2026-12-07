@@ -58,7 +58,7 @@ function ModalView({ title, subtitle, onClose, open, closeLabel }: InferProps<ty
           <ds-button
             variant="tertiary"
             class="modal__close"
-            aria-label={closeLabel || "Cerrar"}
+            aria-label={closeLabel || ModalT.closeLabel.value()}
             onclick={close}
             icon
           >

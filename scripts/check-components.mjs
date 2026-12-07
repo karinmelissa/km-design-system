@@ -151,6 +151,18 @@ for (const level of LEVELS) {
         for (const a of text.matchAll(/\b(aria-label|title|placeholder|alt)="([^"]*\p{L}[^"]*)"/gu))
           fail(`src/${f}: literal ${a[1]}="${a[2]}"; make it a prop (see AGENTS.md)`);
       }
+      // icons come from the set: ds-icon is the only package that draws SVG
+      if (tag !== "ds-icon" && /<svg[\s>]|data:image\/svg/.test(text))
+        fail(`src/${f}: inline SVG; render <ds-icon name="…"> (add a missing icon to the set)`);
+      // a default text is the prop's default in <Name>.type.ts, not a fallback in the view
+      if (/\.tsx$/.test(f))
+        for (const m of text.matchAll(/(?:\|\||\?\?)\s*(["'`])([^"'`]*\p{L}[^"'`]*)\1/gu))
+          fail(
+            `src/${f}: fallback text "${m[2]}" after || or ??; make it the prop's default in <Name>.type.ts`,
+          );
+      // the view is a named function declared on its own: c(<Name>View, { … })
+      if (/(?<![\w.$])c\(\s*(?:function\b|async\b|\(|[A-Za-z_$][\w$]*\s*=>)/.test(text))
+        fail(`src/${f}: view defined inside c(); declare function <Name>View and pass it to c()`);
       for (const m of text.matchAll(/const\s+(\w+)\s*=\s*useEvent\(\s*["'](ds-[\w-]+)["']/g)) {
         const call = new RegExp(`\\b${m[1]}\\(\\s*[^)\\s]`);
         if (call.test(text))

@@ -11,8 +11,11 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
+import * as prettier from "prettier";
 
-const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+// DS_ROOT: scaffold into another tree (the script tests use a fixture copy)
+const root =
+  process.env.DS_ROOT ?? path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const { values, positionals } = parseArgs({
   allowPositionals: true,
   options: {
@@ -284,6 +287,18 @@ export const Disabled = {
 New component \`<${tag}>\`: ${description}.
 `,
 };
+
+// Written already formatted with the repository's Prettier config, so a new package
+// starts clean (format:check passes) and its diff shows only the real design.
+const ignorePath = path.join(root, ".prettierignore");
+for (const [file, content] of Object.entries(files)) {
+  const { ignored, inferredParser } = await prettier.getFileInfo(file, { ignorePath });
+  if (!ignored && inferredParser)
+    files[file] = await prettier.format(content, {
+      ...(await prettier.resolveConfig(file)),
+      filepath: file,
+    });
+}
 
 for (const [file, content] of Object.entries(files)) {
   if (values["dry-run"]) {
