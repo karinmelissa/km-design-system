@@ -54,6 +54,7 @@ The generator writes a `minor` changeset (0.0.0 → 0.1.0). The six follow a fin
 ## Risks / Trade-offs
 
 - [`aria-description` support varies across screen readers] → story test asserts the attribute; manual check with NVDA + Chrome and VoiceOver + Safari before merging the tooltip; fallback in decision 3.
+- [A DS component as trigger: ds-button takes focus inside its own shadow root, so the `aria-description` on its host is not announced] → documented on ds-tooltip; stories use native triggers; follow-up after the wave: ds-button (and other focusable DS components) forward `aria-description` to their inner control.
 - [Radio group focus across shadow roots is new code] → unit specs for every key and for disabled options; a `play` function per keyboard path; Firefox and WebKit via `test:browsers`.
 - [Delay of the loader hides it in tests and stories] → stories set `delay="0"`; a spec covers the timer with fake timers.
 - [Animations make axe and story snapshots flaky] → stories run with reduced motion where the state is static; the contract already forbids per-render `<style>`.

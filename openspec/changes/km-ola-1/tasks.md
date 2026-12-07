@@ -16,7 +16,7 @@
 - [x] 2.2 ds-switch: form-associated toggle with `role="switch"`, sizes md/sm, `start`/`end` icon slots, reduced motion; ThemeSwitcher recipe story with `sun`/`moon`
 - [x] 2.3 ds-badge: neutral, `cta-1…3` and state variants, label text style, visual-only uppercase
 - [x] 2.4 ds-loader: `bar`, `composition` (CSS shapes), `console` and `progress`; status/progressbar semantics; `delay`; reduced motion
-- [ ] 2.5 ds-tooltip: hover/focus after `delay`, Esc, hoverable, placements, `aria-description` on the trigger with cleanup
+- [x] 2.5 ds-tooltip: hover/focus after `delay`, Esc, hoverable, placements, `aria-description` on the trigger with cleanup
 - [ ] 2.6 ds-avatar: image with initials fallback on error, sizes, status with its label in the accessible name
 
 ## 3. Docs and verification
