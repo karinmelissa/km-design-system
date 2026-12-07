@@ -43,17 +43,9 @@
       "types": "./types/index.d.ts",
       "default": "./lib/index.js"
     },
-    "./components/Switch": {
-      "types": "./types/components/Switch.d.ts",
-      "default": "./lib/components/Switch.js"
-    },
-    "./components/Switch.type": {
-      "types": "./types/components/Switch.type.d.ts",
-      "default": "./lib/components/Switch.type.js"
-    },
-    "./css/switch.style": {
-      "types": "./types/css/switch.style.d.ts",
-      "default": "./lib/css/switch.style.js"
+    "./custom-elements.json": "./custom-elements.json",
+    "./jsx": {
+      "types": "./types/jsx.d.ts"
     }
   },
   "types": "types/index.d.ts",
@@ -67,15 +59,6 @@
     "*": {
       "jsx": [
         "types/jsx.d.ts"
-      ],
-      "components/Switch": [
-        "types/components/Switch.d.ts"
-      ],
-      "components/Switch.type": [
-        "types/components/Switch.type.d.ts"
-      ],
-      "css/switch.style": [
-        "types/css/switch.style.d.ts"
       ]
     }
   }
