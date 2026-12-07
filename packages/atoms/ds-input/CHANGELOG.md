@@ -1,5 +1,13 @@
 # @karinmelissa/ds-input
 
+## 4.0.1
+
+### Patch Changes
+
+- fda552a: Built-in texts live in one place: when a text prop is set to an empty string, the component
+  falls back to the prop's default from `<Name>.type.ts` instead of a second copy of the text
+  in the view. No change in behaviour or in the texts.
+
 ## 4.0.0
 
 ### Major Changes
