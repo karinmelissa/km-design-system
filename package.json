@@ -48,6 +48,7 @@
     "@eslint/js": "^10.0.1",
     "@karinmelissa/config": "workspace:*",
     "@karinmelissa/ds-alert": "workspace:*",
+    "@karinmelissa/ds-avatar": "workspace:*",
     "@karinmelissa/ds-badge": "workspace:*",
     "@karinmelissa/ds-button": "workspace:*",
     "@karinmelissa/ds-checkbox": "workspace:*",
