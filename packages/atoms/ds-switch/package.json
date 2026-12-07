@@ -1,0 +1,82 @@
+{
+  "name": "@karinmelissa/ds-switch",
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com"
+  },
+  "description": "On/off switch (role switch) for settings; form-associated like a checkbox, sizes md and sm, start/end slots for icons; emits ds-change with checked, value and name.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/karinmelissa/km-design-system.git",
+    "directory": "packages/atoms/ds-switch"
+  },
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "start": "vite",
+    "build:types": "tsc -p tsconfig.build.json",
+    "build:compile": "library \"src/**/*\"",
+    "build:exports": "exports \"lib/**/*\" \"types/**/*\"",
+    "build": "pnpm run build:types && pnpm run build:compile && pnpm run build:exports",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage",
+    "test:browsers": "vitest run",
+    "typecheck": "tsc -p tsconfig.build.json --noEmit --emitDeclarationOnly false"
+  },
+  "dependencies": {
+    "@karinmelissa/ds-core": "workspace:^",
+    "atomico": "catalog:"
+  },
+  "devDependencies": {
+    "@atomico/exports": "catalog:",
+    "@atomico/tsconfig": "catalog:",
+    "@atomico/vite": "catalog:",
+    "@karinmelissa/config": "workspace:*",
+    "@vitest/coverage-v8": "catalog:",
+    "typescript": "catalog:",
+    "vite": "catalog:",
+    "vitest": "catalog:"
+  },
+  "exports": {
+    ".": {
+      "types": "./types/index.d.ts",
+      "default": "./lib/index.js"
+    },
+    "./components/Switch": {
+      "types": "./types/components/Switch.d.ts",
+      "default": "./lib/components/Switch.js"
+    },
+    "./components/Switch.type": {
+      "types": "./types/components/Switch.type.d.ts",
+      "default": "./lib/components/Switch.type.js"
+    },
+    "./css/switch.style": {
+      "types": "./types/css/switch.style.d.ts",
+      "default": "./lib/css/switch.style.js"
+    }
+  },
+  "types": "types/index.d.ts",
+  "customElements": "custom-elements.json",
+  "files": [
+    "lib",
+    "types",
+    "custom-elements.json"
+  ],
+  "typesVersions": {
+    "*": {
+      "jsx": [
+        "types/jsx.d.ts"
+      ],
+      "components/Switch": [
+        "types/components/Switch.d.ts"
+      ],
+      "components/Switch.type": [
+        "types/components/Switch.type.d.ts"
+      ],
+      "css/switch.style": [
+        "types/css/switch.style.d.ts"
+      ]
+    }
+  }
+}
