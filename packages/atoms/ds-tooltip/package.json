@@ -10,7 +10,7 @@
     "url": "git+https://github.com/karinmelissa/km-design-system.git",
     "directory": "packages/atoms/ds-tooltip"
   },
-  "version": "0.0.0",
+  "version": "1.0.0",
   "type": "module",
   "scripts": {
     "start": "vite",
