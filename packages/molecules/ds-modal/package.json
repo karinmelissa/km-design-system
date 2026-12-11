@@ -3,7 +3,7 @@
   "publishConfig": {
     "registry": "https://npm.pkg.github.com"
   },
-  "description": "Modal dialog built on the native <dialog>: title, subtitle, content and footer slots; emits CloseModal.",
+  "description": "Modal dialog built on the native <dialog>: title, subtitle, content and footer slots; emits ds-close.",
   "license": "MIT",
   "repository": {
     "type": "git",

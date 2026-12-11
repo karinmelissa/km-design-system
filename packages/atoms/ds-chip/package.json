@@ -3,7 +3,7 @@
   "publishConfig": {
     "registry": "https://npm.pkg.github.com"
   },
-  "description": "Toggleable chip for filters and selections, with an optional icon; emits ClickChip.",
+  "description": "Toggleable chip for filters and selections, with an optional icon; emits ds-click.",
   "license": "MIT",
   "repository": {
     "type": "git",

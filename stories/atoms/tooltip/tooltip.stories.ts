@@ -1,5 +1,7 @@
 import { define } from "../../define";
 import { Tooltip } from "@karinmelissa/ds-tooltip";
+import "@karinmelissa/ds-button";
+import "@karinmelissa/ds-icon";
 import { html } from "@karinmelissa/config/html";
 import { expect, waitFor } from "storybook/test";
 import { part, shadowOf } from "../../shadow";
@@ -106,3 +108,33 @@ const opened = (placement: string) => ({
 export const Bottom = opened("bottom");
 export const Start = opened("start");
 export const End = opened("end");
+
+/**
+ * Around a ds-button (here icon-only), the description reaches the inner button, which is
+ * what takes focus and what screen readers announce. ds-chip passes it on the same way.
+ */
+export const OnADsButton = {
+  name: "On a ds-button",
+  args: { text: "Abre el repositorio en GitHub" },
+  render: (props: TooltipArgs) =>
+    html`<ds-tooltip text=${props.text} delay=${props.delay}>
+      <ds-button icon variant="secondary" aria-label="GitHub"
+        ><ds-icon slot="start" name="git-branch" size="20"></ds-icon
+      ></ds-button>
+    </ds-tooltip>`,
+  play: async ({ canvasElement, userEvent }) => {
+    const { host } = await shadowOf(canvasElement, "ds-tooltip");
+    const { root } = await shadowOf(canvasElement, "ds-button");
+    const inner = part<HTMLButtonElement>(root, "button");
+    await waitFor(() =>
+      expect(inner).toHaveAttribute("aria-description", "Abre el repositorio en GitHub"),
+    );
+    await expect(inner).toHaveAccessibleName("GitHub");
+    // focus lands on the inner button (userEvent.tab does not walk into shadow roots)
+    inner.focus();
+    await waitFor(() => expect(host).toHaveAttribute("open"));
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() => expect(host).not.toHaveAttribute("open"));
+    await expect(root.activeElement).toBe(inner);
+  },
+};

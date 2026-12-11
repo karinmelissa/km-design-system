@@ -16,7 +16,12 @@ export type ChipClickDetail = { selected: boolean };
  * @cssprop --ds-chip--color-selected - Selected text and check (default: --ds-color-on-action)
  * @cssprop --ds-chip--radius - Corner radius (default: --ds-radius-control)
  */
-function ChipView({ selected, disabled, ariaLabel }: InferProps<typeof ChipPropsType>) {
+function ChipView({
+  selected,
+  disabled,
+  ariaLabel,
+  ariaDescription,
+}: InferProps<typeof ChipPropsType>) {
   const [, setSelected] = useProp<boolean>("selected");
   const dispatchClick = useEvent<ChipClickDetail>("ds-click", { bubbles: true, composed: true });
 
@@ -31,6 +36,8 @@ function ChipView({ selected, disabled, ariaLabel }: InferProps<typeof ChipProps
 
   return (
     <host shadowDom>
+      {/* aria-description is a global ARIA 1.3 attribute that aria-query does not list yet */}
+      {/* eslint-disable-next-line jsx-a11y/role-supports-aria-props */}
       <button
         type="button"
         className={
@@ -41,6 +48,7 @@ function ChipView({ selected, disabled, ariaLabel }: InferProps<typeof ChipProps
         disabled={Boolean(disabled)}
         aria-pressed={selected ? "true" : "false"}
         aria-label={ariaLabel || undefined}
+        aria-description={ariaDescription || undefined}
         onclick={toggle}
       >
         {selected && (

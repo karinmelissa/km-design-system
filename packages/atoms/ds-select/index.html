@@ -105,7 +105,7 @@
 		</div>
 	</body>
 	<script>
-		document.querySelector('#checkbox01').addEventListener('ClickChip', (e) => {
+		document.querySelector('#checkbox01').addEventListener('ds-click', (e) => {
 			console.log(' on click evento ', e.target.checked);
 		});
 		setInterval(()=>{
@@ -114,7 +114,7 @@
 		},200)
 		document
 			.querySelector('#checkbox01')
-			.addEventListener('ChangeCheckbox', (e) => {
+			.addEventListener('ds-change', (e) => {
 				console.log(' on onCheckboxChange evento ', e, e.target.checked);
 			});
 	</script>

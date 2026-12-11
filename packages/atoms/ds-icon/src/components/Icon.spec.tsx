@@ -1,6 +1,6 @@
 import { html } from "@karinmelissa/config/html";
 import { fixture } from "@karinmelissa/config/test-dom";
-import { describe, test, expect, vi } from "vitest";
+import { describe, test, expect } from "vitest";
 import { Icon, icons, iconNames } from "../index";
 
 const svgOf = (el: any): SVGSVGElement | null => el.shadowRoot.querySelector("svg");
@@ -123,7 +123,10 @@ describe("ds-icon", () => {
   });
 
   test("cargar el módulo dos veces no lanza error", async () => {
-    vi.resetModules();
-    await expect(import("../index")).resolves.toBeDefined();
+    // a new URL makes the browser run index.tsx again, with ds-icon already defined
+    // (vi.resetModules alone does not re-run an ES module in browser mode)
+    const again = "../index.tsx?twice";
+    await expect(import(/* @vite-ignore */ again)).resolves.toBeDefined();
+    expect(customElements.get("ds-icon")).toBe(Icon);
   });
 });

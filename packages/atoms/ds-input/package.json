@@ -3,7 +3,7 @@
   "publishConfig": {
     "registry": "https://npm.pkg.github.com"
   },
-  "description": "Text field with label, helper message, validation states and a password visibility toggle; emits OnInput and OnChange.",
+  "description": "Text field with label, helper message, validation states and a password visibility toggle; emits ds-input and ds-change.",
   "license": "MIT",
   "repository": {
     "type": "git",
