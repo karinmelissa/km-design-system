@@ -1,4 +1,4 @@
-import { describe, it, expect, vi } from "vitest";
+import { describe, it, expect } from "vitest";
 import { html } from "@karinmelissa/config/html";
 import { fixture } from "@karinmelissa/config/test-dom";
 import { Button } from "../index";
@@ -49,6 +49,26 @@ describe("ds-button", () => {
     expect(inner.getAttribute("aria-label")).toBe("Cerrar");
   });
 
+  it("reenvía aria-description al botón interno y la quita con el atributo", async () => {
+    const { el, inner } = await render(html`<${Button}>Label</${Button}>`);
+    expect(inner.hasAttribute("aria-description")).toBe(false);
+    el.setAttribute("aria-description", "Abre GitHub en otra pestaña");
+    await el.updated;
+    expect(inner.getAttribute("aria-description")).toBe("Abre GitHub en otra pestaña");
+    el.removeAttribute("aria-description");
+    await el.updated;
+    expect(inner.hasAttribute("aria-description")).toBe(false);
+  });
+
+  it("con href reenvía aria-description al enlace", async () => {
+    const { el } = await render(
+      html`<${Button} href="/docs" aria-description="Documentación">Docs</${Button}>`,
+    );
+    expect(el.shadowRoot!.querySelector("a")?.getAttribute("aria-description")).toBe(
+      "Documentación",
+    );
+  });
+
   it("no agrega aria-label vacío cuando no se define", async () => {
     const { inner } = await render(html`<${Button}>Label</${Button}>`);
     expect(inner.hasAttribute("aria-label")).toBe(false);
@@ -66,8 +86,11 @@ describe("ds-button", () => {
   });
 
   it("cargar el módulo dos veces no lanza error (doble registro del custom element)", async () => {
-    vi.resetModules();
-    await expect(import("../index")).resolves.toBeDefined();
+    // a new URL makes the browser run index.tsx again, with ds-button already defined
+    // (vi.resetModules alone does not re-run an ES module in browser mode)
+    const again = "../index.tsx?twice";
+    await expect(import(/* @vite-ignore */ again)).resolves.toBeDefined();
+    expect(customElements.get("ds-button")).toBe(Button);
   });
 });
 

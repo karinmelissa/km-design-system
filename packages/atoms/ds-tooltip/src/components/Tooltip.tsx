@@ -11,9 +11,8 @@ import { tooltipStyle } from "../css/tooltip.style";
  * reach, so the tooltip sets `aria-description` on the trigger instead and hides the bubble
  * from assistive technology (the text is read once).
  *
- * The trigger must be the element that takes focus (a native button or link): a component
- * whose focus lands inside its own shadow root, such as ds-button, does not pass the
- * description on to it yet.
+ * The trigger must be the element that takes focus (a native button or link) or a DS
+ * component that passes `aria-description` on to its inner control: ds-button and ds-chip do.
  *
  * @slot - The trigger: one focusable element
  * @cssprop --ds-tooltip--background - Bubble and arrow (default: --ds-color-surface-inverse)

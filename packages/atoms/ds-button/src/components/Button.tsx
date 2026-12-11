@@ -25,6 +25,7 @@ function ButtonView({
   loading,
   icon,
   ariaLabel,
+  ariaDescription,
 }: InferProps<typeof ButtonT>) {
   const internals = useInternals();
   const fieldsetDisabled = useFieldsetDisabled();
@@ -66,16 +67,20 @@ function ButtonView({
           aria-disabled={isDisabled ? "true" : undefined}
           tabindex={isDisabled ? "-1" : undefined}
           aria-label={ariaLabel || undefined}
+          aria-description={ariaDescription || undefined}
           aria-busy={loading ? "true" : undefined}
         >
           {content}
         </a>
       ) : (
+        // aria-description is a global ARIA 1.3 attribute that aria-query does not list yet
+        // eslint-disable-next-line jsx-a11y/role-supports-aria-props
         <button
           className={className}
           type="button"
           disabled={isDisabled}
           aria-label={ariaLabel || undefined}
+          aria-description={ariaDescription || undefined}
           aria-busy={loading ? "true" : undefined}
           onclick={handleClick}
         >

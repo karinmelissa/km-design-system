@@ -3,7 +3,7 @@
   "publishConfig": {
     "registry": "https://npm.pkg.github.com"
   },
-  "description": "Checkbox with label, helper text and indeterminate state; emits ChangeCheckbox with checked, value and name.",
+  "description": "Checkbox with label, helper text and indeterminate state; emits ds-change with checked, value and name.",
   "license": "MIT",
   "repository": {
     "type": "git",

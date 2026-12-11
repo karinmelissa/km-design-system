@@ -127,9 +127,9 @@ function llms(all) {
   const lines = [
     "# @karinmelissa/uikit",
     "",
-    "> Design system of framework-agnostic Web Components built with Atomico (functional components + JSX, Shadow DOM, CSS-in-TS). Every component is its own npm package `@karinmelissa/ds-<name>` that registers the custom element `<ds-<name>>` and ships React 19 JSX types (`@karinmelissa/ds-<name>/jsx`); there are no framework wrappers: React 19, Vue and Preact render the custom elements directly. `ds-input`, `ds-checkbox` and `ds-select` are form-associated (they submit, reset and validate with their `<form>`). Styling comes from design tokens (CSS custom properties `--ds-*`) with 4 brand themes (`data-brand`) and light/dark mode (`data-mode`).",
+    "> Design system of framework-agnostic Web Components built with Atomico (functional components + JSX, Shadow DOM, CSS-in-TS). Every component is its own npm package `@karinmelissa/ds-<name>` that registers the custom element `<ds-<name>>` and ships React 19 JSX types (`@karinmelissa/ds-<name>/jsx`); there are no framework wrappers: React 19, Vue and Preact render the custom elements directly. `ds-input`, `ds-checkbox` and `ds-select` are form-associated (they submit, reset and validate with their `<form>`). Styling comes from design tokens (CSS custom properties `--ds-*`) with 4 KM styles (`data-style`: terminal, groovy, tech, andalusian) and light/dark mode (`data-mode`).",
     "",
-    "Usage: `import '@karinmelissa/ds-button';` then `<ds-button variant=\"primary\">Save</ds-button>`. Custom events are named `ds-<verb>` (`addEventListener('ds-change', ...)`); the 1.x names (`ChangeCheckbox`, `ClickChip`…) are still dispatched during 2.x and removed in 3.0.",
+    "Usage: `import '@karinmelissa/ds-button';` then `<ds-button variant=\"primary\">Save</ds-button>`. Custom events are named `ds-<verb>` (`addEventListener('ds-change', ...)`); the 1.x names (`ChangeCheckbox`, `ClickChip`…) were removed in 3.0.",
     "",
     "## Components",
     "",

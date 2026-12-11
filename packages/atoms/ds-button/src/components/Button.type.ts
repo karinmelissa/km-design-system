@@ -2,6 +2,11 @@ export const ButtonT = {
   /** Accessible name; needed for icon-only buttons. */
   ariaLabel: String,
   /**
+   * Extra description, passed on to the inner button or link. ds-tooltip sets it on its
+   * trigger, so a tooltip around a ds-button is announced.
+   */
+  ariaDescription: String,
+  /**
    * What the button does in a form: `submit` calls `requestSubmit()` (validation runs, the
    * `submit` event's `submitter` is `null`), `reset` resets the form, `button` (default) nothing.
    */

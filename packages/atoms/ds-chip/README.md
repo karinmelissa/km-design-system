@@ -356,6 +356,7 @@ _Generated from `custom-elements.json` by `pnpm run docs`. Do not edit this sect
 | Property | Attribute | Type | Default | Reflects |
 |---|---|---|---|---|
 | `ariaLabel` | `aria-label` | `string` | `""` | yes |
+| `ariaDescription` | `aria-description` | `string` |  |  |
 | `selected` | `selected` | `boolean` | `false` | yes |
 | `disabled` | `disabled` | `boolean` | `false` | yes |
 

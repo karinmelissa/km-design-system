@@ -171,3 +171,18 @@ describe("ds-chip eventos 2.0", () => {
     expect(el.selected).toBe(false);
   });
 });
+
+describe("ds-chip aria-description", () => {
+  it("reenvía aria-description al botón interno y la quita con el atributo", async () => {
+    const component: any = fixture(html`<${Chip}><span>Design</span></${Chip}>`);
+    await component.mounted;
+    const inner = component.shadowRoot.querySelector("button");
+    expect(inner.hasAttribute("aria-description")).toBe(false);
+    component.setAttribute("aria-description", "Filtra por diseño");
+    await component.updated;
+    expect(inner.getAttribute("aria-description")).toBe("Filtra por diseño");
+    component.removeAttribute("aria-description");
+    await component.updated;
+    expect(inner.hasAttribute("aria-description")).toBe(false);
+  });
+});
