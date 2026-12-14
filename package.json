@@ -79,7 +79,7 @@
     "globals": "^17.15.0",
     "htm": "catalog:",
     "husky": "^9.1.7",
-    "jsdom": "^31.0.1",
+    "jsdom": "^31.2.0",
     "lint-staged": "^17.6.3",
     "playwright": "catalog:",
     "prettier": "^3.10.2",
